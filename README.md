@@ -1,8 +1,8 @@
 # Google Cloud SDK for Rust
 
 [![Latest Version](https://img.shields.io/crates/v/gcloud-sdk.svg)](https://crates.io/crates/gcloud-sdk)
-![tests and formatting](https://github.com/abdolence/gcloud-sdk-rs/workflows/tests%20&amp;%20formatting/badge.svg)
-![security audit](https://github.com/abdolence/gcloud-sdk-rs/workflows/security%20audit/badge.svg)
+![tests and formatting](https://github.com/abdolence/gcloud-sdk-rs/actions/workflows/tests.yml/badge.svg)
+![security audit](https://github.com/abdolence/gcloud-sdk-rs/actions/workflows/security-audit.yml/badge.svg)
 ![unsafe](https://img.shields.io/badge/unsafe-forbidden-success.svg)
 
 Async gRPC clients for every Google Cloud API, generated from [googleapis](https://github.com/googleapis/googleapis) with Tonic,
@@ -32,7 +32,7 @@ It also covers cases the old token sources of gcloud-sdk did not:
 - quota projects (`x-goog-user-project`, `GOOGLE_CLOUD_QUOTA_PROJECT`) and universe domains;
 - token refresh before expiry, with retries.
 
-The REST clients are removed for the same reason: the official crates cover them, see [REST APIs moved to the official SDK](MIGRATING.md#rest-apis-moved-to-the-official-sdk).
+The REST clients are removed for the same reason: the official crates cover them, see [REST APIs moved to the official SDK](https://github.com/abdolence/gcloud-sdk-rs/blob/master/MIGRATING.md#rest-apis-moved-to-the-official-sdk).
 
 ### The gaps gcloud-sdk fills
 The official SDK still leaves gaps, and closes them slowly. As of October 2026:
@@ -64,7 +64,7 @@ The two combine in one application. The authentication of gcloud-sdk is `google-
 so one `Credentials` serves the official clients and the gcloud-sdk clients.
 
 ## Migrating
-Breaking releases are described in [MIGRATING.md](MIGRATING.md): the API changes, removed features, behaviour changes and the REST APIs that moved to the official crates.
+Breaking releases are described in [MIGRATING.md](https://github.com/abdolence/gcloud-sdk-rs/blob/master/MIGRATING.md): the API changes, removed features, behaviour changes and the REST APIs that moved to the official crates.
 
 ## Getting started
 
@@ -74,7 +74,7 @@ For example, for [Cloud Pub/Sub](https://cloud.google.com/pubsub) write `feature
 
 The feature name is the proto package name with periods replaced by hyphens: `google.pubsub.v1` is `google-pubsub-v1`.
 
-The full list is on [docs.rs](https://docs.rs/crate/gcloud-sdk/latest/features), and in the `# Google API features` section of [gcloud-sdk/Cargo.toml](./gcloud-sdk/Cargo.toml).
+The full list is on [docs.rs](https://docs.rs/crate/gcloud-sdk/latest/features), and in the `# Google API features` section of [gcloud-sdk/Cargo.toml](https://github.com/abdolence/gcloud-sdk-rs/blob/master/gcloud-sdk/Cargo.toml).
 
 The library features:
 - `tls-roots`: default, native-tls with the system roots;
@@ -120,7 +120,7 @@ let response = firestore_client
     .await?;
 ```
 
-Full example available [here](examples/firestore-client). More examples are located [here](examples).
+Full example available [here](https://github.com/abdolence/gcloud-sdk-rs/tree/master/examples/firestore-client). More examples are located [here](https://github.com/abdolence/gcloud-sdk-rs/tree/master/examples).
 
 ### Request timeouts
 By default a call waits for as long as its connection lives. The channel's HTTP/2 keep-alive notices a server that stopped answering
@@ -265,8 +265,8 @@ The library supports Google-signed ID tokens on both sides of a call between ser
 - verifying them in the service that receives the call (`id-token-verify` feature);
 - protecting an axum service (`axum` feature) and calling it with reqwest (`reqwest-middleware` feature).
 
-Full examples: [axum service](examples/id-token-axum-server), [reqwest client](examples/id-token-reqwest-client).
-[examples/id-token](examples/id-token) mints and verifies a token with the core API only,
+Full examples: [axum service](https://github.com/abdolence/gcloud-sdk-rs/tree/master/examples/id-token-axum-server), [reqwest client](https://github.com/abdolence/gcloud-sdk-rs/tree/master/examples/id-token-reqwest-client).
+[examples/id-token](https://github.com/abdolence/gcloud-sdk-rs/tree/master/examples/id-token) mints and verifies a token with the core API only,
 and is the end-to-end check of the keyless CI workflow.
 
 ### Calling a Cloud Run or IAP service
@@ -317,7 +317,7 @@ let response = client
     .await?;
 ```
 
-Full example available [here](examples/id-token-reqwest-client).
+Full example available [here](https://github.com/abdolence/gcloud-sdk-rs/tree/master/examples/id-token-reqwest-client).
 
 The middleware constructors take `GoogleAuthHeaders` or `Arc<GoogleAuthHeaders>`.
 For access tokens of the ADC instead of ID tokens, for example to call Google APIs over HTTP,
@@ -460,7 +460,7 @@ let layer = VerifyIdTokenLayer::new(verifier).authorize_async(move |token| {
 
 The layer is a tower layer, so it works the same way for tonic servers.
 
-Full example available [here](examples/id-token-axum-server).
+Full example available [here](https://github.com/abdolence/gcloud-sdk-rs/tree/master/examples/id-token-axum-server).
 
 ### JWT crypto provider
 `IdTokenVerifier` verifies JWTs with `jsonwebtoken`, which needs a crypto provider. The library has a feature for each:
@@ -483,8 +483,8 @@ Sometimes using proto generated APIs are tedious and cumbersome, so you may need
 * [gcloud-observability](https://github.com/abdolence/gcloud-observability-rs) - Cloud Logging, Cloud Trace and Error Reporting for `tracing` and OpenTelemetry, including OTLP export to the Telemetry API (formerly `opentelemetry-gcloud-trace`).
 
 ## License
-Licensed under either of [Apache License, Version 2.0](./LICENSE-APACHE)
-or [MIT license](./LICENSE-MIT) at your option.
+Licensed under either of [Apache License, Version 2.0](https://github.com/abdolence/gcloud-sdk-rs/blob/master/LICENSE-APACHE)
+or [MIT license](https://github.com/abdolence/gcloud-sdk-rs/blob/master/LICENSE-MIT) at your option.
 
 ## Authors
 - Abdulla Abdurakhmanov

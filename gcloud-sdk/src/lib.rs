@@ -27,7 +27,7 @@
 //!
 //! ```
 //!
-//! Complete examples available on [github](https://github.com/abdolence/gcloud-sdk-rs/tree/master/src/examples).
+//! Complete examples available on [github](https://github.com/abdolence/gcloud-sdk-rs/tree/master/examples).
 //!
 
 #![allow(unexpected_cfgs)]
