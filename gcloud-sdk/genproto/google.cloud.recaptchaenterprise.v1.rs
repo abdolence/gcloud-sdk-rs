@@ -210,12 +210,7 @@ pub struct AnnotateAssessmentRequest {
     #[prost(enumeration = "annotate_assessment_request::Annotation", tag = "2")]
     pub annotation: i32,
     /// Optional. Reasons for the annotation that are assigned to the event.
-    #[prost(
-        enumeration = "annotate_assessment_request::Reason",
-        repeated,
-        packed = "false",
-        tag = "3"
-    )]
+    #[prost(enumeration = "annotate_assessment_request::Reason", repeated, tag = "3")]
     pub reasons: ::prost::alloc::vec::Vec<i32>,
     /// Optional. A stable account identifier to apply to the assessment. This is
     /// an alternative to setting `account_id` in `CreateAssessment`, for example
@@ -979,12 +974,7 @@ pub struct RiskAnalysis {
     #[prost(float, tag = "1")]
     pub score: f32,
     /// Output only. Reasons contributing to the risk analysis verdict.
-    #[prost(
-        enumeration = "risk_analysis::ClassificationReason",
-        repeated,
-        packed = "false",
-        tag = "2"
-    )]
+    #[prost(enumeration = "risk_analysis::ClassificationReason", repeated, tag = "2")]
     pub reasons: ::prost::alloc::vec::Vec<i32>,
     /// Output only. Additional reasons contributing to the risk analysis verdict.
     /// These reasons are available to Enterprise tier projects only. Contact sales
@@ -1522,12 +1512,7 @@ pub mod fraud_signals {
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct CardSignals {
         /// Output only. The labels for the payment card in this transaction.
-        #[prost(
-            enumeration = "card_signals::CardLabel",
-            repeated,
-            packed = "false",
-            tag = "1"
-        )]
+        #[prost(enumeration = "card_signals::CardLabel", repeated, tag = "1")]
         pub card_labels: ::prost::alloc::vec::Vec<i32>,
     }
     /// Nested message and enum types in `CardSignals`.
@@ -1598,7 +1583,6 @@ pub struct SmsTollFraudVerdict {
     #[prost(
         enumeration = "sms_toll_fraud_verdict::SmsTollFraudReason",
         repeated,
-        packed = "false",
         tag = "2"
     )]
     pub reasons: ::prost::alloc::vec::Vec<i32>,
@@ -1663,7 +1647,6 @@ pub struct AccountDefenderAssessment {
     #[prost(
         enumeration = "account_defender_assessment::AccountDefenderLabel",
         repeated,
-        packed = "false",
         tag = "1"
     )]
     pub labels: ::prost::alloc::vec::Vec<i32>,

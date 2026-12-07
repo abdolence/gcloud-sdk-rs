@@ -24,9 +24,9 @@ pub struct OptimizeToursUriRequest {
     /// Format:
     ///
     /// * `projects/{project-id}`
-    /// * `projects/{project-id}/locations/{location-id}`
+    /// * `projects/{project-id}/locations/-`
     ///
-    /// If no location is specified, a region will be chosen automatically.
+    /// Regional `{location-id}` values are not supported.
     #[prost(string, tag = "1")]
     pub parent: ::prost::alloc::string::String,
     /// Required. The URI of the Cloud Storage object containing the
@@ -70,9 +70,9 @@ pub struct BatchOptimizeToursRequest {
     /// Format:
     ///
     /// * `projects/{project-id}`
-    /// * `projects/{project-id}/locations/{location-id}`
+    /// * `projects/{project-id}/locations/-`
     ///
-    /// If no location is specified, a region will be chosen automatically.
+    /// Regional `{location-id}` values are not supported.
     #[prost(string, tag = "1")]
     pub parent: ::prost::alloc::string::String,
     /// Required. Input/Output information each purchase model, such as file paths
@@ -123,9 +123,9 @@ pub struct OptimizeToursRequest {
     /// Format:
     ///
     /// * `projects/{project-id}`
-    /// * `projects/{project-id}/locations/{location-id}`
+    /// * `projects/{project-id}/locations/-`
     ///
-    /// If no location is specified, a region will be chosen automatically.
+    /// Regional `{location-id}` values are not supported.
     #[prost(string, tag = "1")]
     pub parent: ::prost::alloc::string::String,
     /// If this timeout is set, the server returns a response before the timeout
@@ -494,7 +494,10 @@ pub mod optimize_tours_response {
         /// fields of the same name.
         #[prost(message, optional, tag = "1")]
         pub aggregated_route_metrics: ::core::option::Option<super::AggregatedMetrics>,
-        /// Number of mandatory shipments skipped.
+        /// Number of high priority shipments skipped.
+        /// High priority shipments are those with an unset
+        /// \[Shipment.penalty_cost\]\[google.maps.routeoptimization.v1.Shipment.penalty_cost\]
+        /// field.
         #[prost(int32, tag = "2")]
         pub skipped_mandatory_shipment_count: i32,
         /// Number of vehicles used. Note: if a vehicle route is empty and
@@ -917,14 +920,14 @@ pub struct Shipment {
         ::prost::alloc::string::String,
         shipment::Load,
     >,
-    /// If the shipment is not completed, this penalty is added to the overall
-    /// cost of the routes. A shipment is considered completed if one of its pickup
-    /// and delivery alternatives is visited. The cost may be expressed in the
-    /// same unit used for all other cost-related fields in the model and must be
-    /// positive.
+    /// Optional. If the shipment is not completed, this penalty is added to the
+    /// overall cost of the routes. A shipment is considered completed if one of
+    /// its pickup and delivery alternatives is visited. The cost may be expressed
+    /// in the same unit used for all other cost-related fields in the model and
+    /// must be non-negative.
     ///
-    /// *IMPORTANT*: If this penalty is not specified, it is considered infinite,
-    /// i.e. the shipment must be completed.
+    /// *IMPORTANT*: If this penalty is not specified, it is considered higher
+    /// priority than shipments with a specified `penalty cost`.
     #[prost(double, optional, tag = "4")]
     pub penalty_cost: ::core::option::Option<f64>,
     /// The set of vehicles that may perform this shipment. If empty, all vehicles
@@ -1748,14 +1751,14 @@ pub mod vehicle {
         /// makes the route incur a cost, quadratic in the duration. This cost adds
         /// up to other costs defined in the model, with the same unit.
         ///
-        /// If defined, `quadratic_soft_max_duration` must be nonnegative. If
-        /// `max_duration` is also defined, `quadratic_soft_max_duration` must be
-        /// less than `max_duration`, and the difference must be no larger than one
-        /// day:
+        /// If `quadratic_soft_max_duration` is set, the following conditions must be
+        /// met:
         ///
-        /// ```text
-        /// `max_duration - quadratic_soft_max_duration <= 86400 seconds`
-        /// ```
+        /// * It must be non-negative.
+        /// * `max_duration` must be defined.
+        /// * `quadratic_soft_max_duration` must be less than `max_duration`.
+        /// * The difference must be no more than one day:
+        ///   `max_duration - quadratic_soft_max_duration <= 86400 seconds`
         #[prost(message, optional, tag = "4")]
         pub quadratic_soft_max_duration: ::core::option::Option<::prost_types::Duration>,
         /// Cost per square hour incurred if the
@@ -1802,6 +1805,12 @@ pub mod vehicle {
         Driving = 1,
         /// Travel mode corresponding to walking directions.
         Walking = 2,
+        /// Two-wheeled, motorized vehicle. For example, motorcycle. Note that this
+        /// differs from the BICYCLING travel mode which covers human-powered mode.
+        /// This travel mode is supported only in the countries listed at
+        /// [Countries and regions supported for two-wheeled
+        /// vehicles](<https://developers.google.com/maps/documentation/routes/coverage-two-wheeled>).
+        TwoWheeler = 5,
     }
     impl TravelMode {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -1813,6 +1822,7 @@ pub mod vehicle {
                 Self::Unspecified => "TRAVEL_MODE_UNSPECIFIED",
                 Self::Driving => "DRIVING",
                 Self::Walking => "WALKING",
+                Self::TwoWheeler => "TWO_WHEELER",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1821,6 +1831,7 @@ pub mod vehicle {
                 "TRAVEL_MODE_UNSPECIFIED" => Some(Self::Unspecified),
                 "DRIVING" => Some(Self::Driving),
                 "WALKING" => Some(Self::Walking),
+                "TWO_WHEELER" => Some(Self::TwoWheeler),
                 _ => None,
             }
         }
@@ -2444,6 +2455,61 @@ pub mod shipment_route {
         /// for more details.
         #[prost(int32, optional, tag = "13")]
         pub injected_solution_location_token: ::core::option::Option<i32>,
+        /// Optional. Specifies the type of the visit.
+        /// Overrides the
+        /// \[Visit.is_pickup\]\[google.maps.routeoptimization.v1.ShipmentRoute.Visit.is_pickup\]
+        /// field.
+        #[prost(enumeration = "visit::VisitType", tag = "14")]
+        pub visit_type: i32,
+    }
+    /// Nested message and enum types in `Visit`.
+    pub mod visit {
+        /// Indicates whether the visit is a pickup, a delivery, or a visit to a
+        /// \[Stop\]\[google.maps.routeoptimization.v1.Stop\]. Visits to a stop are used
+        /// only when multimodal optimization is enabled.
+        #[allow(clippy::all)]
+        #[derive(
+            Clone,
+            Copy,
+            Debug,
+            PartialEq,
+            Eq,
+            Hash,
+            PartialOrd,
+            Ord,
+            ::prost::Enumeration
+        )]
+        #[repr(i32)]
+        pub enum VisitType {
+            /// Unspecified visit type.
+            Unspecified = 0,
+            /// Visit corresponds to a shipment pickup.
+            PickupShipment = 1,
+            /// Visit corresponds to a shipment delivery.
+            DeliverShipment = 2,
+        }
+        impl VisitType {
+            /// String value of the enum field names used in the ProtoBuf definition.
+            ///
+            /// The values are not transformed in any way and thus are considered stable
+            /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+            pub fn as_str_name(&self) -> &'static str {
+                match self {
+                    Self::Unspecified => "VISIT_TYPE_UNSPECIFIED",
+                    Self::PickupShipment => "PICKUP_SHIPMENT",
+                    Self::DeliverShipment => "DELIVER_SHIPMENT",
+                }
+            }
+            /// Creates an enum from field names used in the ProtoBuf definition.
+            pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+                match value {
+                    "VISIT_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                    "PICKUP_SHIPMENT" => Some(Self::PickupShipment),
+                    "DELIVER_SHIPMENT" => Some(Self::DeliverShipment),
+                    _ => None,
+                }
+            }
+        }
     }
     /// Transition between two events on the route. See the description of
     /// \[ShipmentRoute\]\[google.maps.routeoptimization.v1.ShipmentRoute\].
@@ -2805,7 +2871,7 @@ pub mod skipped_shipment {
 }
 /// Aggregated metrics for
 /// \[ShipmentRoute\]\[google.maps.routeoptimization.v1.ShipmentRoute\] (resp. for
-/// \[OptimizeToursResponse\]\[google.maps.routeoptimization.v1.OptimizeToursResponse\]
+/// \[OptimizeToursResponse\]\[google.maps.routeoptimization.v1.OptimizeToursResponse\])
 /// over all
 /// \[Transition\]\[google.maps.routeoptimization.v1.ShipmentRoute.Transition\]
 /// and/or \[Visit\]\[google.maps.routeoptimization.v1.ShipmentRoute.Visit\] (resp.
@@ -2818,7 +2884,10 @@ pub struct AggregatedMetrics {
     /// counts once.
     #[prost(int32, tag = "1")]
     pub performed_shipment_count: i32,
-    /// Number of mandatory shipments performed.
+    /// Number of high priority shipments performed. High priority shipments are
+    /// those with an unset
+    /// \[Shipment.penalty_cost\]\[google.maps.routeoptimization.v1.Shipment.penalty_cost\]
+    /// field.
     ///
     /// Experimental: This field's behavior or existence may change in future.
     #[prost(int32, optional, tag = "12")]
@@ -3528,10 +3597,6 @@ pub mod route_optimization_client {
         /// The \[response\]\[google.longrunning.Operation.response\] field type is
         /// \[OptimizeToursResponse\]\[google.maps.routeoptimization.v1.OptimizeToursResponse\],
         /// if successful.
-        ///
-        /// Experimental: See
-        /// https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request
-        /// for more details.
         pub async fn optimize_tours_long_running(
             &mut self,
             request: impl tonic::IntoRequest<super::OptimizeToursRequest>,
@@ -3580,14 +3645,10 @@ pub mod route_optimization_client {
         /// `<parent>/operations/<operation_id>` and can be used to track
         /// progress of the computation. The
         /// \[metadata\]\[google.longrunning.Operation.metadata\] field type is
-        /// \[OptimizeToursLongRunningMetadata\]\[google.maps.routeoptimization.v1.OptimizeToursUriMetadata\].
+        /// \[OptimizeToursUriMetadata\]\[google.maps.routeoptimization.v1.OptimizeToursUriMetadata\].
         /// The \[response\]\[google.longrunning.Operation.response\] field type is
         /// \[OptimizeToursUriResponse\]\[google.maps.routeoptimization.v1.OptimizeToursUriResponse\],
         /// if successful.
-        ///
-        /// Experimental: See
-        /// https://developers.google.com/maps/tt/route-optimization/experimental/otlr/make-request
-        /// for more details.
         pub async fn optimize_tours_uri(
             &mut self,
             request: impl tonic::IntoRequest<super::OptimizeToursUriRequest>,

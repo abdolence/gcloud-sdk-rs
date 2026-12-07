@@ -1538,12 +1538,7 @@ pub struct TimePeriod {
     #[prost(message, optional, tag = "2")]
     pub end_time: ::core::option::Option<super::super::super::r#type::TimeOfDay>,
     /// Required. The days of the week that the time period is active.
-    #[prost(
-        enumeration = "super::super::super::r#type::DayOfWeek",
-        repeated,
-        packed = "false",
-        tag = "3"
-    )]
+    #[prost(enumeration = "super::super::super::r#type::DayOfWeek", repeated, tag = "3")]
     pub days: ::prost::alloc::vec::Vec<i32>,
 }
 /// Represents the dimensions of an object.

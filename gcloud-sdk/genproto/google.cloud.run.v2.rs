@@ -16,8 +16,8 @@ pub struct SubmitBuildRequest {
     /// Cloud Build service account for the project will be used.
     #[prost(string, tag = "6")]
     pub service_account: ::prost::alloc::string::String,
-    /// Optional. Name of the Cloud Build Custom Worker Pool that should be used to
-    /// build the function. The format of this field is
+    /// Optional. Name of the Cloud Build private pool that should be used to build
+    /// the function. The format of this field is
     /// `projects/{project}/locations/{region}/workerPools/{workerPool}` where
     /// `{project}` and `{region}` are the project id and region respectively where
     /// the worker pool is defined and `{workerPool}` is the short name of the
@@ -293,7 +293,7 @@ pub struct Condition {
     /// The reason for this condition. Depending on the condition type,
     /// it will populate one of these fields.
     /// Successful conditions cannot have a reason.
-    #[prost(oneof = "condition::Reasons", tags = "6, 9, 11")]
+    #[prost(oneof = "condition::Reasons", tags = "6, 9, 11, 12")]
     pub reasons: ::core::option::Option<condition::Reasons>,
 }
 /// Nested message and enum types in `Condition`.
@@ -623,6 +623,8 @@ pub mod condition {
         Deleted = 5,
         /// A delayed execution is waiting for a start time.
         DelayedStartPending = 6,
+        /// A delayed execution exceeded the maximum runtime duration.
+        DelayedExecutionExceedingDurationLimit = 7,
     }
     impl ExecutionReason {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -638,6 +640,9 @@ pub mod condition {
                 Self::Cancelling => "CANCELLING",
                 Self::Deleted => "DELETED",
                 Self::DelayedStartPending => "DELAYED_START_PENDING",
+                Self::DelayedExecutionExceedingDurationLimit => {
+                    "DELAYED_EXECUTION_EXCEEDING_DURATION_LIMIT"
+                }
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -652,6 +657,61 @@ pub mod condition {
                 "CANCELLING" => Some(Self::Cancelling),
                 "DELETED" => Some(Self::Deleted),
                 "DELAYED_START_PENDING" => Some(Self::DelayedStartPending),
+                "DELAYED_EXECUTION_EXCEEDING_DURATION_LIMIT" => {
+                    Some(Self::DelayedExecutionExceedingDurationLimit)
+                }
+                _ => None,
+            }
+        }
+    }
+    /// Reasons specific to Instance resource.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum InstanceReason {
+        /// Default value.
+        Unspecified = 0,
+        /// Instance deleted.
+        InstanceDeleted = 1,
+        /// Instance stopped.
+        InstanceStopped = 2,
+        /// Instance stopping.
+        InstanceStopping = 3,
+        /// Instance exited with a non-zero exit code.
+        InstanceNonZeroExitCode = 4,
+    }
+    impl InstanceReason {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "INSTANCE_REASON_UNSPECIFIED",
+                Self::InstanceDeleted => "INSTANCE_DELETED",
+                Self::InstanceStopped => "INSTANCE_STOPPED",
+                Self::InstanceStopping => "INSTANCE_STOPPING",
+                Self::InstanceNonZeroExitCode => "INSTANCE_NON_ZERO_EXIT_CODE",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "INSTANCE_REASON_UNSPECIFIED" => Some(Self::Unspecified),
+                "INSTANCE_DELETED" => Some(Self::InstanceDeleted),
+                "INSTANCE_STOPPED" => Some(Self::InstanceStopped),
+                "INSTANCE_STOPPING" => Some(Self::InstanceStopping),
+                "INSTANCE_NON_ZERO_EXIT_CODE" => Some(Self::InstanceNonZeroExitCode),
                 _ => None,
             }
         }
@@ -671,6 +731,9 @@ pub mod condition {
         /// Output only. A reason for the execution condition.
         #[prost(enumeration = "ExecutionReason", tag = "11")]
         ExecutionReason(i32),
+        /// Output only. A reason for the instance condition.
+        #[prost(enumeration = "InstanceReason", tag = "12")]
+        InstanceReason(i32),
     }
 }
 /// ContainerStatus holds the information of container name and image digest
@@ -704,7 +767,8 @@ pub struct Container {
     /// Dockerhub is assumed.
     #[prost(string, tag = "2")]
     pub image: ::prost::alloc::string::String,
-    /// Optional. Location of the source.
+    /// Optional. Location of the source. This field is only supported in Cloud Run
+    /// Service.
     #[prost(message, optional, tag = "17")]
     pub source_code: ::core::option::Option<SourceCode>,
     /// Entrypoint array. Not executed within a shell.
@@ -760,6 +824,10 @@ pub struct Container {
     /// Output only. The build info of the container image.
     #[prost(message, optional, tag = "15")]
     pub build_info: ::core::option::Option<BuildInfo>,
+    /// Optional. Indicates that this container can act as a sandbox supervisor and
+    /// launch sandboxes.
+    #[prost(bool, optional, tag = "22")]
+    pub sandbox_launcher: ::core::option::Option<bool>,
 }
 /// ResourceRequirements describes the compute resource requirements.
 #[allow(clippy::all)]
@@ -869,6 +937,8 @@ pub struct VolumeMount {
     pub mount_path: ::prost::alloc::string::String,
     /// Optional. Path within the volume from which the container's volume should
     /// be mounted. Defaults to "" (volume's root).
+    ///
+    /// This field is currently rejected in Secret volume mounts.
     #[prost(string, tag = "4")]
     pub sub_path: ::prost::alloc::string::String,
 }
@@ -982,23 +1052,35 @@ pub struct VersionToPath {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CloudSqlInstance {
-    /// The Cloud SQL instance connection names, as can be found in
-    /// <https://console.cloud.google.com/sql/instances.> Visit
-    /// <https://cloud.google.com/sql/docs/mysql/connect-run> for more information on
-    /// how to connect Cloud SQL and Cloud Run. Format:
-    /// {project}:{location}:{instance}
+    /// A list of Cloud SQL instance connection names. Cloud Run uses these
+    /// to establish connections to the specified Cloud SQL instances.
+    /// While the SQL instance name itself is unique within a project,
+    /// the full connection name requires the location for proper routing.
+    /// Format: `{project}:{location}:{instance}`
+    /// Example: `my-project:us-central1:my-instance`
+    ///
+    /// You can find this value on the instance's **Overview** page in the
+    /// Google Cloud console or by using the following `gcloud` command:
+    ///
+    /// ```text,sh
+    /// gcloud sql instances describe INSTANCE_NAME \
+    ///   --format='value(connectionName)'
+    /// ```
+    ///
+    /// Visit <https://cloud.google.com/sql/docs/mysql/connect-run> for more
+    /// information on how to connect Cloud SQL and Cloud Run.
     #[prost(string, repeated, tag = "1")]
     pub instances: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
-/// In memory (tmpfs) ephemeral storage.
+/// Represents in-memory (tmpfs) or disk-backed ephemeral storage.
 /// It is ephemeral in the sense that when the sandbox is taken down, the data is
 /// destroyed with it (it does not persist across sandbox runs).
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EmptyDirVolumeSource {
-    /// The medium on which the data is stored. Acceptable values today is only
-    /// MEMORY or none. When none, the default will currently be backed by memory
-    /// but could change over time. +optional
+    /// The medium on which the data is stored. Acceptable values are `MEMORY`,
+    /// `DISK`, or unset (`MEDIUM_UNSPECIFIED`). When unset, the default is
+    /// currently memory-backed but could change over time.
     #[prost(enumeration = "empty_dir_volume_source::Medium", tag = "1")]
     pub medium: i32,
     /// Limit on the storage usable by this EmptyDir volume.
@@ -1006,10 +1088,11 @@ pub struct EmptyDirVolumeSource {
     /// The maximum usage on memory medium EmptyDir would be the minimum value
     /// between the SizeLimit specified here and the sum of memory limits of all
     /// containers. The default is nil which means that the limit is undefined.
-    /// More info:
-    /// <https://cloud.google.com/run/docs/configuring/in-memory-volumes#configure-volume.>
-    /// Info in Kubernetes:
-    /// <https://kubernetes.io/docs/concepts/storage/volumes/#emptydir>
+    /// For more information, see
+    /// [Configure in-memory volume
+    /// mounts](<https://cloud.google.com/run/docs/configuring/in-memory-volumes#configure-volume>)
+    /// and the [Kubernetes `emptyDir` volume
+    /// documentation](<https://kubernetes.io/docs/concepts/storage/volumes/#emptydir>).
     #[prost(string, tag = "2")]
     pub size_limit: ::prost::alloc::string::String,
 }
@@ -1035,6 +1118,8 @@ pub mod empty_dir_volume_source {
         Unspecified = 0,
         /// Explicitly set the EmptyDir to be in memory. Uses tmpfs.
         Memory = 1,
+        /// Explicitly sets the EmptyDir to be a disk.
+        Disk = 2,
     }
     impl Medium {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -1045,6 +1130,7 @@ pub mod empty_dir_volume_source {
             match self {
                 Self::Unspecified => "MEDIUM_UNSPECIFIED",
                 Self::Memory => "MEMORY",
+                Self::Disk => "DISK",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1052,6 +1138,7 @@ pub mod empty_dir_volume_source {
             match value {
                 "MEDIUM_UNSPECIFIED" => Some(Self::Unspecified),
                 "MEMORY" => Some(Self::Memory),
+                "DISK" => Some(Self::Disk),
                 _ => None,
             }
         }
@@ -1071,8 +1158,8 @@ pub struct NfsVolumeSource {
     #[prost(bool, tag = "3")]
     pub read_only: bool,
 }
-/// Represents a volume backed by a Cloud Storage bucket using Cloud Storage
-/// FUSE.
+/// Represents a volume backed by a Cloud Storage bucket (mounted via Cloud
+/// Storage FUSE or as a block device disk).
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GcsVolumeSource {
@@ -1202,10 +1289,10 @@ pub struct BuildInfo {
 }
 /// Source type for the container.
 #[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SourceCode {
     /// The source type.
-    #[prost(oneof = "source_code::SourceType", tags = "1")]
+    #[prost(oneof = "source_code::SourceType", tags = "1, 2")]
     pub source_type: ::core::option::Option<source_code::SourceType>,
 }
 /// Nested message and enum types in `SourceCode`.
@@ -1224,14 +1311,85 @@ pub mod source_code {
         #[prost(int64, tag = "3")]
         pub generation: i64,
     }
+    /// Source file.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct SourceFile {
+        /// Required. Input only. The file name for the source code. e.g.,
+        /// `"index.js"` or
+        /// `"node_modules/dependency.js"`. The filename must be less than 255
+        /// characters and cannot contain `..`, `./`, `//`, or end with a `/`.
+        /// Cloud Run will place the files in the container subdirectories, please
+        /// use relative path to access the file.
+        #[prost(string, tag = "1")]
+        pub filename: ::prost::alloc::string::String,
+        /// Required. Input only. Represents the exact, literal, and complete source
+        /// code of the file. Placeholders like `...` or comments such as `# \[rest of  code\]` should NEVER be used as omission. Every character in this field
+        /// will be built into the final container. Any omission will result in a
+        /// broken application.
+        #[prost(string, tag = "2")]
+        pub content: ::prost::alloc::string::String,
+    }
+    /// Inlined source.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
+    pub struct InlinedSource {
+        /// Required. Input only. The source code.
+        #[prost(message, repeated, tag = "1")]
+        pub sources: ::prost::alloc::vec::Vec<SourceFile>,
+    }
     /// The source type.
     #[allow(clippy::all)]
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum SourceType {
         /// The source is a Cloud Storage bucket.
         #[prost(message, tag = "1")]
         CloudStorageSource(CloudStorageSource),
+        /// Optional. Input only. Source code inlined in the request. Cloud Run will
+        /// store the inlined_source to Cloud Storage and replace the field with
+        /// cloud_storage_source. This field is only supported in Cloud Run Service.
+        #[prost(message, tag = "2")]
+        InlinedSource(InlinedSource),
     }
+}
+/// Configuration for sandboxes.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SandboxConfiguration {
+    /// Required. Sandbox templates that can be launched through the `sandbox` CLI.
+    #[prost(message, repeated, tag = "4")]
+    pub templates: ::prost::alloc::vec::Vec<SandboxTemplate>,
+}
+/// Template for a single sandbox.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SandboxTemplate {
+    /// Required. Name of the sandbox specified as a DNS_LABEL (RFC 1123).
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Name of the container image in Dockerhub or Artifact Registry. If
+    /// the host is not provided, Dockerhub is assumed.
+    #[prost(string, tag = "2")]
+    pub image: ::prost::alloc::string::String,
+    /// Optional. Entrypoint array. Not executed within a shell.
+    /// The docker image's ENTRYPOINT is used if this is not provided.
+    #[prost(string, repeated, tag = "3")]
+    pub command: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Optional. Arguments to the entrypoint.
+    /// The docker image's CMD is used if this is not provided.
+    #[prost(string, repeated, tag = "4")]
+    pub args: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Optional. List of environment variables to set in the sandbox.
+    #[prost(message, repeated, tag = "5")]
+    pub env: ::prost::alloc::vec::Vec<EnvVar>,
+    /// Optional. Volume to mount into the container's filesystem.
+    #[prost(message, repeated, tag = "7")]
+    pub volume_mounts: ::prost::alloc::vec::Vec<VolumeMount>,
+    /// Optional. Container's working directory.
+    /// If not specified, the container runtime's default will be used, which
+    /// might be configured in the container image.
+    #[prost(string, tag = "8")]
+    pub working_dir: ::prost::alloc::string::String,
 }
 /// VPC Access settings. For more information on sending traffic to a VPC
 /// network, visit <https://cloud.google.com/run/docs/configuring/connecting-vpc.>
@@ -1353,7 +1511,7 @@ pub mod binary_authorization {
 }
 /// Settings for revision-level scaling settings.
 #[allow(clippy::all)]
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct RevisionScaling {
     /// Optional. Minimum number of serving instances that this resource should
     /// have.
@@ -1365,6 +1523,18 @@ pub struct RevisionScaling {
     /// <https://cloud.google.com/run/docs/configuring/max-instances>
     #[prost(int32, tag = "2")]
     pub max_instance_count: i32,
+    /// Optional. Determines a threshold for CPU utilization before scaling begins.
+    /// Accepted values are between `0.1` and `0.90` (inclusive) or `0.0` to
+    /// disable CPU utilization as threshold for scaling. CPU and concurrency
+    /// scaling cannot both be disabled.
+    #[prost(float, optional, tag = "4")]
+    pub cpu_utilization: ::core::option::Option<f32>,
+    /// Optional. Determines a threshold for concurrency utilization before scaling
+    /// begins. Accepted values are between `0.1` and `0.95` (inclusive) or `0.0`
+    /// to disable concurrency utilization as threshold for scaling. CPU and
+    /// concurrency scaling cannot both be disabled.
+    #[prost(float, optional, tag = "5")]
+    pub concurrency_utilization: ::core::option::Option<f32>,
 }
 /// Settings for Cloud Service Mesh. For more information see
 /// <https://cloud.google.com/service-mesh/docs/overview.>
@@ -1376,6 +1546,17 @@ pub struct ServiceMesh {
     /// be project id or number.
     #[prost(string, tag = "1")]
     pub mesh: ::prost::alloc::string::String,
+}
+/// Configuration for Ambient Networking.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AmbientNetworking {
+    /// Optional. Whether ambient networking is enabled.
+    #[prost(bool, optional, tag = "1")]
+    pub enabled: ::core::option::Option<bool>,
+    /// The ambient networking scope of the instance.
+    #[prost(enumeration = "AmbientScope", tag = "2")]
+    pub ambient_scope: i32,
 }
 /// Scaling settings applied at the service level rather than
 /// at the revision level.
@@ -1493,8 +1674,8 @@ pub struct BuildConfig {
     /// updates.
     #[prost(bool, tag = "6")]
     pub enable_automatic_updates: bool,
-    /// Optional. Name of the Cloud Build Custom Worker Pool that should be used to
-    /// build the Cloud Run function. The format of this field is
+    /// Optional. Name of the Cloud Build private pool that should be used to build
+    /// the Cloud Run function. The format of this field is
     /// `projects/{project}/locations/{region}/workerPools/{workerPool}` where
     /// `{project}` and `{region}` are the project id and region respectively where
     /// the worker pool is defined and `{workerPool}` is the short name of the
@@ -1512,6 +1693,57 @@ pub struct BuildConfig {
     /// `projects/{projectId}/serviceAccounts/{serviceAccountEmail}`.
     #[prost(string, tag = "9")]
     pub service_account: ::prost::alloc::string::String,
+}
+/// Workload identity settings.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkloadIdentityConfig {
+    /// Optional. The Revision's SPIFFE workload identity. Enables provisioning of
+    /// SPIFFE workload certificates.
+    #[prost(string, tag = "1")]
+    pub identity: ::prost::alloc::string::String,
+    /// Optional. The type of identity to use.
+    #[prost(enumeration = "IdentityType", tag = "2")]
+    pub identity_type: i32,
+    /// Optional. Controls whether an instance receives a MWLID certificate.
+    /// Corresponds to the intention of the original --\[no-\]identity-certificate
+    /// flag.
+    #[prost(bool, optional, tag = "3")]
+    pub identity_certificate_enabled: ::core::option::Option<bool>,
+}
+/// The ambient networking scopes of the instance.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum AmbientScope {
+    /// Unspecified.
+    Unspecified = 0,
+    /// Regional ambient networking.
+    Regional = 1,
+    /// Global ambient networking.
+    Global = 2,
+}
+impl AmbientScope {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "AMBIENT_SCOPE_UNSPECIFIED",
+            Self::Regional => "AMBIENT_SCOPE_REGIONAL",
+            Self::Global => "AMBIENT_SCOPE_GLOBAL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "AMBIENT_SCOPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "AMBIENT_SCOPE_REGIONAL" => Some(Self::Regional),
+            "AMBIENT_SCOPE_GLOBAL" => Some(Self::Global),
+            _ => None,
+        }
+    }
 }
 /// Allowed ingress traffic for the Container.
 #[allow(clippy::all)]
@@ -1623,6 +1855,74 @@ impl EncryptionKeyRevocationAction {
         }
     }
 }
+/// Identity type.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IdentityType {
+    /// Unspecified
+    Unspecified = 0,
+    /// Service account identity.
+    ServiceAccount = 1,
+    /// Agent identity.
+    AgentIdentity = 3,
+}
+impl IdentityType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "IDENTITY_TYPE_UNSPECIFIED",
+            Self::ServiceAccount => "IDENTITY_TYPE_SERVICE_ACCOUNT",
+            Self::AgentIdentity => "IDENTITY_TYPE_AGENT_IDENTITY",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "IDENTITY_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "IDENTITY_TYPE_SERVICE_ACCOUNT" => Some(Self::ServiceAccount),
+            "IDENTITY_TYPE_AGENT_IDENTITY" => Some(Self::AgentIdentity),
+            _ => None,
+        }
+    }
+}
+/// Represents the functional type.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum FunctionalType {
+    /// Specifies that the functional type is unspecified.
+    Unspecified = 0,
+    /// Represents an AGENT functional type.
+    Agent = 1,
+    /// Represents an MCP_SERVER functional type.
+    McpServer = 2,
+}
+impl FunctionalType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "FUNCTIONAL_TYPE_UNSPECIFIED",
+            Self::Agent => "FUNCTIONAL_TYPE_AGENT",
+            Self::McpServer => "FUNCTIONAL_TYPE_MCP_SERVER",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FUNCTIONAL_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "FUNCTIONAL_TYPE_AGENT" => Some(Self::Agent),
+            "FUNCTIONAL_TYPE_MCP_SERVER" => Some(Self::McpServer),
+            _ => None,
+        }
+    }
+}
 /// TaskTemplate describes the data a task should have when created
 /// from a template.
 #[allow(clippy::all)]
@@ -1632,6 +1932,9 @@ pub struct TaskTemplate {
     /// task.
     #[prost(message, repeated, tag = "1")]
     pub containers: ::prost::alloc::vec::Vec<Container>,
+    /// Optional. Configuration for sandboxes.
+    #[prost(message, optional, tag = "15")]
+    pub sandboxes: ::core::option::Option<SandboxConfiguration>,
     /// Optional. A list of Volumes to make available to containers.
     #[prost(message, repeated, tag = "2")]
     pub volumes: ::prost::alloc::vec::Vec<Volume>,
@@ -1666,6 +1969,9 @@ pub struct TaskTemplate {
     /// Optional. True if GPU zonal redundancy is disabled on this task template.
     #[prost(bool, optional, tag = "12")]
     pub gpu_zonal_redundancy_disabled: ::core::option::Option<bool>,
+    /// Optional. The Task's workload identity settings.
+    #[prost(message, optional, tag = "13")]
+    pub workload_identity_config: ::core::option::Option<WorkloadIdentityConfig>,
     #[prost(oneof = "task_template::Retries", tags = "3")]
     pub retries: ::core::option::Option<task_template::Retries>,
 }
@@ -1836,7 +2142,7 @@ pub struct Execution {
     ///
     /// Note that this value might not be what was used
     /// as input. For example, if ALPHA was provided as input in the parent
-    /// resource, but only BETA and GA-level features are were, this field will be
+    /// resource, but only BETA and GA-level features are used, this field will be
     /// BETA.
     #[prost(enumeration = "super::super::super::api::LaunchStage", tag = "11")]
     pub launch_stage: i32,
@@ -1895,6 +2201,12 @@ pub struct Execution {
     /// Output only. Reserved for future use.
     #[prost(bool, tag = "27")]
     pub satisfies_pzs: bool,
+    /// Output only. Arbitrary identifier for the API client.
+    #[prost(string, tag = "33")]
+    pub client: ::prost::alloc::string::String,
+    /// Output only. Arbitrary version identifier for the API client.
+    #[prost(string, tag = "34")]
+    pub client_version: ::prost::alloc::string::String,
     /// Output only. A system-generated fingerprint for this version of the
     /// resource. May be used to detect modification conflict during updates.
     #[prost(string, tag = "99")]
@@ -2155,17 +2467,30 @@ pub struct ExecutionTemplate {
     /// execution.
     #[prost(message, optional, tag = "5")]
     pub template: ::core::option::Option<TaskTemplate>,
+    /// Optional. If true, the system will start the execution within the next 12
+    /// hours depending on available capacity.
+    #[prost(bool, optional, tag = "8")]
+    pub delay_execution: ::core::option::Option<bool>,
+    /// Optional. Arbitrary identifier for the API client.
+    #[prost(string, tag = "9")]
+    pub client: ::prost::alloc::string::String,
+    /// Optional. Arbitrary version identifier for the API client.
+    #[prost(string, tag = "10")]
+    pub client_version: ::prost::alloc::string::String,
 }
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateInstanceRequest {
+    /// Required. The location and project in which this Instance should be
+    /// created.
     #[prost(string, tag = "1")]
     pub parent: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "2")]
     pub instance: ::core::option::Option<Instance>,
-    /// Required. The unique identifier for the Instance. It must begin with
+    /// Optional. The unique identifier for the Instance. It must begin with
     /// letter, and cannot end with hyphen; must contain fewer than 50 characters.
     /// The name of the instance becomes {parent}/instances/{instance_id}.
+    /// If not provided, the server will generate a unique `instance_id`.
     #[prost(string, tag = "3")]
     pub instance_id: ::prost::alloc::string::String,
     /// Optional. Indicates that the request should be validated and default values
@@ -2173,15 +2498,37 @@ pub struct CreateInstanceRequest {
     #[prost(bool, tag = "4")]
     pub validate_only: bool,
 }
+/// Request message for updating an Instance.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateInstanceRequest {
+    /// Optional. The list of fields to be updated.
+    #[prost(message, optional, tag = "1")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+    /// Required. The Instance to be updated.
+    #[prost(message, optional, tag = "2")]
+    pub instance: ::core::option::Option<Instance>,
+    /// Optional. Indicates that the request should be validated and default values
+    /// populated, without persisting the request or updating any resources.
+    #[prost(bool, tag = "3")]
+    pub validate_only: bool,
+    /// Optional. If set to `true`, and if the Instance does not exist, it will
+    /// create a new one. The caller must have `run.instances.create` permissions
+    /// if this is set to `true` and the Instance does not exist.
+    #[prost(bool, tag = "4")]
+    pub allow_missing: bool,
+}
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetInstanceRequest {
+    /// Required. The name of the Instance to retrieve.
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
 }
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteInstanceRequest {
+    /// Required. The name of the Instance to delete.
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
     /// Optional. Indicates that the request should be validated without actually
@@ -2198,8 +2545,6 @@ pub struct DeleteInstanceRequest {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListInstancesRequest {
     /// Required. The location and project to list resources on.
-    /// Format: projects/{project}/locations/{location}, where {project} can be
-    /// project id or number.
     #[prost(string, tag = "1")]
     pub parent: ::prost::alloc::string::String,
     /// Optional. Maximum number of Instances to return in this call.
@@ -2231,9 +2576,6 @@ pub struct ListInstancesResponse {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StopInstanceRequest {
     /// Required. The name of the Instance to stop.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}`,
-    /// where `{project}` can be project id or number.
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
     /// Optional. Indicates that the request should be validated without actually
@@ -2249,10 +2591,7 @@ pub struct StopInstanceRequest {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StartInstanceRequest {
-    /// Required. The name of the Instance to stop.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}`,
-    /// where `{project}` can be project id or number.
+    /// Required. The name of the Instance to start.
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
     /// Optional. Indicates that the request should be validated without actually
@@ -2269,12 +2608,9 @@ pub struct StartInstanceRequest {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Instance {
-    /// The fully qualified name of this Instance. In CreateInstanceRequest, this
-    /// field is ignored, and instead composed from CreateInstanceRequest.parent
-    /// and CreateInstanceRequest.instance_id.
-    ///
-    /// Format:
-    /// projects/{project}/locations/{location}/instances/{instance_id}
+    /// The fully qualified name of this Instance. In `CreateInstanceRequest`, this
+    /// field is ignored, and instead composed from `CreateInstanceRequest.parent`
+    /// and `CreateInstanceRequest.instance_id`.
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
     /// User-provided description of the Instance. This field currently has a
@@ -2288,7 +2624,7 @@ pub struct Instance {
     pub uid: ::prost::alloc::string::String,
     /// Output only. A number that monotonically increases every time the user
     /// modifies the desired state.
-    /// Please note that unlike v1, this is an int64 value. As with most Google
+    /// Please note that unlike v1, this is an `int64` value. As with most Google
     /// APIs, its JSON representation will be a `string` instead of an `integer`.
     #[prost(int64, tag = "5")]
     pub generation: i64,
@@ -2329,15 +2665,13 @@ pub struct Instance {
     pub client_version: ::prost::alloc::string::String,
     /// The launch stage as defined by [Google Cloud Platform
     /// Launch Stages](<https://cloud.google.com/terms/launch-stages>).
-    /// Cloud Run supports `ALPHA`, `BETA`, and `GA`. If no value is specified, GA
-    /// is assumed.
-    /// Set the launch stage to a preview stage on input to allow use of preview
-    /// features in that stage. On read (or output), describes whether the
-    /// resource uses preview features.
+    /// Cloud Run supports `ALPHA`, `BETA`, and `GA`. If no value is specified,
+    /// `GA` is assumed. Set the launch stage to a preview stage on input to allow
+    /// use of preview features in that stage. On read (or output), describes
+    /// whether the resource uses preview features.
     ///
-    /// <p>
-    ///   For example, if ALPHA is provided as input, but only BETA and GA-level
-    ///   features are used, this field will be BETA on output.
+    /// For example, if `ALPHA` is provided as input, but only `BETA` and
+    /// `GA`-level features are used, this field will be `BETA` on output.
     #[prost(enumeration = "super::super::super::api::LaunchStage", tag = "16")]
     pub launch_stage: i32,
     /// Settings for the Binary Authorization feature.
@@ -2354,6 +2688,9 @@ pub struct Instance {
     /// this Instance.
     #[prost(message, repeated, tag = "20")]
     pub containers: ::prost::alloc::vec::Vec<Container>,
+    /// Optional. Configuration for sandboxes.
+    #[prost(message, optional, tag = "34")]
+    pub sandboxes: ::core::option::Option<SandboxConfiguration>,
     /// A list of Volumes to make available to containers.
     #[prost(message, repeated, tag = "21")]
     pub volumes: ::prost::alloc::vec::Vec<Volume>,
@@ -2365,7 +2702,7 @@ pub struct Instance {
     /// The action to take if the encryption key is revoked.
     #[prost(enumeration = "EncryptionKeyRevocationAction", tag = "24")]
     pub encryption_key_revocation_action: i32,
-    /// If encryption_key_revocation_action is SHUTDOWN, the duration before
+    /// If `encryption_key_revocation_action` is `SHUTDOWN`, the duration before
     /// shutting down all instances. The minimum increment is 1 hour.
     #[prost(message, optional, tag = "25")]
     pub encryption_key_shutdown_duration: ::core::option::Option<
@@ -2379,20 +2716,29 @@ pub struct Instance {
     pub gpu_zonal_redundancy_disabled: ::core::option::Option<bool>,
     /// Optional. Provides the ingress settings for this Instance. On output,
     /// returns the currently observed ingress settings, or
-    /// INGRESS_TRAFFIC_UNSPECIFIED if no revision is active.
+    /// `INGRESS_TRAFFIC_UNSPECIFIED` if no revision is active.
     #[prost(enumeration = "IngressTraffic", tag = "28")]
     pub ingress: i32,
-    /// Optional. Disables IAM permission check for run.routes.invoke for callers
+    /// Optional. Disables IAM permission check for `run.routes.invoke` for callers
     /// of this Instance. For more information, visit
     /// <https://cloud.google.com/run/docs/securing/managing-access#invoker_check.>
     #[prost(bool, tag = "29")]
     pub invoker_iam_disabled: bool,
+    /// Optional. Disables public resolution of the default URI of this Instance.
+    #[prost(bool, tag = "33")]
+    pub default_uri_disabled: bool,
     /// Optional. IAP settings on the Instance.
     #[prost(bool, tag = "30")]
     pub iap_enabled: bool,
+    /// Optional. Enables SSH access to the Instance.
+    #[prost(bool, optional, tag = "32")]
+    pub ssh_enabled: ::core::option::Option<bool>,
+    /// Optional. Restart policy for the Instance.
+    #[prost(enumeration = "instance::RestartPolicy", tag = "35")]
+    pub restart_policy: i32,
     /// Output only. The generation of this Instance currently serving traffic. See
     /// comments in `reconciling` for additional information on reconciliation
-    /// process in Cloud Run. Please note that unlike v1, this is an int64 value.
+    /// process in Cloud Run. Please note that unlike v1, this is an `int64` value.
     /// As with most Google APIs, its JSON representation will be a `string`
     /// instead of an `integer`.
     #[prost(int64, tag = "40")]
@@ -2422,15 +2768,15 @@ pub struct Instance {
     /// Output only. All URLs serving traffic for this Instance.
     #[prost(string, repeated, tag = "45")]
     pub urls: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Output only. Returns true if the Instance is currently being acted upon by
-    /// the system to bring it into the desired state.
+    /// Output only. Returns `true` if the Instance is currently being acted upon
+    /// by the system to bring it into the desired state.
     ///
     /// When a new Instance is created, or an existing one is updated, Cloud Run
     /// will asynchronously perform all necessary steps to bring the Instance to
     /// the desired serving state. This process is called reconciliation. While
     /// reconciliation is in process, `observed_generation` will have a transient
     /// value that might mismatch the intended state.
-    /// Once reconciliation is over (and this field is false), there are two
+    /// Once reconciliation is over (and this field is `false`), there are two
     /// possible outcomes: reconciliation succeeded and the serving state matches
     /// the Instance, or there was an error, and reconciliation failed. This state
     /// can be found in `terminal_condition.state`.
@@ -2440,6 +2786,58 @@ pub struct Instance {
     /// resource. May be used to detect modification conflict during updates.
     #[prost(string, tag = "99")]
     pub etag: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `Instance`.
+pub mod instance {
+    /// Restart policy options for the instance. If not provided, the default is
+    /// `ON_FAILURE`.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum RestartPolicy {
+        /// Unspecified restart policy.
+        Unspecified = 0,
+        /// Always restart the instance.
+        Always = 1,
+        /// Restart if the instance terminates with non-zero exit code.
+        OnFailure = 2,
+        /// Never restart the instance.
+        Never = 3,
+    }
+    impl RestartPolicy {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "RESTART_POLICY_UNSPECIFIED",
+                Self::Always => "ALWAYS",
+                Self::OnFailure => "ON_FAILURE",
+                Self::Never => "NEVER",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "RESTART_POLICY_UNSPECIFIED" => Some(Self::Unspecified),
+                "ALWAYS" => Some(Self::Always),
+                "ON_FAILURE" => Some(Self::OnFailure),
+                "NEVER" => Some(Self::Never),
+                _ => None,
+            }
+        }
+    }
 }
 /// Generated client implementations.
 pub mod instances_client {
@@ -2560,7 +2958,34 @@ pub mod instances_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Deletes a Instance
+        /// Updates an Instance.
+        pub async fn update_instance(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateInstanceRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.run.v2.Instances/UpdateInstance",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.cloud.run.v2.Instances", "UpdateInstance"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Deletes an Instance
         pub async fn delete_instance(
             &mut self,
             request: impl tonic::IntoRequest<super::DeleteInstanceRequest>,
@@ -2587,7 +3012,7 @@ pub mod instances_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Gets a Instance
+        /// Gets an Instance
         pub async fn get_instance(
             &mut self,
             request: impl tonic::IntoRequest<super::GetInstanceRequest>,
@@ -2690,6 +3115,102 @@ pub mod instances_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// Gets the IAM Access Control policy currently in effect for the given
+        /// Instance. This result does not include any inherited policies.
+        pub async fn get_iam_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::super::super::super::iam::v1::GetIamPolicyRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::iam::v1::Policy>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.run.v2.Instances/GetIamPolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.cloud.run.v2.Instances", "GetIamPolicy"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Sets the IAM Access control policy for the specified Instance. Overwrites
+        /// any existing policy.
+        pub async fn set_iam_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::super::super::super::iam::v1::SetIamPolicyRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::iam::v1::Policy>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.run.v2.Instances/SetIamPolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.cloud.run.v2.Instances", "SetIamPolicy"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Returns permissions that a caller has on the specified Instance.
+        ///
+        /// There are no permissions required for making this API call.
+        pub async fn test_iam_permissions(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::super::super::super::iam::v1::TestIamPermissionsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<
+                super::super::super::super::iam::v1::TestIamPermissionsResponse,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.run.v2.Instances/TestIamPermissions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.run.v2.Instances",
+                        "TestIamPermissions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// Holds a single instance split entry for the Worker. Allocations can be done
@@ -2769,8 +3290,9 @@ pub struct CreateJobRequest {
     /// Required. The Job instance to create.
     #[prost(message, optional, tag = "2")]
     pub job: ::core::option::Option<Job>,
-    /// Required. The unique identifier for the Job. The name of the job becomes
+    /// Optional. The unique identifier for the Job. The name of the job becomes
     /// {parent}/jobs/{job_id}.
+    /// If not provided, the server will generate a unique `job_id`.
     #[prost(string, tag = "3")]
     pub job_id: ::prost::alloc::string::String,
     /// Indicates that the request should be validated and default values
@@ -2895,6 +3417,10 @@ pub mod run_job_request {
         /// replace existing timeout_seconds value.
         #[prost(message, optional, tag = "4")]
         pub timeout: ::core::option::Option<::prost_types::Duration>,
+        /// Optional. If true, the system will start the execution within the next 12
+        /// hours depending on available capacity.
+        #[prost(bool, optional, tag = "6")]
+        pub delay_execution: ::core::option::Option<bool>,
     }
     /// Nested message and enum types in `Overrides`.
     pub mod overrides {
@@ -3063,6 +3589,9 @@ pub struct Job {
     /// Output only. Reserved for future use.
     #[prost(bool, tag = "25")]
     pub satisfies_pzs: bool,
+    /// Optional. The functional type of the Job.
+    #[prost(enumeration = "FunctionalType", tag = "31")]
+    pub functional_type: i32,
     /// Optional. A system-generated fingerprint for this version of the
     /// resource. May be used to detect modification conflict during updates.
     #[prost(string, tag = "99")]
@@ -3629,7 +4158,7 @@ pub struct Revision {
     ///
     /// Note that this value might not be what was used
     /// as input. For example, if ALPHA was provided as input in the parent
-    /// resource, but only BETA and GA-level features are were, this field will be
+    /// resource, but only BETA and GA-level features are used, this field will be
     /// BETA.
     #[prost(enumeration = "super::super::super::api::LaunchStage", tag = "10")]
     pub launch_stage: i32,
@@ -3654,10 +4183,13 @@ pub struct Revision {
     /// revision, and determines what permissions the revision has.
     #[prost(string, tag = "16")]
     pub service_account: ::prost::alloc::string::String,
-    /// Holds the single container that defines the unit of execution for this
+    /// Holds the list which define the units of execution for this
     /// Revision.
     #[prost(message, repeated, tag = "17")]
     pub containers: ::prost::alloc::vec::Vec<Container>,
+    /// Output only. Configuration for sandboxes.
+    #[prost(message, optional, tag = "56")]
+    pub sandboxes: ::core::option::Option<SandboxConfiguration>,
     /// A list of Volumes to make available to containers.
     #[prost(message, repeated, tag = "18")]
     pub volumes: ::prost::alloc::vec::Vec<Volume>,
@@ -3711,6 +4243,9 @@ pub struct Revision {
     /// The node selector for the revision.
     #[prost(message, optional, tag = "40")]
     pub node_selector: ::core::option::Option<NodeSelector>,
+    /// Optional. The Revision's workload identity settings.
+    #[prost(message, optional, tag = "52")]
+    pub workload_identity_config: ::core::option::Option<WorkloadIdentityConfig>,
     /// Optional. Output only. True if GPU zonal redundancy is disabled on this
     /// revision.
     #[prost(bool, optional, tag = "48")]
@@ -3718,6 +4253,15 @@ pub struct Revision {
     /// Output only. Email address of the authenticated creator.
     #[prost(string, tag = "49")]
     pub creator: ::prost::alloc::string::String,
+    /// Output only. Arbitrary identifier for the API client.
+    #[prost(string, tag = "53")]
+    pub client: ::prost::alloc::string::String,
+    /// Output only. Arbitrary version identifier for the API client.
+    #[prost(string, tag = "54")]
+    pub client_version: ::prost::alloc::string::String,
+    /// Output only. The ambient networking configuration for this revision.
+    #[prost(message, optional, tag = "59")]
+    pub ambient_networking: ::core::option::Option<AmbientNetworking>,
     /// Output only. A system-generated fingerprint for this version of the
     /// resource. May be used to detect modification conflict during updates.
     #[prost(string, tag = "99")]
@@ -3952,10 +4496,13 @@ pub struct RevisionTemplate {
     /// provided, the revision will use the project's default service account.
     #[prost(string, tag = "9")]
     pub service_account: ::prost::alloc::string::String,
-    /// Holds the single container that defines the unit of execution for this
+    /// Holds the list which define the units of execution for this
     /// Revision.
     #[prost(message, repeated, tag = "10")]
     pub containers: ::prost::alloc::vec::Vec<Container>,
+    /// Optional. Configuration for sandboxes.
+    #[prost(message, optional, tag = "31")]
+    pub sandboxes: ::core::option::Option<SandboxConfiguration>,
     /// Optional. A list of Volumes to make available to containers.
     #[prost(message, repeated, tag = "11")]
     pub volumes: ::prost::alloc::vec::Vec<Volume>,
@@ -3993,9 +4540,21 @@ pub struct RevisionTemplate {
     /// Optional. The node selector for the revision template.
     #[prost(message, optional, tag = "21")]
     pub node_selector: ::core::option::Option<NodeSelector>,
+    /// Optional. The Revision's workload identity settings.
+    #[prost(message, optional, tag = "27")]
+    pub workload_identity_config: ::core::option::Option<WorkloadIdentityConfig>,
     /// Optional. True if GPU zonal redundancy is disabled on this revision.
     #[prost(bool, optional, tag = "24")]
     pub gpu_zonal_redundancy_disabled: ::core::option::Option<bool>,
+    /// Optional. Arbitrary identifier for the API client.
+    #[prost(string, tag = "28")]
+    pub client: ::prost::alloc::string::String,
+    /// Optional. Arbitrary version identifier for the API client.
+    #[prost(string, tag = "29")]
+    pub client_version: ::prost::alloc::string::String,
+    /// Optional. The ambient networking configuration for this revision.
+    #[prost(message, optional, tag = "33")]
+    pub ambient_networking: ::core::option::Option<AmbientNetworking>,
 }
 /// Holds a single traffic routing entry for the Service. Allocations can be done
 /// to a specific Revision name, or pointing to the latest Ready Revision.
@@ -4084,9 +4643,10 @@ pub struct CreateServiceRequest {
     /// Required. The Service instance to create.
     #[prost(message, optional, tag = "2")]
     pub service: ::core::option::Option<Service>,
-    /// Required. The unique identifier for the Service. It must begin with letter,
+    /// Optional. The unique identifier for the Service. It must begin with letter,
     /// and cannot end with hyphen; must contain fewer than 50 characters.
     /// The name of the service becomes {parent}/services/{service_id}.
+    /// If not provided, the server will generate a unique `service_id`.
     #[prost(string, tag = "3")]
     pub service_id: ::prost::alloc::string::String,
     /// Indicates that the request should be validated and default values
@@ -4113,6 +4673,16 @@ pub struct UpdateServiceRequest {
     /// is set to true and the Service does not exist.
     #[prost(bool, tag = "4")]
     pub allow_missing: bool,
+    /// Optional. If set to true, a new revision will be created from the template
+    /// even if the system doesn't detect any changes from the previously deployed
+    /// revision.
+    ///
+    /// This may be useful for cases where the underlying resources need to be
+    /// recreated or reinitialized. For example if the image is specified by label,
+    /// but the underlying image digest has changed) or if the container performs
+    /// deployment initialization work that needs to be performed again.
+    #[prost(bool, tag = "5")]
+    pub force_new_revision: bool,
 }
 /// Request message for retrieving a list of Services.
 #[allow(clippy::all)]
@@ -4313,6 +4883,9 @@ pub struct Service {
     /// Optional. IAP settings on the Service.
     #[prost(bool, tag = "25")]
     pub iap_enabled: bool,
+    /// Optional. Enables SSH access to the Service.
+    #[prost(bool, optional, tag = "29")]
+    pub ssh_enabled: ::core::option::Option<bool>,
     /// Optional. Settings for multi-region deployment.
     #[prost(message, optional, tag = "26")]
     pub multi_region_settings: ::core::option::Option<service::MultiRegionSettings>,
@@ -4370,6 +4943,9 @@ pub struct Service {
     /// Optional. Configuration for building a Cloud Run function.
     #[prost(message, optional, tag = "41")]
     pub build_config: ::core::option::Option<BuildConfig>,
+    /// Optional. The functional type of the Service.
+    #[prost(enumeration = "FunctionalType", tag = "42")]
+    pub functional_type: i32,
     /// Output only. Returns true if the Service is currently being acted upon by
     /// the system to bring it into the desired state.
     ///
@@ -4726,6 +5302,165 @@ pub mod services_client {
         }
     }
 }
+/// The request message for the UploadSource method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UploadSourceRequest {
+    /// Required. The project and location in which the source archive should be
+    /// uploaded to, specified in the format `projects/*/locations/*`.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// The Cloud Run resource the upload source archive will be used for.
+    #[prost(oneof = "upload_source_request::Target", tags = "2")]
+    pub target: ::core::option::Option<upload_source_request::Target>,
+}
+/// Nested message and enum types in `UploadSourceRequest`.
+pub mod upload_source_request {
+    /// The Cloud Run resource the upload source archive will be used for.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Target {
+        /// The name of Cloud Run Service upload source archive will be used for.
+        #[prost(string, tag = "2")]
+        Service(::prost::alloc::string::String),
+    }
+}
+/// The response message for the UploadSource method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UploadSourceResponse {
+    /// The Cloud Storage object path the source archive is uploaded to.
+    #[prost(message, optional, tag = "3")]
+    pub cloud_storage_source: ::core::option::Option<source_code::CloudStorageSource>,
+}
+/// Generated client implementations.
+pub mod source_upload_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// The Cloud Run Source Upload API allows you to upload source code to deploy
+    /// Cloud Run resources.
+    #[derive(Debug, Clone)]
+    pub struct SourceUploadClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl SourceUploadClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> SourceUploadClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::Body>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> SourceUploadClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::Body>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            SourceUploadClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        /// Uploads a source archive to a Google Cloud Storage bucket through Cloud
+        /// Run. The uploaded source object should be used for Cloud Run resource
+        /// deployments. User is responsible for managing the lifecycle of the uploaded
+        /// object.
+        /// If uploading through the Cloud Run API to Cloud Storage is not desired, you
+        /// can use the IAM Deny Policy to deny the `run.locations.uploadSource`
+        /// permission for all principals.
+        pub async fn upload_source(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UploadSourceRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::UploadSourceResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.run.v2.SourceUpload/UploadSource",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.cloud.run.v2.SourceUpload", "UploadSource"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
 /// Request message for obtaining a Task by its full name.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -4846,6 +5581,9 @@ pub struct Task {
     /// task.
     #[prost(message, repeated, tag = "14")]
     pub containers: ::prost::alloc::vec::Vec<Container>,
+    /// Configuration for sandboxes.
+    #[prost(message, optional, tag = "40")]
+    pub sandboxes: ::core::option::Option<SandboxConfiguration>,
     /// A list of Volumes to make available to containers.
     #[prost(message, repeated, tag = "15")]
     pub volumes: ::prost::alloc::vec::Vec<Volume>,
@@ -4913,6 +5651,9 @@ pub struct Task {
     /// task.
     #[prost(bool, optional, tag = "37")]
     pub gpu_zonal_redundancy_disabled: ::core::option::Option<bool>,
+    /// Optional. The Task's workload identity settings.
+    #[prost(message, optional, tag = "38")]
+    pub workload_identity_config: ::core::option::Option<WorkloadIdentityConfig>,
     /// Output only. A system-generated fingerprint for this version of the
     /// resource. May be used to detect modification conflict during updates.
     #[prost(string, tag = "99")]
@@ -5138,6 +5879,9 @@ pub struct WorkerPoolRevisionTemplate {
     /// Revision.
     #[prost(message, repeated, tag = "6")]
     pub containers: ::prost::alloc::vec::Vec<Container>,
+    /// Optional. Configuration for sandboxes.
+    #[prost(message, optional, tag = "19")]
+    pub sandboxes: ::core::option::Option<SandboxConfiguration>,
     /// Optional. A list of Volumes to make available to containers.
     #[prost(message, repeated, tag = "7")]
     pub volumes: ::prost::alloc::vec::Vec<Volume>,
@@ -5164,6 +5908,12 @@ pub struct WorkerPoolRevisionTemplate {
     /// Optional. True if GPU zonal redundancy is disabled on this worker pool.
     #[prost(bool, optional, tag = "16")]
     pub gpu_zonal_redundancy_disabled: ::core::option::Option<bool>,
+    /// Optional. Arbitrary identifier for the API client.
+    #[prost(string, tag = "17")]
+    pub client: ::prost::alloc::string::String,
+    /// Optional. Arbitrary version identifier for the API client.
+    #[prost(string, tag = "18")]
+    pub client_version: ::prost::alloc::string::String,
 }
 /// Request message for creating a WorkerPool.
 #[allow(clippy::all)]
@@ -5178,10 +5928,11 @@ pub struct CreateWorkerPoolRequest {
     /// Required. The WorkerPool instance to create.
     #[prost(message, optional, tag = "2")]
     pub worker_pool: ::core::option::Option<WorkerPool>,
-    /// Required. The unique identifier for the WorkerPool. It must begin with
+    /// Optional. The unique identifier for the WorkerPool. It must begin with
     /// letter, and cannot end with hyphen; must contain fewer than 50 characters.
     /// The name of the worker pool becomes
     /// `{parent}/workerPools/{worker_pool_id}`.
+    /// If not provided, the server will generate a unique `worker_pool_id`.
     #[prost(string, tag = "3")]
     pub worker_pool_id: ::prost::alloc::string::String,
     /// Optional. Indicates that the request should be validated and default values

@@ -730,6 +730,90 @@ pub struct CreateWorkspaceRequest {
     #[prost(string, tag = "3")]
     pub workspace_id: ::prost::alloc::string::String,
 }
+/// Represents the metadata of the `CreateWorkspaceLongRunning` operation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateWorkspaceMetadata {
+    /// Output only. The ID of the LRO.
+    #[prost(string, tag = "1")]
+    pub id: ::prost::alloc::string::String,
+    /// Output only. Server-defined resource path for the target of the operation.
+    #[prost(string, tag = "2")]
+    pub target: ::prost::alloc::string::String,
+    /// Output only. The state of the LRO.
+    #[prost(enumeration = "create_workspace_metadata::State", tag = "3")]
+    pub state: i32,
+    /// The unwrapped request.
+    #[prost(oneof = "create_workspace_metadata::Request", tags = "4")]
+    pub request: ::core::option::Option<create_workspace_metadata::Request>,
+}
+/// Nested message and enum types in `CreateWorkspaceMetadata`.
+pub mod create_workspace_metadata {
+    /// State of the LRO.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// The state is unspecified.
+        Unspecified = 0,
+        /// The LRO has been created.
+        Created = 1,
+        /// The LRO is in progress.
+        Running = 2,
+        /// The RPC call has finished.
+        Finished = 3,
+        /// The LRO has succeeded.
+        Succeeded = 4,
+        /// The LRO has failed.
+        Failed = 5,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Created => "CREATED",
+                Self::Running => "RUNNING",
+                Self::Finished => "FINISHED",
+                Self::Succeeded => "SUCCEEDED",
+                Self::Failed => "FAILED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CREATED" => Some(Self::Created),
+                "RUNNING" => Some(Self::Running),
+                "FINISHED" => Some(Self::Finished),
+                "SUCCEEDED" => Some(Self::Succeeded),
+                "FAILED" => Some(Self::Failed),
+                _ => None,
+            }
+        }
+    }
+    /// The unwrapped request.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Request {
+        /// Output only. The CreateWorkspace requested.
+        #[prost(message, tag = "4")]
+        CreateWorkspaceRequest(super::CreateWorkspaceRequest),
+    }
+}
 /// `DeleteWorkspace` request message.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1105,7 +1189,7 @@ pub mod search_result {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct FileSearchResult {
-    /// File system path relative to the workspace root.
+    /// File system path relative to the file tree root.
     #[prost(string, tag = "1")]
     pub path: ::prost::alloc::string::String,
 }
@@ -1772,6 +1856,85 @@ pub struct CreateCompilationResultRequest {
     #[prost(message, optional, tag = "2")]
     pub compilation_result: ::core::option::Option<CompilationResult>,
 }
+/// Represents the metadata of the `CreateCompilationResultLongRunning`
+/// operation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateCompilationResultMetadata {
+    /// Output only. The ID of the LRO.
+    #[prost(string, tag = "1")]
+    pub id: ::prost::alloc::string::String,
+    /// Output only. Server-defined resource path for the target of the operation.
+    #[prost(string, tag = "2")]
+    pub target: ::prost::alloc::string::String,
+    /// Output only. The state of the LRO.
+    #[prost(enumeration = "create_compilation_result_metadata::State", tag = "3")]
+    pub state: i32,
+    /// Output only. The CreateCompilationResult requested.
+    #[prost(message, optional, tag = "4")]
+    pub create_compilation_result_request: ::core::option::Option<
+        CreateCompilationResultRequest,
+    >,
+}
+/// Nested message and enum types in `CreateCompilationResultMetadata`.
+pub mod create_compilation_result_metadata {
+    /// State of the LRO.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// The state is unspecified.
+        Unspecified = 0,
+        /// The LRO has been created.
+        Created = 1,
+        /// The LRO is in progress.
+        Running = 2,
+        /// The RPC call has finished.
+        Finished = 3,
+        /// The LRO has succeeded.
+        Succeeded = 4,
+        /// The LRO has failed.
+        Failed = 5,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Created => "CREATED",
+                Self::Running => "RUNNING",
+                Self::Finished => "FINISHED",
+                Self::Succeeded => "SUCCEEDED",
+                Self::Failed => "FAILED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CREATED" => Some(Self::Created),
+                "RUNNING" => Some(Self::Running),
+                "FINISHED" => Some(Self::Finished),
+                "SUCCEEDED" => Some(Self::Succeeded),
+                "FAILED" => Some(Self::Failed),
+                _ => None,
+            }
+        }
+    }
+}
 /// Represents an action identifier. If the action writes output, the output
 /// will be written to the referenced database object.
 #[allow(clippy::all)]
@@ -1847,7 +2010,7 @@ pub struct CompilationResultAction {
     /// The compiled object.
     #[prost(
         oneof = "compilation_result_action::CompiledObject",
-        tags = "4, 5, 6, 7, 8, 9"
+        tags = "4, 5, 6, 7, 8, 9, 11"
     )]
     pub compiled_object: ::core::option::Option<
         compilation_result_action::CompiledObject,
@@ -2243,6 +2406,29 @@ pub mod compilation_result_action {
             ContentsSql(SqlDefinition),
         }
     }
+    /// Represents a BigQuery unit test.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
+    pub struct BigQueryUnitTest {
+        /// A list of actions that this action depends on.
+        #[prost(message, repeated, tag = "1")]
+        pub dependency_targets: ::prost::alloc::vec::Vec<super::Target>,
+        /// Whether this action is disabled (i.e. should not be run).
+        #[prost(bool, tag = "2")]
+        pub disabled: bool,
+        /// Arbitrary, user-defined tags on this action.
+        #[prost(string, repeated, tag = "3")]
+        pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+        /// The name of the unit test.
+        #[prost(string, tag = "4")]
+        pub display_name: ::prost::alloc::string::String,
+        /// Test query to execute.
+        #[prost(string, tag = "5")]
+        pub test_query: ::prost::alloc::string::String,
+        /// Expected output query to compare against the test query.
+        #[prost(string, tag = "6")]
+        pub expected_output_query: ::prost::alloc::string::String,
+    }
     /// Simplified load configuration for actions
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -2307,6 +2493,9 @@ pub mod compilation_result_action {
         /// The data preparation executed by this action.
         #[prost(message, tag = "9")]
         DataPreparation(DataPreparation),
+        /// The unit test executed by this action.
+        #[prost(message, tag = "11")]
+        BigqueryUnitTest(BigQueryUnitTest),
     }
 }
 /// `QueryCompilationResultActions` request message.
@@ -2453,7 +2642,7 @@ pub struct InvocationConfig {
     #[prost(string, tag = "6")]
     pub service_account: ::prost::alloc::string::String,
     /// Optional. Configuration for end user authentication.
-    /// Note that this should not be set when `service_account` is used.
+    /// Do not set if `service_account` is used.
     #[prost(message, optional, tag = "7")]
     pub end_user_auth_config: ::core::option::Option<
         invocation_config::EndUserAuthenticationConfig,
@@ -2463,6 +2652,12 @@ pub struct InvocationConfig {
     /// <https://cloud.google.com/bigquery/docs/running-queries#queries.>
     #[prost(enumeration = "invocation_config::QueryPriority", optional, tag = "9")]
     pub query_priority: ::core::option::Option<i32>,
+    /// Optional. Maximum number of actions that can be executed concurrently.
+    #[prost(int32, optional, tag = "10")]
+    pub concurrent_actions_limit: ::core::option::Option<i32>,
+    /// Optional. Specifies the execution mode for the workflow invocation.
+    #[prost(enumeration = "invocation_config::ExecutionMode", tag = "16")]
+    pub execution_mode: i32,
 }
 /// Nested message and enum types in `InvocationConfig`.
 pub mod invocation_config {
@@ -2521,6 +2716,56 @@ pub mod invocation_config {
                 "QUERY_PRIORITY_UNSPECIFIED" => Some(Self::Unspecified),
                 "INTERACTIVE" => Some(Self::Interactive),
                 "BATCH" => Some(Self::Batch),
+                _ => None,
+            }
+        }
+    }
+    /// Execution mode for the workflow invocation.
+    /// Determines whether to run actions or unit tests.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum ExecutionMode {
+        /// Default value.
+        Unspecified = 0,
+        /// Default execution mode, which runs all actions except unit tests.
+        /// Same as ALL_EXCEPT_UNIT_TESTS.
+        Default = 1,
+        /// Run all actions except unit tests.
+        AllExceptUnitTests = 2,
+        /// Run unit tests only.
+        UnitTestsOnly = 3,
+    }
+    impl ExecutionMode {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "EXECUTION_MODE_UNSPECIFIED",
+                Self::Default => "DEFAULT",
+                Self::AllExceptUnitTests => "ALL_EXCEPT_UNIT_TESTS",
+                Self::UnitTestsOnly => "UNIT_TESTS_ONLY",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "EXECUTION_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+                "DEFAULT" => Some(Self::Default),
+                "ALL_EXCEPT_UNIT_TESTS" => Some(Self::AllExceptUnitTests),
+                "UNIT_TESTS_ONLY" => Some(Self::UnitTestsOnly),
                 _ => None,
             }
         }
@@ -2842,7 +3087,7 @@ pub struct WorkflowInvocationAction {
     #[prost(string, optional, tag = "10")]
     pub internal_metadata: ::core::option::Option<::prost::alloc::string::String>,
     /// The action's details.
-    #[prost(oneof = "workflow_invocation_action::Action", tags = "6, 8, 9")]
+    #[prost(oneof = "workflow_invocation_action::Action", tags = "6, 8, 9, 12")]
     pub action: ::core::option::Option<workflow_invocation_action::Action>,
 }
 /// Nested message and enum types in `WorkflowInvocationAction`.
@@ -2978,6 +3223,31 @@ pub mod workflow_invocation_action {
             ContentsSql(ActionSqlDefinition),
         }
     }
+    /// Represents a workflow action that will run a BigQuery unit test.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct BigQueryUnitTestAction {
+        /// Output only. Job ID for the actual results.
+        #[prost(string, tag = "1")]
+        pub actual_results_job_id: ::prost::alloc::string::String,
+        /// Output only. SQL script for the actual results.
+        #[prost(string, tag = "2")]
+        pub actual_results_sql_script: ::prost::alloc::string::String,
+        /// Output only. Job ID for the expected results.
+        #[prost(string, tag = "3")]
+        pub expected_results_job_id: ::prost::alloc::string::String,
+        /// Output only. SQL script for the expected results.
+        #[prost(string, tag = "4")]
+        pub expected_results_sql_script: ::prost::alloc::string::String,
+        /// Output only. Total bytes processed for this action. Combined total for
+        /// actual and expected jobs.
+        #[prost(int64, tag = "5")]
+        pub total_processed_bytes: i64,
+        /// Output only. Total bytes billed for this action. Combined total for
+        /// actual and expected jobs.
+        #[prost(int64, tag = "6")]
+        pub total_billed_bytes: i64,
+    }
     /// Represents the current state of a workflow invocation action.
     #[allow(clippy::all)]
     #[derive(
@@ -3009,6 +3279,9 @@ pub mod workflow_invocation_action {
         Cancelled = 5,
         /// The action failed. A terminal state.
         Failed = 6,
+        /// Execution of the action was queued waiting for an available concurrency
+        /// slot.
+        Queued = 7,
     }
     impl State {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -3024,6 +3297,7 @@ pub mod workflow_invocation_action {
                 Self::Succeeded => "SUCCEEDED",
                 Self::Cancelled => "CANCELLED",
                 Self::Failed => "FAILED",
+                Self::Queued => "QUEUED",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -3036,6 +3310,7 @@ pub mod workflow_invocation_action {
                 "SUCCEEDED" => Some(Self::Succeeded),
                 "CANCELLED" => Some(Self::Cancelled),
                 "FAILED" => Some(Self::Failed),
+                "QUEUED" => Some(Self::Queued),
                 _ => None,
             }
         }
@@ -3053,6 +3328,9 @@ pub mod workflow_invocation_action {
         /// Output only. The workflow action's data preparation action details.
         #[prost(message, tag = "9")]
         DataPreparationAction(DataPreparationAction),
+        /// Output only. The workflow action's unit test details.
+        #[prost(message, tag = "12")]
+        BigqueryUnitTestAction(BigQueryUnitTestAction),
     }
 }
 /// `QueryWorkflowInvocationActions` request message.
@@ -4849,6 +5127,36 @@ pub mod dataform_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// Creates a new Workspace in a given Repository asynchronously.
+        pub async fn create_workspace_long_running(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateWorkspaceRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataform.v1.Dataform/CreateWorkspaceLongRunning",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataform.v1.Dataform",
+                        "CreateWorkspaceLongRunning",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         /// Deletes a single Workspace.
         pub async fn delete_workspace(
             &mut self,
@@ -5592,6 +5900,37 @@ pub mod dataform_client {
                     GrpcMethod::new(
                         "google.cloud.dataform.v1.Dataform",
                         "CreateCompilationResult",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Creates a new CompilationResult in a given project and location
+        /// asynchronously.
+        pub async fn create_compilation_result_long_running(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateCompilationResultRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataform.v1.Dataform/CreateCompilationResultLongRunning",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataform.v1.Dataform",
+                        "CreateCompilationResultLongRunning",
                     ),
                 );
             self.inner.unary(req, path, codec).await

@@ -333,6 +333,8 @@ pub mod key_operation_attestation {
         /// Cavium HSM attestation V2 compressed with gzip. This is a new format
         /// introduced in Cavium's version 3.2-08.
         CaviumV2Compressed = 4,
+        /// Cavium HSM attestation V209, introduced in Cavium's version 2.09-0702.
+        CaviumV209 = 5,
     }
     impl AttestationFormat {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -344,6 +346,7 @@ pub mod key_operation_attestation {
                 Self::Unspecified => "ATTESTATION_FORMAT_UNSPECIFIED",
                 Self::CaviumV1Compressed => "CAVIUM_V1_COMPRESSED",
                 Self::CaviumV2Compressed => "CAVIUM_V2_COMPRESSED",
+                Self::CaviumV209 => "CAVIUM_V209",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -352,6 +355,7 @@ pub mod key_operation_attestation {
                 "ATTESTATION_FORMAT_UNSPECIFIED" => Some(Self::Unspecified),
                 "CAVIUM_V1_COMPRESSED" => Some(Self::CaviumV1Compressed),
                 "CAVIUM_V2_COMPRESSED" => Some(Self::CaviumV2Compressed),
+                "CAVIUM_V209" => Some(Self::CaviumV209),
                 _ => None,
             }
         }

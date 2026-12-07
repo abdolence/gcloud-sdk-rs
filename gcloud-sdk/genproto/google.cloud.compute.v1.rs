@@ -356,6 +356,25 @@ pub struct AccessConfig {
     /// external IPv6 range.
     #[prost(int32, optional, tag = "425672143")]
     pub external_ipv6_prefix_length: ::core::option::Option<i32>,
+    /// Reference to the source of external IPv4 addresses,
+    /// like a PublicDelegatedPrefix (PDP) for BYOIP.
+    /// The PDP must support enhanced IPv4 allocations.
+    ///
+    /// Use one of the following formats to specify a PDP when allocating an
+    /// external IPv4 address using BYOIP.
+    ///
+    /// ```text
+    /// -
+    /// Full resource URL, as in<https://www.googleapis.com/compute/v1/projects/projectId/regions/region/publicDelegatedPrefixes/pdp-name>
+    /// -
+    /// Partial URL, as in
+    ///
+    ///
+    ///        - projects/projectId/regions/region/publicDelegatedPrefixes/pdp-name
+    ///        - regions/region/publicDelegatedPrefixes/pdp-name
+    /// ```
+    #[prost(string, optional, tag = "176818358")]
+    pub ip_collection: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Type of the resource. Alwayscompute#accessConfig for access configs.
     #[prost(string, optional, tag = "3292052")]
     pub kind: ::core::option::Option<::prost::alloc::string::String>,
@@ -1382,6 +1401,11 @@ pub struct Address {
     /// only be used with INTERNAL type with theVPC_PEERING purpose.
     #[prost(string, optional, tag = "232872494")]
     pub network: ::core::option::Option<::prost::alloc::string::String>,
+    /// Optional. The URL of the network attachment that this address comes from in the
+    /// following format:
+    /// projects/{project}/regions/{region_name}/networkAttachments/{network_attachment_name}.
+    #[prost(string, optional, tag = "224644052")]
+    pub network_attachment: ::core::option::Option<::prost::alloc::string::String>,
     /// This signifies the networking tier used for configuring this address and
     /// can only take the following values: PREMIUM orSTANDARD. Internal IP addresses are always Premium Tier;
     /// global external IP addresses are always Premium Tier; regional external IP
@@ -1439,6 +1463,11 @@ pub struct Address {
     /// \[Output Only\] Server-defined URL for the resource.
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
+    /// Optional. Producer Service's Service class ID for the region of this address. Can
+    /// only be used with network_attachment. It is not possible to use on its own;
+    /// however, network_attachment can be used without service_class_id.
+    #[prost(string, optional, tag = "422763404")]
+    pub service_class_id: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] The status of the address, which can be one ofRESERVING, RESERVED, or IN_USE.
     /// An address that is RESERVING is currently in the process of
     /// being reserved. A RESERVED address is currently reserved and
@@ -1723,6 +1752,14 @@ pub mod address {
         IpsecInterconnect = 340437251,
         /// External IP automatically reserved for Cloud NAT.
         NatAuto = 163666477,
+        /// The global external address can only be assigned to Global External
+        /// Passthrough Network Load Balancer forwarding rules, as an Availability
+        /// Group 0 address.
+        PassthroughLoadBalancerAvailabilityGroup0 = 119932186,
+        /// The global external address can only be assigned to Global External
+        /// Passthrough Network Load Balancer forwarding rules, as an Availability
+        /// Group 1 address.
+        PassthroughLoadBalancerAvailabilityGroup1 = 119932187,
         /// A private network IP address that can be used to configure Private
         /// Service Connect. This purpose can be specified only forGLOBAL addresses of Type INTERNAL
         PrivateServiceConnect = 48134724,
@@ -1746,6 +1783,12 @@ pub mod address {
                 Self::GceEndpoint => "GCE_ENDPOINT",
                 Self::IpsecInterconnect => "IPSEC_INTERCONNECT",
                 Self::NatAuto => "NAT_AUTO",
+                Self::PassthroughLoadBalancerAvailabilityGroup0 => {
+                    "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0"
+                }
+                Self::PassthroughLoadBalancerAvailabilityGroup1 => {
+                    "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1"
+                }
                 Self::PrivateServiceConnect => "PRIVATE_SERVICE_CONNECT",
                 Self::Serverless => "SERVERLESS",
                 Self::SharedLoadbalancerVip => "SHARED_LOADBALANCER_VIP",
@@ -1760,6 +1803,12 @@ pub mod address {
                 "GCE_ENDPOINT" => Some(Self::GceEndpoint),
                 "IPSEC_INTERCONNECT" => Some(Self::IpsecInterconnect),
                 "NAT_AUTO" => Some(Self::NatAuto),
+                "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0" => {
+                    Some(Self::PassthroughLoadBalancerAvailabilityGroup0)
+                }
+                "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1" => {
+                    Some(Self::PassthroughLoadBalancerAvailabilityGroup1)
+                }
                 "PRIVATE_SERVICE_CONNECT" => Some(Self::PrivateServiceConnect),
                 "SERVERLESS" => Some(Self::Serverless),
                 "SHARED_LOADBALANCER_VIP" => Some(Self::SharedLoadbalancerVip),
@@ -11485,6 +11534,11 @@ pub struct BackendService {
     /// create the resource.
     #[prost(string, optional, tag = "422937596")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
+    /// Dynamic forwarding configuration. This field is used to configure the
+    /// backend service with dynamic forwarding feature which together with Service
+    /// Extension allows customized and complex routing logic.
+    #[prost(message, optional, tag = "719613")]
+    pub dynamic_forwarding: ::core::option::Option<BackendServiceDynamicForwarding>,
     /// \[Output Only\] The resource URL for the edge security policy associated with
     /// this backend service.
     #[prost(string, optional, tag = "41036943")]
@@ -12175,6 +12229,9 @@ pub mod backend_service {
         /// Balancers, regional external Application Load Balancers, or regional
         /// external proxy Network Load Balancers.
         ExternalManaged = 512006923,
+        /// Signifies that this will be used for global external passthrough Network
+        /// Load Balancers.
+        ExternalPassthrough = 216895232,
         /// Signifies that this will be used for internal passthrough Network Load
         /// Balancers.
         Internal = 279295677,
@@ -12194,6 +12251,7 @@ pub mod backend_service {
                 Self::UndefinedLoadBalancingScheme => "UNDEFINED_LOAD_BALANCING_SCHEME",
                 Self::External => "EXTERNAL",
                 Self::ExternalManaged => "EXTERNAL_MANAGED",
+                Self::ExternalPassthrough => "EXTERNAL_PASSTHROUGH",
                 Self::Internal => "INTERNAL",
                 Self::InternalManaged => "INTERNAL_MANAGED",
                 Self::InternalSelfManaged => "INTERNAL_SELF_MANAGED",
@@ -12208,6 +12266,7 @@ pub mod backend_service {
                 }
                 "EXTERNAL" => Some(Self::External),
                 "EXTERNAL_MANAGED" => Some(Self::ExternalManaged),
+                "EXTERNAL_PASSTHROUGH" => Some(Self::ExternalPassthrough),
                 "INTERNAL" => Some(Self::Internal),
                 "INTERNAL_MANAGED" => Some(Self::InternalManaged),
                 "INTERNAL_SELF_MANAGED" => Some(Self::InternalSelfManaged),
@@ -13063,6 +13122,90 @@ pub struct BackendServiceCustomMetric {
     #[prost(string, optional, tag = "3373707")]
     pub name: ::core::option::Option<::prost::alloc::string::String>,
 }
+/// Defines a dynamic forwarding configuration for the backend service.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BackendServiceDynamicForwarding {
+    /// Dynamic Forwarding Proxy configuration.
+    #[prost(message, optional, tag = "483776628")]
+    pub forward_proxy: ::core::option::Option<
+        BackendServiceDynamicForwardingForwardProxy,
+    >,
+    /// IP:PORT based dynamic forwarding configuration.
+    #[prost(message, optional, tag = "527934822")]
+    pub ip_port_selection: ::core::option::Option<
+        BackendServiceDynamicForwardingIpPortSelection,
+    >,
+}
+/// Defines Dynamic Forwarding Proxy configuration.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BackendServiceDynamicForwardingForwardProxy {
+    /// A boolean flag enabling dynamic forwarding proxy.
+    #[prost(bool, optional, tag = "1018689")]
+    pub enabled: ::core::option::Option<bool>,
+    /// Determines the dynamic forwarding proxy mode.
+    /// Check the ProxyMode enum for the list of possible values.
+    #[prost(string, optional, tag = "286358740")]
+    pub proxy_mode: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// Nested message and enum types in `BackendServiceDynamicForwardingForwardProxy`.
+pub mod backend_service_dynamic_forwarding_forward_proxy {
+    /// Determines the dynamic forwarding proxy mode.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum ProxyMode {
+        /// A value indicating that the enum field is not set.
+        UndefinedProxyMode = 0,
+        /// Dynamic forwarding directly to Cloud Run services.
+        CloudRun = 214253889,
+        /// Dynamic forwarding based on the Http Host header.
+        DirectForwarding = 492448019,
+    }
+    impl ProxyMode {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::UndefinedProxyMode => "UNDEFINED_PROXY_MODE",
+                Self::CloudRun => "CLOUD_RUN",
+                Self::DirectForwarding => "DIRECT_FORWARDING",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "UNDEFINED_PROXY_MODE" => Some(Self::UndefinedProxyMode),
+                "CLOUD_RUN" => Some(Self::CloudRun),
+                "DIRECT_FORWARDING" => Some(Self::DirectForwarding),
+                _ => None,
+            }
+        }
+    }
+}
+/// Defines a IP:PORT based dynamic forwarding configuration for the backend
+/// service. Some ranges are restricted: Restricted
+/// ranges.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BackendServiceDynamicForwardingIpPortSelection {
+    /// A boolean flag enabling IP:PORT based dynamic forwarding.
+    #[prost(bool, optional, tag = "1018689")]
+    pub enabled: ::core::option::Option<bool>,
+}
 /// For load balancers that have configurable
 /// failover:
 /// [Internal passthrough Network Load
@@ -13151,9 +13294,6 @@ pub struct BackendServiceHaPolicy {
     /// Advertisement(RA) packet (IPv6).  Google Cloud immediately but
     /// temporarily associates the forwarding rule IP address with that VM, and
     /// both new and in-flight packets are quickly delivered to that VM.
-    /// - HA_CONTROLLER: The Backend Service is managed by a High Availability
-    /// Controller. Failover and leader election are exclusively managed by the
-    /// HA Controller service.
     /// ```
     ///
     /// Note the important properties of the Fast IP Move functionality:
@@ -13249,9 +13389,6 @@ pub mod backend_service_ha_policy {
     /// Advertisement(RA) packet (IPv6).  Google Cloud immediately but
     /// temporarily associates the forwarding rule IP address with that VM, and
     /// both new and in-flight packets are quickly delivered to that VM.
-    /// - HA_CONTROLLER: The Backend Service is managed by a High Availability
-    /// Controller. Failover and leader election are exclusively managed by the
-    /// HA Controller service.
     /// ```
     ///
     /// Note the important properties of the Fast IP Move functionality:
@@ -15101,6 +15238,14 @@ pub struct BundledLocalSsds {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CacheInvalidationRule {
+    /// If set, this invalidation rule will only apply to requests routed to the
+    /// given backend service or backend bucket.
+    /// For example, for a backend bucket `bb1` in the same scope as the URL map,
+    /// the path would be `projects/my-project/global/backendBuckets/bb1`; and
+    /// for a backend service `bs1` in the same scope as the URL map, the path
+    /// would be `projects/my-project/global/backendServices/bs1`.
+    #[prost(string, optional, tag = "306946058")]
+    pub backend_service: ::core::option::Option<::prost::alloc::string::String>,
     /// A list of cache tags used to identify cached objects.
     ///
     /// ```text
@@ -15115,12 +15260,21 @@ pub struct CacheInvalidationRule {
     /// Up to 10 tags can be specified in a single invalidation request.
     #[prost(string, repeated, tag = "29073078")]
     pub cache_tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// If set, this invalidation rule will only apply to responses with the given
+    /// content-type. Parameters are not allowed and are ignored from the response
+    /// when matching. Wildcards are not allowed.
+    #[prost(string, optional, tag = "294975296")]
+    pub content_type: ::core::option::Option<::prost::alloc::string::String>,
     /// If set, this invalidation rule will only apply to requests with a Host
     /// header matching host. This field also accepts wildcards (\*) to replace the
     /// leftmost (or first) label of a hostname. For example, \*.example.com will
     /// match www.example.com, but not sub1.dev.example.com.
     #[prost(string, optional, tag = "3208616")]
     pub host: ::core::option::Option<::prost::alloc::string::String>,
+    /// If set, this invalidation rule will only apply to responses with the
+    /// given HTTP status. Valid range is 200-599.
+    #[prost(int32, optional, tag = "468949897")]
+    pub http_status: ::core::option::Option<i32>,
     #[prost(string, optional, tag = "3433509")]
     pub path: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -15292,6 +15446,9 @@ pub mod cache_policy {
     pub enum CacheMode {
         /// A value indicating that the enum field is not set.
         UndefinedCacheMode = 0,
+        /// Bypasses the cache for this route. All requests are forwarded to the
+        /// origin, and responses are not cached.
+        BypassCache = 372518219,
         /// Automatically cache static content, including common image formats,
         /// media (video and audio), and web assets (JavaScript and CSS).
         /// Requests and responses that are marked as uncacheable, as well as
@@ -15316,6 +15473,7 @@ pub mod cache_policy {
         pub fn as_str_name(&self) -> &'static str {
             match self {
                 Self::UndefinedCacheMode => "UNDEFINED_CACHE_MODE",
+                Self::BypassCache => "BYPASS_CACHE",
                 Self::CacheAllStatic => "CACHE_ALL_STATIC",
                 Self::ForceCacheAll => "FORCE_CACHE_ALL",
                 Self::UseOriginHeaders => "USE_ORIGIN_HEADERS",
@@ -15325,6 +15483,7 @@ pub mod cache_policy {
         pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
             match value {
                 "UNDEFINED_CACHE_MODE" => Some(Self::UndefinedCacheMode),
+                "BYPASS_CACHE" => Some(Self::BypassCache),
                 "CACHE_ALL_STATIC" => Some(Self::CacheAllStatic),
                 "FORCE_CACHE_ALL" => Some(Self::ForceCacheAll),
                 "USE_ORIGIN_HEADERS" => Some(Self::UseOriginHeaders),
@@ -16850,6 +17009,16 @@ pub mod commitment {
         MemoryOptimizedX496012t = 424752410,
         /// CUD bucket for X4 machine with 960 vCPUs and 16TB of memory.
         MemoryOptimizedX496016t = 424752534,
+        /// CUD bucket for X5 machine with 1376 vCPUs and 24TB of memory.
+        MemoryOptimizedX5137624t = 287823040,
+        /// CUD bucket for X5 machine with 1376 vCPUs and 32TB of memory.
+        MemoryOptimizedX5137632t = 287823939,
+        /// CUD bucket for X5 machine with 2064 vCPUs and 48TB of memory.
+        MemoryOptimizedX5206448t = 411390009,
+        /// CUD bucket for X5 machine with 688 vCPUs and 12TB of memory.
+        MemoryOptimizedX568812t = 314400670,
+        /// CUD bucket for X5 machine with 688 vCPUs and 16TB of memory.
+        MemoryOptimizedX568816t = 314400794,
         /// CUD bucket for C4N (dual Diorite) machines.
         NetworkOptimizedC4n = 147027572,
         /// CUD bucket for NETWORK_OPTIMIZED_U4C machines.
@@ -16921,6 +17090,11 @@ pub mod commitment {
                 Self::MemoryOptimizedX44808t => "MEMORY_OPTIMIZED_X4_480_8T",
                 Self::MemoryOptimizedX496012t => "MEMORY_OPTIMIZED_X4_960_12T",
                 Self::MemoryOptimizedX496016t => "MEMORY_OPTIMIZED_X4_960_16T",
+                Self::MemoryOptimizedX5137624t => "MEMORY_OPTIMIZED_X5_1376_24T",
+                Self::MemoryOptimizedX5137632t => "MEMORY_OPTIMIZED_X5_1376_32T",
+                Self::MemoryOptimizedX5206448t => "MEMORY_OPTIMIZED_X5_2064_48T",
+                Self::MemoryOptimizedX568812t => "MEMORY_OPTIMIZED_X5_688_12T",
+                Self::MemoryOptimizedX568816t => "MEMORY_OPTIMIZED_X5_688_16T",
                 Self::NetworkOptimizedC4n => "NETWORK_OPTIMIZED_C4N",
                 Self::NetworkOptimizedU4c => "NETWORK_OPTIMIZED_U4C",
                 Self::NetworkOptimizedU4p => "NETWORK_OPTIMIZED_U4P",
@@ -16980,6 +17154,11 @@ pub mod commitment {
                 "MEMORY_OPTIMIZED_X4_480_8T" => Some(Self::MemoryOptimizedX44808t),
                 "MEMORY_OPTIMIZED_X4_960_12T" => Some(Self::MemoryOptimizedX496012t),
                 "MEMORY_OPTIMIZED_X4_960_16T" => Some(Self::MemoryOptimizedX496016t),
+                "MEMORY_OPTIMIZED_X5_1376_24T" => Some(Self::MemoryOptimizedX5137624t),
+                "MEMORY_OPTIMIZED_X5_1376_32T" => Some(Self::MemoryOptimizedX5137632t),
+                "MEMORY_OPTIMIZED_X5_2064_48T" => Some(Self::MemoryOptimizedX5206448t),
+                "MEMORY_OPTIMIZED_X5_688_12T" => Some(Self::MemoryOptimizedX568812t),
+                "MEMORY_OPTIMIZED_X5_688_16T" => Some(Self::MemoryOptimizedX568816t),
                 "NETWORK_OPTIMIZED_C4N" => Some(Self::NetworkOptimizedC4n),
                 "NETWORK_OPTIMIZED_U4C" => Some(Self::NetworkOptimizedU4c),
                 "NETWORK_OPTIMIZED_U4P" => Some(Self::NetworkOptimizedU4p),
@@ -17366,7 +17545,14 @@ pub struct ConfidentialInstanceConfig {
     pub confidential_instance_type: ::core::option::Option<
         ::prost::alloc::string::String,
     >,
+    /// Defines a set of Confidential Paravisor (SVSM) options.
+    #[prost(message, optional, tag = "99055285")]
+    pub confidential_paravisor_config: ::core::option::Option<
+        ConfidentialParavisorConfig,
+    >,
     /// Defines whether the instance should have confidential compute enabled.
+    /// When enabled, the technology used defaults to
+    /// AMD SEV unless confidentialInstanceType is specified.
     #[prost(bool, optional, tag = "102135228")]
     pub enable_confidential_compute: ::core::option::Option<bool>,
 }
@@ -17432,6 +17618,120 @@ pub mod confidential_instance_config {
                 "SEV" => Some(Self::Sev),
                 "SEV_SNP" => Some(Self::SevSnp),
                 "TDX" => Some(Self::Tdx),
+                _ => None,
+            }
+        }
+    }
+}
+/// A set of Confidential Paravisor (SVSM) options.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConfidentialParavisorConfig {
+    /// Defines the type of TPM to use for the confidential instance.
+    /// Check the ConfidentialTpmType enum for the list of possible values.
+    #[prost(string, optional, tag = "61175327")]
+    pub confidential_tpm_type: ::core::option::Option<::prost::alloc::string::String>,
+    /// Defines the IRQ mode to use for the confidential instance.
+    /// Check the SevSnpIrqMode enum for the list of possible values.
+    #[prost(string, optional, tag = "195957407")]
+    pub sev_snp_irq_mode: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// Nested message and enum types in `ConfidentialParavisorConfig`.
+pub mod confidential_paravisor_config {
+    /// Defines the type of TPM to use for the confidential instance.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum ConfidentialTpmType {
+        /// A value indicating that the enum field is not set.
+        UndefinedConfidentialTpmType = 0,
+        /// No TPM type specified. Do not use this value.
+        Unspecified = 93357335,
+        /// An ephemeral vTPM running in the paravisor (SVSM).
+        Ephemeral = 128756093,
+        /// No confidential computing vTPM is used in the paravisor (SVSM).
+        NoCcTpm = 318240048,
+    }
+    impl ConfidentialTpmType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::UndefinedConfidentialTpmType => "UNDEFINED_CONFIDENTIAL_TPM_TYPE",
+                Self::Unspecified => "CONFIDENTIAL_TPM_TYPE_UNSPECIFIED",
+                Self::Ephemeral => "EPHEMERAL",
+                Self::NoCcTpm => "NO_CC_TPM",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "UNDEFINED_CONFIDENTIAL_TPM_TYPE" => {
+                    Some(Self::UndefinedConfidentialTpmType)
+                }
+                "CONFIDENTIAL_TPM_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "EPHEMERAL" => Some(Self::Ephemeral),
+                "NO_CC_TPM" => Some(Self::NoCcTpm),
+                _ => None,
+            }
+        }
+    }
+    /// Defines the IRQ mode to use for the confidential instance.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum SevSnpIrqMode {
+        /// A value indicating that the enum field is not set.
+        UndefinedSevSnpIrqMode = 0,
+        /// Restricted interrupt injection.
+        Restricted = 261551195,
+        /// No IRQ mode specified. Do not use this value.
+        Unspecified = 516327895,
+        /// Unrestricted interrupt injection.
+        Unrestricted = 457266100,
+    }
+    impl SevSnpIrqMode {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::UndefinedSevSnpIrqMode => "UNDEFINED_SEV_SNP_IRQ_MODE",
+                Self::Restricted => "RESTRICTED",
+                Self::Unspecified => "SEV_SNP_IRQ_MODE_UNSPECIFIED",
+                Self::Unrestricted => "UNRESTRICTED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "UNDEFINED_SEV_SNP_IRQ_MODE" => Some(Self::UndefinedSevSnpIrqMode),
+                "RESTRICTED" => Some(Self::Restricted),
+                "SEV_SNP_IRQ_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+                "UNRESTRICTED" => Some(Self::Unrestricted),
                 _ => None,
             }
         }
@@ -21729,6 +22029,38 @@ pub struct Disk {
     pub source_instant_snapshot_id: ::core::option::Option<
         ::prost::alloc::string::String,
     >,
+    /// The machine image to create the disk from. You can provide this as a
+    /// partial or full URL to the resource. For example, the following are valid
+    /// values:
+    ///
+    /// ```text
+    ///   - <https://www.googleapis.com/compute/v1/projects/project/global/machineImages/machineImage>
+    /// - projects/project/global/machineImages/machineImage
+    ///   - global/machineImages/machineImage
+    /// ```
+    #[prost(string, optional, tag = "21769791")]
+    pub source_machine_image: ::core::option::Option<::prost::alloc::string::String>,
+    /// The device name of a disk within a given machine image. The
+    /// source_machine_image must be specified.
+    #[prost(string, optional, tag = "68623666")]
+    pub source_machine_image_disk_device_name: ::core::option::Option<
+        ::prost::alloc::string::String,
+    >,
+    /// Thecustomer-supplied
+    /// encryption key of the source machine image. Required if the source
+    /// machine image is protected by a customer-supplied encryption key.
+    #[prost(message, optional, tag = "192839075")]
+    pub source_machine_image_encryption_key: ::core::option::Option<
+        CustomerEncryptionKey,
+    >,
+    /// Output only. \[Output Only\] The unique ID of the machine image used to create this disk.
+    /// This value identifies the exact machine image that was used to create this
+    /// persistent disk. For example, if you created the persistent disk from a
+    /// machine image that was later deleted and recreated under the same name, the
+    /// source machine image ID would identify the exact version of the machine
+    /// image that was used.
+    #[prost(string, optional, tag = "3876635")]
+    pub source_machine_image_id: ::core::option::Option<::prost::alloc::string::String>,
     /// The source snapshot used to create this disk. You can provide this as a
     /// partial or full URL to the resource. For example, the following are valid
     /// values:
@@ -22704,6 +23036,66 @@ pub struct Duration {
     /// 60 sec/min * 60 min/hr * 24 hr/day * 365.25 days/year * 10000 years
     #[prost(int64, optional, tag = "359484031")]
     pub seconds: ::core::option::Option<i64>,
+}
+/// Dynamic compression policy for this URL Map's route.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DynamicCompressionPolicy {
+    /// Compress text responses using Brotli or gzip compression, based on
+    /// the client's Accept-Encoding header.
+    /// Check the CompressionMode enum for the list of possible values.
+    #[prost(string, optional, tag = "95520988")]
+    pub compression_mode: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// Nested message and enum types in `DynamicCompressionPolicy`.
+pub mod dynamic_compression_policy {
+    /// Compress text responses using Brotli or gzip compression, based on
+    /// the client's Accept-Encoding header.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum CompressionMode {
+        /// A value indicating that the enum field is not set.
+        UndefinedCompressionMode = 0,
+        /// Automatically uses the best compression based on the Accept-Encoding
+        /// header sent by the client.
+        Automatic = 165298699,
+        /// Disables compression. Existing compressed responses cached by
+        /// Cloud CDN will not be served to clients.
+        Disabled = 516696700,
+    }
+    impl CompressionMode {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::UndefinedCompressionMode => "UNDEFINED_COMPRESSION_MODE",
+                Self::Automatic => "AUTOMATIC",
+                Self::Disabled => "DISABLED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "UNDEFINED_COMPRESSION_MODE" => Some(Self::UndefinedCompressionMode),
+                "AUTOMATIC" => Some(Self::Automatic),
+                "DISABLED" => Some(Self::Disabled),
+                _ => None,
+            }
+        }
+    }
 }
 /// A request message for Projects.EnableXpnHost. See the method description for details.
 #[allow(clippy::all)]
@@ -23747,6 +24139,19 @@ pub struct FirewallPolicy {
     /// This field is not applicable to network firewall policies.
     #[prost(string, optional, tag = "78317738")]
     pub parent: ::core::option::Option<::prost::alloc::string::String>,
+    /// Indicates the source of this Firewall Policy. This field is optional on
+    /// creation and defaults to USER_DEFINED.
+    ///
+    /// The USER_DEFINED value indicates a regular firewall policy.
+    ///
+    /// The SYSTEM value indicates a system-level policy managed by an
+    /// internal service like GKE. This SYSTEM value is reserved for
+    /// internal services and cannot be set by users during policy creation.
+    /// Policies with a SYSTEM source cannot be modified or deleted by
+    /// users.
+    /// Check the PolicySource enum for the list of possible values.
+    #[prost(string, optional, tag = "232383432")]
+    pub policy_source: ::core::option::Option<::prost::alloc::string::String>,
     /// The type of the firewall policy. This field can be one of
     /// VPC_POLICY, RDMA_ROCE_POLICY or ULL_POLICY.
     ///
@@ -23791,6 +24196,62 @@ pub struct FirewallPolicy {
 }
 /// Nested message and enum types in `FirewallPolicy`.
 pub mod firewall_policy {
+    /// Indicates the source of this Firewall Policy. This field is optional on
+    /// creation and defaults to USER_DEFINED.
+    ///
+    /// The USER_DEFINED value indicates a regular firewall policy.
+    ///
+    /// The SYSTEM value indicates a system-level policy managed by an
+    /// internal service like GKE. This SYSTEM value is reserved for
+    /// internal services and cannot be set by users during policy creation.
+    /// Policies with a SYSTEM source cannot be modified or deleted by
+    /// users.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum PolicySource {
+        /// A value indicating that the enum field is not set.
+        UndefinedPolicySource = 0,
+        /// A system-level policy managed by an internal service like GKE. This value
+        /// is reserved for internal services and cannot be set by users during
+        /// policy creation. Policies with a SYSTEM source cannot be modified or
+        /// deleted by users.
+        System = 313484847,
+        /// A regular firewall policy.
+        UserDefined = 491485557,
+    }
+    impl PolicySource {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::UndefinedPolicySource => "UNDEFINED_POLICY_SOURCE",
+                Self::System => "SYSTEM",
+                Self::UserDefined => "USER_DEFINED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "UNDEFINED_POLICY_SOURCE" => Some(Self::UndefinedPolicySource),
+                "SYSTEM" => Some(Self::System),
+                "USER_DEFINED" => Some(Self::UserDefined),
+                _ => None,
+            }
+        }
+    }
     /// The type of the firewall policy. This field can be one of
     /// VPC_POLICY, RDMA_ROCE_POLICY or ULL_POLICY.
     ///
@@ -24602,6 +25063,65 @@ pub struct ForwardingRule {
     /// forwarding rules set the IPAddress field instead. Refer to theavailabilityGroup field for further details.
     #[prost(string, optional, tag = "42976943")]
     pub i_p_address: ::core::option::Option<::prost::alloc::string::String>,
+    /// IP addresses for which this forwarding rule accepts traffic. All IP
+    /// addresses must have the same IP version, IPv4 or IPv6. When a client sends
+    /// traffic that matches one of the specified IP addresses, protocol and ports,
+    /// the forwarding rule directs the traffic to the referencedbackendService. All IP addresses are served by the same set of
+    /// backends, and they share the target capacities specified in the backend
+    /// service fairly.
+    ///
+    /// Global external Passthrough Network Load Balancer requires two IP addresses
+    /// for each forwarding rule to provide high availability when both IP
+    /// addresses are used to serve client requests. The two IP addresses must come
+    /// from global IP pools that belong to two distinct Availability
+    /// Groups, represented by the purposePASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0 andPASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1. TheIPAddresses field specifies zero, one, or two IP addresses:
+    ///
+    /// ```text
+    /// - If omitted, Google Cloud assigns two ephemeral IP addresses, one from
+    /// each Availability Group.
+    /// - If you specify one IP address that references an existing static IP
+    /// address resource from one Availability Group, Google Cloud assigns an
+    /// ephemeral IP address from the other Availability Group.
+    /// - If you specify two IP addresses that reference existing static IP
+    /// address resources, they are required to be from different Availability
+    /// Groups.
+    /// ```
+    ///
+    /// For global external Passthrough Network Load Balancer, each IP address can be one of the following:
+    ///
+    /// ```text
+    /// - A static or ephemeral IPv4 address from a Google-owned IP pool.
+    /// - A static IPv4 address from a global public delegated prefix.
+    /// - A static or ephemeral IPv6 /96 prefix from a Google-owned IP pool.
+    /// ```
+    ///
+    /// For global external Passthrough Network Load Balancer, the two IP addresses
+    /// can be of different types. One IP address can be from a BYOIP prefix while
+    /// the other is from a Google-owned IP pool. One IP address can be static
+    /// while the other is ephemeral. However, both IP addresses must have the same
+    /// IP version, IPv4 or IPv6.
+    ///
+    /// The IP addresses can only be set at creation and cannot be updated.
+    ///
+    /// When creating a global external Passthrough Network Load Balancer
+    /// forwarding rule (a parent forwarding rule), you must use theIPAddresses field, but the Google Cloud-generated child
+    /// forwarding rules set the IPAddress field instead. Refer to theavailabilityGroup field for further details.
+    ///
+    /// Refer to the IPAddress field for the formats that can be used
+    /// to specify IP addresses while creating a forwarding rule.
+    ///
+    /// Because Passthrough Network Load Balancers do not terminate or translate
+    /// traffic, the backend stack types must be compatible with the forwarding
+    /// rule IP version:
+    ///
+    /// ```text
+    /// - If the forwarding rule IP version is IPv4, backends should be
+    /// configured as dual-stack or IPv4-only.
+    /// - If the forwarding rule IP version is IPv6, backends should be
+    /// configured as dual-stack or IPv6-only.
+    /// ```
+    #[prost(string, repeated, tag = "498656157")]
+    pub i_p_addresses: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// The IP protocol to which this rule applies.
     ///
     /// For protocol forwarding, valid
@@ -24648,6 +25168,34 @@ pub struct ForwardingRule {
     /// Output only. \[Output Only\]. The extensions that are attached to this ForwardingRule.
     #[prost(message, repeated, tag = "385226127")]
     pub attached_extensions: ::prost::alloc::vec::Vec<ForwardingRuleAttachedExtension>,
+    /// Output only. \[Output Only\] Specifies the load balancing availability group, one of the
+    /// two that collectively provide high availability.
+    ///
+    /// Specifies the availability group of the forwarding rule. This
+    /// field is for use by global external passthrough load balancers (load
+    /// balancing scheme EXTERNAL_PASSTHROUGH) and is set for the
+    /// child forwarding rules only. The possible values are:
+    ///
+    /// ```text
+    /// - AVAILABILITY_GROUP0: Set for the child forwarding rule
+    /// that is programmed on the AVAILABILITY_GROUP0 load balancing
+    /// stack. The child forwarding rule has the same IP protocol, port, and
+    /// backend service settings as the parent forwarding rule, but has only one of
+    /// the two IP addresses of the parent forwarding rule, the one with the
+    /// purpose PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0.
+    /// - AVAILABILITY_GROUP1: Set for the child forwarding rule
+    /// that is programmed on the AVAILABILITY_GROUP1 load balancing
+    /// stack. The child forwarding rule has the same IP protocol, port and backend
+    /// service settings as the parent forwarding rule, but has only one of the two
+    /// IP addresses of the parent forwarding rule, the one with the purposePASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1.
+    /// ```
+    ///
+    /// For each global external Passthrough Network Load Balancer forwarding rule
+    /// (a parent forwarding rule) that you create, Google Cloud generates two
+    /// output-only child forwarding rules, one forAVAILABILITY_GROUP0 and one forAVAILABILITY_GROUP1.
+    /// Check the AvailabilityGroup enum for the list of possible values.
+    #[prost(string, optional, tag = "62963355")]
+    pub availability_group: ::core::option::Option<::prost::alloc::string::String>,
     /// Identifies the backend service to which the forwarding rule sends traffic.
     ///
     /// It is a required field for the following load balancers:
@@ -24671,6 +25219,16 @@ pub struct ForwardingRule {
     /// specified.
     #[prost(string, optional, tag = "524873104")]
     pub base_forwarding_rule: ::core::option::Option<::prost::alloc::string::String>,
+    /// Output only. \[Output Only\] The resource URLs for the child forwarding rules.
+    ///
+    /// Applicable only to the parent forwarding rule of global
+    /// external passthrough load balancers. This field contains the list of child
+    /// forwarding rule URLs associated with the parent forwarding rule: one for
+    /// each availability group. AVAILABILITY_GROUP0 will be the first element, and
+    /// AVAILABILITY_GROUP1 will be the second element. Refer to theavailabilityGroup field for further details. It cannot be set
+    /// by any other forwarding rules.
+    #[prost(string, repeated, tag = "334878200")]
+    pub child_forwarding_rules: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Creation timestamp inRFC3339
     /// text format.
     #[prost(string, optional, tag = "30525366")]
@@ -24850,6 +25408,13 @@ pub struct ForwardingRule {
     /// this field. Once set, this field is not mutable.
     #[prost(bool, optional, tag = "64546991")]
     pub no_automate_dns_zone: ::core::option::Option<bool>,
+    /// Output only. \[Output Only\] The resource URL for the parent forwarding rule.
+    ///
+    /// Applicable only to the child forwarding rules of global external
+    /// passthrough load balancers. This field contains the URL of the parent
+    /// forwarding rule.
+    #[prost(string, optional, tag = "329325929")]
+    pub parent_forwarding_rule: ::core::option::Option<::prost::alloc::string::String>,
     /// The ports, portRange, and allPorts
     /// fields are mutually exclusive. Only packets addressed to ports in the
     /// specified range will be forwarded to the backends configured with this
@@ -25000,6 +25565,75 @@ pub struct ForwardingRule {
 }
 /// Nested message and enum types in `ForwardingRule`.
 pub mod forwarding_rule {
+    /// Output only. \[Output Only\] Specifies the load balancing availability group, one of the
+    /// two that collectively provide high availability.
+    ///
+    /// Specifies the availability group of the forwarding rule. This
+    /// field is for use by global external passthrough load balancers (load
+    /// balancing scheme EXTERNAL_PASSTHROUGH) and is set for the
+    /// child forwarding rules only. The possible values are:
+    ///
+    /// ```text
+    /// - AVAILABILITY_GROUP0: Set for the child forwarding rule
+    /// that is programmed on the AVAILABILITY_GROUP0 load balancing
+    /// stack. The child forwarding rule has the same IP protocol, port, and
+    /// backend service settings as the parent forwarding rule, but has only one of
+    /// the two IP addresses of the parent forwarding rule, the one with the
+    /// purpose PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0.
+    /// - AVAILABILITY_GROUP1: Set for the child forwarding rule
+    /// that is programmed on the AVAILABILITY_GROUP1 load balancing
+    /// stack. The child forwarding rule has the same IP protocol, port and backend
+    /// service settings as the parent forwarding rule, but has only one of the two
+    /// IP addresses of the parent forwarding rule, the one with the purposePASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1.
+    /// ```
+    ///
+    /// For each global external Passthrough Network Load Balancer forwarding rule
+    /// (a parent forwarding rule) that you create, Google Cloud generates two
+    /// output-only child forwarding rules, one forAVAILABILITY_GROUP0 and one forAVAILABILITY_GROUP1.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum AvailabilityGroup {
+        /// A value indicating that the enum field is not set.
+        UndefinedAvailabilityGroup = 0,
+        AvailabilityGroup0 = 79044885,
+        AvailabilityGroup1 = 79044886,
+        Unspecified = 510741331,
+    }
+    impl AvailabilityGroup {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::UndefinedAvailabilityGroup => "UNDEFINED_AVAILABILITY_GROUP",
+                Self::AvailabilityGroup0 => "AVAILABILITY_GROUP0",
+                Self::AvailabilityGroup1 => "AVAILABILITY_GROUP1",
+                Self::Unspecified => "AVAILABILITY_GROUP_UNSPECIFIED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "UNDEFINED_AVAILABILITY_GROUP" => Some(Self::UndefinedAvailabilityGroup),
+                "AVAILABILITY_GROUP0" => Some(Self::AvailabilityGroup0),
+                "AVAILABILITY_GROUP1" => Some(Self::AvailabilityGroup1),
+                "AVAILABILITY_GROUP_UNSPECIFIED" => Some(Self::Unspecified),
+                _ => None,
+            }
+        }
+    }
     /// Specifies the canary migration state for the backend buckets attached to
     /// this forwarding rule. Possible values are PREPARE, TEST_BY_PERCENTAGE, and
     /// TEST_ALL_TRAFFIC.
@@ -25196,6 +25830,7 @@ pub mod forwarding_rule {
         UndefinedLoadBalancingScheme = 0,
         External = 35607499,
         ExternalManaged = 512006923,
+        ExternalPassthrough = 216895232,
         Internal = 279295677,
         InternalManaged = 37350397,
         InternalSelfManaged = 236211150,
@@ -25211,6 +25846,7 @@ pub mod forwarding_rule {
                 Self::UndefinedLoadBalancingScheme => "UNDEFINED_LOAD_BALANCING_SCHEME",
                 Self::External => "EXTERNAL",
                 Self::ExternalManaged => "EXTERNAL_MANAGED",
+                Self::ExternalPassthrough => "EXTERNAL_PASSTHROUGH",
                 Self::Internal => "INTERNAL",
                 Self::InternalManaged => "INTERNAL_MANAGED",
                 Self::InternalSelfManaged => "INTERNAL_SELF_MANAGED",
@@ -25225,6 +25861,7 @@ pub mod forwarding_rule {
                 }
                 "EXTERNAL" => Some(Self::External),
                 "EXTERNAL_MANAGED" => Some(Self::ExternalManaged),
+                "EXTERNAL_PASSTHROUGH" => Some(Self::ExternalPassthrough),
                 "INTERNAL" => Some(Self::Internal),
                 "INTERNAL_MANAGED" => Some(Self::InternalManaged),
                 "INTERNAL_SELF_MANAGED" => Some(Self::InternalSelfManaged),
@@ -28593,6 +29230,23 @@ pub struct GetIamPolicyRegionSnapshotRequest {
     #[prost(string, tag = "195806222")]
     pub resource: ::prost::alloc::string::String,
 }
+/// A request message for RegionSslPolicies.GetIamPolicy. See the method description for details.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetIamPolicyRegionSslPolicyRequest {
+    /// Requested IAM Policy version.
+    #[prost(int32, optional, tag = "499220029")]
+    pub options_requested_policy_version: ::core::option::Option<i32>,
+    /// Project ID for this request.
+    #[prost(string, tag = "227560217")]
+    pub project: ::prost::alloc::string::String,
+    /// The name of the region for this request.
+    #[prost(string, tag = "138946292")]
+    pub region: ::prost::alloc::string::String,
+    /// Name or id of the resource for this request.
+    #[prost(string, tag = "195806222")]
+    pub resource: ::prost::alloc::string::String,
+}
 /// A request message for ReservationBlocks.GetIamPolicy. See the method description for details.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -28688,6 +29342,20 @@ pub struct GetIamPolicyServiceAttachmentRequest {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetIamPolicySnapshotRequest {
+    /// Requested IAM Policy version.
+    #[prost(int32, optional, tag = "499220029")]
+    pub options_requested_policy_version: ::core::option::Option<i32>,
+    /// Project ID for this request.
+    #[prost(string, tag = "227560217")]
+    pub project: ::prost::alloc::string::String,
+    /// Name or id of the resource for this request.
+    #[prost(string, tag = "195806222")]
+    pub resource: ::prost::alloc::string::String,
+}
+/// A request message for SslPolicies.GetIamPolicy. See the method description for details.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetIamPolicySslPolicyRequest {
     /// Requested IAM Policy version.
     #[prost(int32, optional, tag = "499220029")]
     pub options_requested_policy_version: ::core::option::Option<i32>,
@@ -34414,6 +35082,10 @@ pub struct HttpRouteAction {
     /// Not supported when the URL map is bound to a target gRPC proxy.
     #[prost(message, optional, tag = "398943748")]
     pub cors_policy: ::core::option::Option<CorsPolicy>,
+    /// Dynamic compression policy for this URL Map's route. Available only for
+    /// Global EXTERNAL_MANAGED load balancer schemes.
+    #[prost(message, optional, tag = "356626987")]
+    pub dynamic_compression_policy: ::core::option::Option<DynamicCompressionPolicy>,
     /// The specification for fault injection introduced into traffic to test
     /// the resiliency of clients to backend service failure. As part of fault
     /// injection, when clients send requests to a backend service, delays can be
@@ -34430,6 +35102,12 @@ pub struct HttpRouteAction {
     ///    balancing: Routing and traffic management features.
     #[prost(message, optional, tag = "412781079")]
     pub fault_injection_policy: ::core::option::Option<HttpFaultInjection>,
+    /// Image optimization policy for this URL Map's route. Available only for
+    /// Global EXTERNAL_MANAGED load balancer schemes.
+    /// Either Cloud CDN must be enabled on the backend service or backend bucket
+    /// serving the route, or cache policy must be configured on the same route
+    #[prost(message, optional, tag = "86640480")]
+    pub image_optimization_policy: ::core::option::Option<ImageOptimizationPolicy>,
     /// Specifies the maximum duration (timeout) for streams on the selected route.
     /// Unlike the timeout field where the timeout duration starts
     /// from the time the request has been fully processed (known as*end-of-stream*),
@@ -35119,6 +35797,79 @@ pub struct ImageList {
     /// \[Output Only\] Informational warning message.
     #[prost(message, optional, tag = "50704284")]
     pub warning: ::core::option::Option<Warning>,
+}
+/// The configuration for Cloud CDN's image optimization feature. This feature
+/// dynamically processes and delivers images from the network edge.
+/// Image Optimization is only available for Global External Application Load
+/// Balancers.
+/// Either Cloud CDN must be enabled on the backend service or backend bucket
+/// serving the route, or cache policy must be configured on the same route.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ImageOptimizationPolicy {
+    /// Specifies whether to interpret query parameters for image optimization.
+    /// Check the QueryParameterInterpretation enum for the list of possible values.
+    #[prost(string, optional, tag = "298574069")]
+    pub query_parameter_interpretation: ::core::option::Option<
+        ::prost::alloc::string::String,
+    >,
+}
+/// Nested message and enum types in `ImageOptimizationPolicy`.
+pub mod image_optimization_policy {
+    /// Specifies whether to interpret query parameters for image optimization.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum QueryParameterInterpretation {
+        /// A value indicating that the enum field is not set.
+        UndefinedQueryParameterInterpretation = 0,
+        /// Query parameters for image optimization are ignored.
+        Disabled = 516696700,
+        /// Query parameters for image optimization are interpreted.
+        Enabled = 182130465,
+        /// Default value. This field value translates to the
+        /// default behavior, which is to ignore query parameters for image
+        /// optimization.
+        Unspecified = 417522445,
+    }
+    impl QueryParameterInterpretation {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::UndefinedQueryParameterInterpretation => {
+                    "UNDEFINED_QUERY_PARAMETER_INTERPRETATION"
+                }
+                Self::Disabled => "DISABLED",
+                Self::Enabled => "ENABLED",
+                Self::Unspecified => "QUERY_PARAMETER_INTERPRETATION_UNSPECIFIED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "UNDEFINED_QUERY_PARAMETER_INTERPRETATION" => {
+                    Some(Self::UndefinedQueryParameterInterpretation)
+                }
+                "DISABLED" => Some(Self::Disabled),
+                "ENABLED" => Some(Self::Enabled),
+                "QUERY_PARAMETER_INTERPRETATION_UNSPECIFIED" => Some(Self::Unspecified),
+                _ => None,
+            }
+        }
+    }
 }
 /// Additional image params.
 #[allow(clippy::all)]
@@ -39752,6 +40503,8 @@ pub mod instance_group_manager_status_accelerator_topology {
         Activating = 378825968,
         /// The accelerator topology is active.
         Active = 314733318,
+        /// The accelerator topology is active but operating in degraded mode.
+        ActiveDegraded = 471128135,
         /// The accelerator topology is being deactivated.
         Deactivating = 57182257,
         /// The accelerator topology failed.
@@ -39772,6 +40525,7 @@ pub mod instance_group_manager_status_accelerator_topology {
                 Self::UndefinedState => "UNDEFINED_STATE",
                 Self::Activating => "ACTIVATING",
                 Self::Active => "ACTIVE",
+                Self::ActiveDegraded => "ACTIVE_DEGRADED",
                 Self::Deactivating => "DEACTIVATING",
                 Self::Failed => "FAILED",
                 Self::Incomplete => "INCOMPLETE",
@@ -39784,6 +40538,7 @@ pub mod instance_group_manager_status_accelerator_topology {
                 "UNDEFINED_STATE" => Some(Self::UndefinedState),
                 "ACTIVATING" => Some(Self::Activating),
                 "ACTIVE" => Some(Self::Active),
+                "ACTIVE_DEGRADED" => Some(Self::ActiveDegraded),
                 "DEACTIVATING" => Some(Self::Deactivating),
                 "FAILED" => Some(Self::Failed),
                 "INCOMPLETE" => Some(Self::Incomplete),
@@ -63608,6 +64363,14 @@ pub struct MachineImageList {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MachineImageParams {
+    /// Input only. Specifies the list of disk device names that must be excluded from the
+    /// new machine image.
+    #[prost(string, repeated, tag = "301656001")]
+    pub excluded_disks: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Input only. Specifies the list of disk device names that must be included with the
+    /// new machine image.
+    #[prost(string, repeated, tag = "139709747")]
+    pub included_disks: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Input only. Resource manager tags to be bound to the machine image. Tag keys and values
     /// have the same definition as resource
     /// manager tags. Keys and values can be either in numeric format,
@@ -64950,6 +65713,9 @@ pub struct Network {
     /// created.
     #[prost(string, optional, tag = "59234358")]
     pub i_pv4_range: ::core::option::Option<::prost::alloc::string::String>,
+    /// Output only. \[Output Only\] Additional tags for this resource.
+    #[prost(string, repeated, tag = "418903345")]
+    pub additional_tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Must be set to create a VPC network. If not set, a legacy network is
     /// created.
     ///
@@ -65331,6 +66097,9 @@ pub mod network_attachment_connected_endpoint {
         Pending = 35394935,
         /// The consumer prohibits traffic from the producer to reach its VPC.
         Rejected = 174130302,
+        /// There is no traffic flowing in this state, only the address is
+        /// reserved.
+        Reserved = 432241448,
         Unspecified = 42133066,
     }
     impl Status {
@@ -65346,6 +66115,7 @@ pub mod network_attachment_connected_endpoint {
                 Self::NeedsAttention => "NEEDS_ATTENTION",
                 Self::Pending => "PENDING",
                 Self::Rejected => "REJECTED",
+                Self::Reserved => "RESERVED",
                 Self::Unspecified => "STATUS_UNSPECIFIED",
             }
         }
@@ -65358,6 +66128,7 @@ pub mod network_attachment_connected_endpoint {
                 "NEEDS_ATTENTION" => Some(Self::NeedsAttention),
                 "PENDING" => Some(Self::Pending),
                 "REJECTED" => Some(Self::Rejected),
+                "RESERVED" => Some(Self::Reserved),
                 "STATUS_UNSPECIFIED" => Some(Self::Unspecified),
                 _ => None,
             }
@@ -67446,6 +68217,14 @@ pub mod network_profile_network_features {
         IpsecInterconnect = 340437251,
         /// External IP automatically reserved for Cloud NAT.
         NatAuto = 163666477,
+        /// The global external address can only be assigned to Global External
+        /// Passthrough Network Load Balancer forwarding rules, as an Availability
+        /// Group 0 address.
+        PassthroughLoadBalancerAvailabilityGroup0 = 119932186,
+        /// The global external address can only be assigned to Global External
+        /// Passthrough Network Load Balancer forwarding rules, as an Availability
+        /// Group 1 address.
+        PassthroughLoadBalancerAvailabilityGroup1 = 119932187,
         /// A private network IP address that can be used to configure Private
         /// Service Connect. This purpose can be specified only forGLOBAL addresses of Type INTERNAL
         PrivateServiceConnect = 48134724,
@@ -67469,6 +68248,12 @@ pub mod network_profile_network_features {
                 Self::GceEndpoint => "GCE_ENDPOINT",
                 Self::IpsecInterconnect => "IPSEC_INTERCONNECT",
                 Self::NatAuto => "NAT_AUTO",
+                Self::PassthroughLoadBalancerAvailabilityGroup0 => {
+                    "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0"
+                }
+                Self::PassthroughLoadBalancerAvailabilityGroup1 => {
+                    "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1"
+                }
                 Self::PrivateServiceConnect => "PRIVATE_SERVICE_CONNECT",
                 Self::Serverless => "SERVERLESS",
                 Self::SharedLoadbalancerVip => "SHARED_LOADBALANCER_VIP",
@@ -67483,6 +68268,12 @@ pub mod network_profile_network_features {
                 "GCE_ENDPOINT" => Some(Self::GceEndpoint),
                 "IPSEC_INTERCONNECT" => Some(Self::IpsecInterconnect),
                 "NAT_AUTO" => Some(Self::NatAuto),
+                "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0" => {
+                    Some(Self::PassthroughLoadBalancerAvailabilityGroup0)
+                }
+                "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1" => {
+                    Some(Self::PassthroughLoadBalancerAvailabilityGroup1)
+                }
                 "PRIVATE_SERVICE_CONNECT" => Some(Self::PrivateServiceConnect),
                 "SERVERLESS" => Some(Self::Serverless),
                 "SHARED_LOADBALANCER_VIP" => Some(Self::SharedLoadbalancerVip),
@@ -76045,6 +76836,35 @@ pub struct PublicDelegatedPrefix {
     pub public_delegated_sub_prefixs: ::prost::alloc::vec::Vec<
         PublicDelegatedPrefixPublicDelegatedSubPrefix,
     >,
+    /// Immutable. The purpose of the public delegated prefix.
+    ///
+    /// This field can only be set for the top-level global public delegated
+    /// prefix. It is an output-only field for the sub-delegates that inherit the
+    /// value from the top-level global public delegated prefix. Once the value is
+    /// set, it cannot be changed.
+    ///
+    /// The field cannot be set for regional public delegated prefixes.
+    ///
+    /// The supported values are:
+    ///
+    /// ```text
+    ///   - APPLICATION_AND_PROXY_LOAD_BALANCERS: The global public
+    ///   delegated prefix can only be used by Global External Application and
+    ///   Proxy Load Balancers to allocate addresses for forwarding rules. This is
+    ///   the default value.
+    ///   - PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0: The
+    ///   global public delegated prefix can only be used by Global External
+    ///   Passthrough Network Load Balancers to allocate Availability Group 0
+    ///   addresses for forwarding rules.
+    ///   - PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1: The
+    ///   global public delegated prefix can only be used by Global External
+    ///   Passthrough Network Load Balancers to allocate Availability Group 1
+    ///   addresses for forwarding rules.
+    /// ```
+    ///
+    /// Check the Purpose enum for the list of possible values.
+    #[prost(string, optional, tag = "316407070")]
+    pub purpose: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] URL of the region where the public delegated prefix resides.
     /// This field applies only to the region resource. You must specify this
     /// field as part of the HTTP request URL. It is not settable as a field in
@@ -76242,6 +77062,96 @@ pub mod public_delegated_prefix {
             }
         }
     }
+    /// Immutable. The purpose of the public delegated prefix.
+    ///
+    /// This field can only be set for the top-level global public delegated
+    /// prefix. It is an output-only field for the sub-delegates that inherit the
+    /// value from the top-level global public delegated prefix. Once the value is
+    /// set, it cannot be changed.
+    ///
+    /// The field cannot be set for regional public delegated prefixes.
+    ///
+    /// The supported values are:
+    ///
+    /// ```text
+    ///   - APPLICATION_AND_PROXY_LOAD_BALANCERS: The global public
+    ///   delegated prefix can only be used by Global External Application and
+    ///   Proxy Load Balancers to allocate addresses for forwarding rules. This is
+    ///   the default value.
+    ///   - PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0: The
+    ///   global public delegated prefix can only be used by Global External
+    ///   Passthrough Network Load Balancers to allocate Availability Group 0
+    ///   addresses for forwarding rules.
+    ///   - PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1: The
+    ///   global public delegated prefix can only be used by Global External
+    ///   Passthrough Network Load Balancers to allocate Availability Group 1
+    ///   addresses for forwarding rules.
+    /// ```
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum Purpose {
+        /// A value indicating that the enum field is not set.
+        UndefinedPurpose = 0,
+        /// The global public delegated prefix can only be used by Global External
+        /// Application and Proxy Load Balancers to allocate addresses for forwarding
+        /// rules. This is the default value.
+        ApplicationAndProxyLoadBalancers = 480371116,
+        /// The global public delegated prefix can only be used by Global External
+        /// Passthrough Network Load Balancers to allocate Availability Group 0
+        /// addresses for forwarding rules.
+        PassthroughLoadBalancerAvailabilityGroup0 = 119932186,
+        /// The global public delegated prefix can only be used by Global External
+        /// Passthrough Network Load Balancers to allocate Availability Group 1
+        /// addresses for forwarding rules.
+        PassthroughLoadBalancerAvailabilityGroup1 = 119932187,
+    }
+    impl Purpose {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::UndefinedPurpose => "UNDEFINED_PURPOSE",
+                Self::ApplicationAndProxyLoadBalancers => {
+                    "APPLICATION_AND_PROXY_LOAD_BALANCERS"
+                }
+                Self::PassthroughLoadBalancerAvailabilityGroup0 => {
+                    "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0"
+                }
+                Self::PassthroughLoadBalancerAvailabilityGroup1 => {
+                    "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1"
+                }
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "UNDEFINED_PURPOSE" => Some(Self::UndefinedPurpose),
+                "APPLICATION_AND_PROXY_LOAD_BALANCERS" => {
+                    Some(Self::ApplicationAndProxyLoadBalancers)
+                }
+                "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0" => {
+                    Some(Self::PassthroughLoadBalancerAvailabilityGroup0)
+                }
+                "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1" => {
+                    Some(Self::PassthroughLoadBalancerAvailabilityGroup1)
+                }
+                _ => None,
+            }
+        }
+    }
     /// \[Output Only\] The status of the public delegated prefix, which can be one
     /// of following values:
     ///
@@ -76419,6 +77329,11 @@ pub struct PublicDelegatedPrefixPublicDelegatedSubPrefix {
     /// The name of the sub public delegated prefix.
     #[prost(string, optional, tag = "3373707")]
     pub name: ::core::option::Option<::prost::alloc::string::String>,
+    /// Output only. \[Output Only\] The purpose of the sub public delegated prefix. Inherited
+    /// from parent prefix.
+    /// Check the Purpose enum for the list of possible values.
+    #[prost(string, optional, tag = "316407070")]
+    pub purpose: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] The region of the sub public delegated prefix if it is
     /// regional. If absent, the sub prefix is global.
     #[prost(string, optional, tag = "138946292")]
@@ -76546,6 +77461,73 @@ pub mod public_delegated_prefix_public_delegated_sub_prefix {
                 }
                 "INTERNAL_IPV6_SUBNETWORK_CREATION" => {
                     Some(Self::InternalIpv6SubnetworkCreation)
+                }
+                _ => None,
+            }
+        }
+    }
+    /// Output only. \[Output Only\] The purpose of the sub public delegated prefix. Inherited
+    /// from parent prefix.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum Purpose {
+        /// A value indicating that the enum field is not set.
+        UndefinedPurpose = 0,
+        /// The global public delegated prefix can only be used by Global External
+        /// Application and Proxy Load Balancers to allocate addresses for forwarding
+        /// rules. This is the default value.
+        ApplicationAndProxyLoadBalancers = 480371116,
+        /// The global public delegated prefix can only be used by Global External
+        /// Passthrough Network Load Balancers to allocate Availability Group 0
+        /// addresses for forwarding rules.
+        PassthroughLoadBalancerAvailabilityGroup0 = 119932186,
+        /// The global public delegated prefix can only be used by Global External
+        /// Passthrough Network Load Balancers to allocate Availability Group 1
+        /// addresses for forwarding rules.
+        PassthroughLoadBalancerAvailabilityGroup1 = 119932187,
+    }
+    impl Purpose {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::UndefinedPurpose => "UNDEFINED_PURPOSE",
+                Self::ApplicationAndProxyLoadBalancers => {
+                    "APPLICATION_AND_PROXY_LOAD_BALANCERS"
+                }
+                Self::PassthroughLoadBalancerAvailabilityGroup0 => {
+                    "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0"
+                }
+                Self::PassthroughLoadBalancerAvailabilityGroup1 => {
+                    "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1"
+                }
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "UNDEFINED_PURPOSE" => Some(Self::UndefinedPurpose),
+                "APPLICATION_AND_PROXY_LOAD_BALANCERS" => {
+                    Some(Self::ApplicationAndProxyLoadBalancers)
+                }
+                "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0" => {
+                    Some(Self::PassthroughLoadBalancerAvailabilityGroup0)
+                }
+                "PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1" => {
+                    Some(Self::PassthroughLoadBalancerAvailabilityGroup1)
                 }
                 _ => None,
             }
@@ -82593,9 +83575,76 @@ pub struct ResourceStatusScheduling {
     pub graceful_shutdown_timestamp: ::core::option::Option<
         ::prost::alloc::string::String,
     >,
+    /// Output only. Protection tier for the workload which specifies the workload
+    /// expectations in the event of infrastructure failures at data center
+    /// (e.g. power and/or cooling failures).
+    /// Check the ProtectionTier enum for the list of possible values.
+    #[prost(string, optional, tag = "503959432")]
+    pub protection_tier: ::core::option::Option<::prost::alloc::string::String>,
     /// Time in future when the instance will be terminated inRFC3339 text format.
     #[prost(string, optional, tag = "364180891")]
     pub termination_timestamp: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// Nested message and enum types in `ResourceStatusScheduling`.
+pub mod resource_status_scheduling {
+    /// Output only. Protection tier for the workload which specifies the workload
+    /// expectations in the event of infrastructure failures at data center
+    /// (e.g. power and/or cooling failures).
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum ProtectionTier {
+        /// A value indicating that the enum field is not set.
+        UndefinedProtectionTier = 0,
+        /// CAPACITY_OPTIMIZED capacity leverages redundancies (e.g. power,
+        /// cooling) at the data center during normal operating conditions. In the
+        /// event of infrastructure failures at data center (e.g. power and/or
+        /// cooling failures), this workload may be disrupted. As a consequence, it
+        /// has a weaker availability SLO than STANDARD.
+        CapacityOptimized = 59631065,
+        /// STANDARD protection for workload that should be protected by
+        /// redundancies (e.g. power, cooling) at the data center level. In the
+        /// event of infrastructure failures at data center (e.g. power and/or
+        /// cooling failures), this workload is expected to continue as normal
+        /// using the redundancies.
+        Standard = 312368532,
+        /// Unspecified protection tier.
+        Unspecified = 262261984,
+    }
+    impl ProtectionTier {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::UndefinedProtectionTier => "UNDEFINED_PROTECTION_TIER",
+                Self::CapacityOptimized => "PROTECTION_TIER_CAPACITY_OPTIMIZED",
+                Self::Standard => "PROTECTION_TIER_STANDARD",
+                Self::Unspecified => "PROTECTION_TIER_UNSPECIFIED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "UNDEFINED_PROTECTION_TIER" => Some(Self::UndefinedProtectionTier),
+                "PROTECTION_TIER_CAPACITY_OPTIMIZED" => Some(Self::CapacityOptimized),
+                "PROTECTION_TIER_STANDARD" => Some(Self::Standard),
+                "PROTECTION_TIER_UNSPECIFIED" => Some(Self::Unspecified),
+                _ => None,
+            }
+        }
+    }
 }
 /// Specifies if the instance is in `PENDING_STOP` state or there is a
 /// programmed stop scheduled.
@@ -86087,6 +87136,9 @@ pub struct RouterStatusBgpPeerStatus {
     pub advertised_routes: ::prost::alloc::vec::Vec<Route>,
     #[prost(message, optional, tag = "395631729")]
     pub bfd_status: ::core::option::Option<BfdStatus>,
+    /// Output only. \[Output Only\] Indicates whether the BGP peer is in a depreferenced state.
+    #[prost(bool, optional, tag = "182429640")]
+    pub depreferenced: ::core::option::Option<bool>,
     /// Output only. Enable IPv4 traffic over BGP Peer.
     /// It is enabled by default if the peerIpAddress is version 4.
     #[prost(bool, optional, tag = "181467937")]
@@ -87189,6 +88241,12 @@ pub struct Scheduling {
     /// there will be no wait before the G2 Soft Off signal is triggered.
     #[prost(message, optional, tag = "486176437")]
     pub preemption_notice_duration: ::core::option::Option<Duration>,
+    /// Protection tier for the workload which specifies the workload
+    /// expectations in the event of infrastructure failures at data center
+    /// (e.g. power and/or cooling failures).
+    /// Check the ProtectionTier enum for the list of possible values.
+    #[prost(string, optional, tag = "503959432")]
+    pub protection_tier: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies the provisioning model of the instance.
     /// Check the ProvisioningModel enum for the list of possible values.
     #[prost(string, optional, tag = "494423")]
@@ -87310,6 +88368,64 @@ pub mod scheduling {
                 "UNDEFINED_ON_HOST_MAINTENANCE" => Some(Self::UndefinedOnHostMaintenance),
                 "MIGRATE" => Some(Self::Migrate),
                 "TERMINATE" => Some(Self::Terminate),
+                _ => None,
+            }
+        }
+    }
+    /// Protection tier for the workload which specifies the workload
+    /// expectations in the event of infrastructure failures at data center
+    /// (e.g. power and/or cooling failures).
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum ProtectionTier {
+        /// A value indicating that the enum field is not set.
+        UndefinedProtectionTier = 0,
+        /// CAPACITY_OPTIMIZED capacity leverages redundancies (e.g. power,
+        /// cooling) at the data center during normal operating conditions. In the
+        /// event of infrastructure failures at data center (e.g. power and/or
+        /// cooling failures), this workload may be disrupted. As a consequence, it
+        /// has a weaker availability SLO than STANDARD.
+        CapacityOptimized = 59631065,
+        /// STANDARD protection for workload that should be protected by
+        /// redundancies (e.g. power, cooling) at the data center level. In the
+        /// event of infrastructure failures at data center (e.g. power and/or
+        /// cooling failures), this workload is expected to continue as normal
+        /// using the redundancies.
+        Standard = 312368532,
+        /// Unspecified protection tier.
+        Unspecified = 262261984,
+    }
+    impl ProtectionTier {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::UndefinedProtectionTier => "UNDEFINED_PROTECTION_TIER",
+                Self::CapacityOptimized => "PROTECTION_TIER_CAPACITY_OPTIMIZED",
+                Self::Standard => "PROTECTION_TIER_STANDARD",
+                Self::Unspecified => "PROTECTION_TIER_UNSPECIFIED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "UNDEFINED_PROTECTION_TIER" => Some(Self::UndefinedProtectionTier),
+                "PROTECTION_TIER_CAPACITY_OPTIMIZED" => Some(Self::CapacityOptimized),
+                "PROTECTION_TIER_STANDARD" => Some(Self::Standard),
+                "PROTECTION_TIER_UNSPECIFIED" => Some(Self::Unspecified),
                 _ => None,
             }
         }
@@ -90711,6 +91827,25 @@ pub struct SetIamPolicyRegionSnapshotRequest {
     #[prost(string, tag = "195806222")]
     pub resource: ::prost::alloc::string::String,
 }
+/// A request message for RegionSslPolicies.SetIamPolicy. See the method description for details.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SetIamPolicyRegionSslPolicyRequest {
+    /// Project ID for this request.
+    #[prost(string, tag = "227560217")]
+    pub project: ::prost::alloc::string::String,
+    /// The name of the region for this request.
+    #[prost(string, tag = "138946292")]
+    pub region: ::prost::alloc::string::String,
+    /// The body resource for this request
+    #[prost(message, optional, tag = "276489091")]
+    pub region_set_policy_request_resource: ::core::option::Option<
+        RegionSetPolicyRequest,
+    >,
+    /// Name or id of the resource for this request.
+    #[prost(string, tag = "195806222")]
+    pub resource: ::prost::alloc::string::String,
+}
 /// A request message for ReservationBlocks.SetIamPolicy. See the method description for details.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -90814,6 +91949,22 @@ pub struct SetIamPolicyServiceAttachmentRequest {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SetIamPolicySnapshotRequest {
+    /// The body resource for this request
+    #[prost(message, optional, tag = "337048498")]
+    pub global_set_policy_request_resource: ::core::option::Option<
+        GlobalSetPolicyRequest,
+    >,
+    /// Project ID for this request.
+    #[prost(string, tag = "227560217")]
+    pub project: ::prost::alloc::string::String,
+    /// Name or id of the resource for this request.
+    #[prost(string, tag = "195806222")]
+    pub resource: ::prost::alloc::string::String,
+}
+/// A request message for SslPolicies.SetIamPolicy. See the method description for details.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SetIamPolicySslPolicyRequest {
     /// The body resource for this request
     #[prost(message, optional, tag = "337048498")]
     pub global_set_policy_request_resource: ::core::option::Option<
@@ -93044,7 +94195,8 @@ pub struct Snapshot {
     /// of snapshot group feature is restricted.
     #[prost(string, optional, tag = "246247846")]
     pub snapshot_group_name: ::core::option::Option<::prost::alloc::string::String>,
-    /// Indicates the type of the snapshot.
+    /// Indicates the type of the snapshot. Valid values are ARCHIVE
+    /// or STANDARD. The default is STANDARD.
     /// Check the SnapshotType enum for the list of possible values.
     #[prost(string, optional, tag = "124349653")]
     pub snapshot_type: ::core::option::Option<::prost::alloc::string::String>,
@@ -93181,7 +94333,8 @@ pub mod snapshot {
             }
         }
     }
-    /// Indicates the type of the snapshot.
+    /// Indicates the type of the snapshot. Valid values are ARCHIVE
+    /// or STANDARD. The default is STANDARD.
     #[allow(clippy::all)]
     #[derive(
         Clone,
@@ -93198,7 +94351,11 @@ pub mod snapshot {
     pub enum SnapshotType {
         /// A value indicating that the enum field is not set.
         UndefinedSnapshotType = 0,
+        /// Indicates an archive snapshot, which is recommended for long-term
+        /// retention and compliance.
         Archive = 506752162,
+        /// Indicates a standard snapshot, which is recommended for frequent
+        /// restores.
         Standard = 484642493,
     }
     impl SnapshotType {
@@ -97826,7 +98983,7 @@ pub struct TargetHttpsProxy {
     ///
     /// ```text
     /// - //certificatemanager.googleapis.com/projects/{project}/locations/{location}/certificates/{resourceName}.
-    /// - <https://certificatemanager.googleapis.com/v1alpha1/projects/{project}/locations/{location}/certificates/{resourceName}.>
+    /// - <https://certificatemanager.{universeDomain}/v1alpha1/projects/{project}/locations/{location}/certificates/{resourceName}.>
     /// ```
     #[prost(string, repeated, tag = "366006543")]
     pub ssl_certificates: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
@@ -100130,6 +101287,25 @@ pub struct TestIamPermissionsRegionSnapshotRequest {
         TestPermissionsRequest,
     >,
 }
+/// A request message for RegionSslPolicies.TestIamPermissions. See the method description for details.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TestIamPermissionsRegionSslPolicyRequest {
+    /// Project ID for this request.
+    #[prost(string, tag = "227560217")]
+    pub project: ::prost::alloc::string::String,
+    /// The name of the region for this request.
+    #[prost(string, tag = "138946292")]
+    pub region: ::prost::alloc::string::String,
+    /// Name or id of the resource for this request.
+    #[prost(string, tag = "195806222")]
+    pub resource: ::prost::alloc::string::String,
+    /// The body resource for this request
+    #[prost(message, optional, tag = "439214758")]
+    pub test_permissions_request_resource: ::core::option::Option<
+        TestPermissionsRequest,
+    >,
+}
 /// A request message for ReservationBlocks.TestIamPermissions. See the method description for details.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -100251,6 +101427,22 @@ pub struct TestIamPermissionsServiceAttachmentRequest {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct TestIamPermissionsSnapshotRequest {
+    /// Project ID for this request.
+    #[prost(string, tag = "227560217")]
+    pub project: ::prost::alloc::string::String,
+    /// Name or id of the resource for this request.
+    #[prost(string, tag = "195806222")]
+    pub resource: ::prost::alloc::string::String,
+    /// The body resource for this request
+    #[prost(message, optional, tag = "439214758")]
+    pub test_permissions_request_resource: ::core::option::Option<
+        TestPermissionsRequest,
+    >,
+}
+/// A request message for SslPolicies.TestIamPermissions. See the method description for details.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TestIamPermissionsSslPolicyRequest {
     /// Project ID for this request.
     #[prost(string, tag = "227560217")]
     pub project: ::prost::alloc::string::String,
@@ -100494,6 +101686,9 @@ pub mod upcoming_maintenance {
     pub enum MaintenanceReasons {
         /// A value indicating that the enum field is not set.
         UndefinedMaintenanceReasons = 0,
+        /// Maintenance due to a fault reported by the customer via the R&R
+        /// (Report-and-Replace) API.
+        FailureCustomerReported = 42889343,
         /// Maintenance due to disk errors.
         FailureDisk = 8573778,
         /// Maintenance due to GPU errors.
@@ -100539,6 +101734,7 @@ pub mod upcoming_maintenance {
         pub fn as_str_name(&self) -> &'static str {
             match self {
                 Self::UndefinedMaintenanceReasons => "UNDEFINED_MAINTENANCE_REASONS",
+                Self::FailureCustomerReported => "FAILURE_CUSTOMER_REPORTED",
                 Self::FailureDisk => "FAILURE_DISK",
                 Self::FailureGpu => "FAILURE_GPU",
                 Self::FailureGpuMultipleFaultyHostsCustomerReported => {
@@ -100568,6 +101764,7 @@ pub mod upcoming_maintenance {
                 "UNDEFINED_MAINTENANCE_REASONS" => {
                     Some(Self::UndefinedMaintenanceReasons)
                 }
+                "FAILURE_CUSTOMER_REPORTED" => Some(Self::FailureCustomerReported),
                 "FAILURE_DISK" => Some(Self::FailureDisk),
                 "FAILURE_GPU" => Some(Self::FailureGpu),
                 "FAILURE_GPU_MULTIPLE_FAULTY_HOSTS_CUSTOMER_REPORTED" => {
@@ -102146,6 +103343,9 @@ pub struct UrlMap {
     /// \[Output Only\] Server-defined URL for the resource.
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
+    /// Output only. \[Output Only\] The status of the URL map.
+    #[prost(message, optional, tag = "181260274")]
+    pub status: ::core::option::Option<UrlMapStatus>,
     /// The list of expected URL mapping tests. Request to update theUrlMap succeeds only if all test cases pass. You can specify a
     /// maximum of 100 tests per UrlMap.
     ///
@@ -102181,11 +103381,30 @@ pub struct UrlMapList {
     #[prost(message, optional, tag = "50704284")]
     pub warning: ::core::option::Option<Warning>,
 }
+/// Message representing the quota usage for a UrlMap.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UrlMapQuotaUsage {
+    /// Output only. The number of forwarding rules that uses this UrlMap.
+    #[prost(int32, optional, tag = "315821365")]
+    pub forwarding_rules: ::core::option::Option<i32>,
+    /// Output only. The number of quota units calculated for this UrlMap.
+    #[prost(int64, optional, tag = "111433583")]
+    pub units: ::core::option::Option<i64>,
+}
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UrlMapReference {
     #[prost(string, optional, tag = "367020684")]
     pub url_map: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// \[Output Only\] The status of the URL map.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UrlMapStatus {
+    /// Output only. Summary of quota usage for given UrlMap.
+    #[prost(message, optional, tag = "238511386")]
+    pub quota_usage: ::core::option::Option<UrlMapQuotaUsage>,
 }
 /// Message for the expected URL mappings.
 #[allow(clippy::all)]
@@ -102256,6 +103475,9 @@ pub struct UrlMapValidationResult {
     /// If false, 'loadErrors' indicates the reasons.
     #[prost(bool, optional, tag = "128326216")]
     pub load_succeeded: ::core::option::Option<bool>,
+    /// Output only. Summary of quota usage for given UrlMap.
+    #[prost(message, optional, tag = "238511386")]
+    pub quota_usage: ::core::option::Option<UrlMapQuotaUsage>,
     #[prost(message, repeated, tag = "505934134")]
     pub test_failures: ::prost::alloc::vec::Vec<TestFailure>,
     /// If successfully loaded, this field indicates whether the test passed.
@@ -104906,6 +106128,10 @@ pub struct WireProperties {
     /// Check the FaultResponse enum for the list of possible values.
     #[prost(string, optional, tag = "353587646")]
     pub fault_response: ::core::option::Option<::prost::alloc::string::String>,
+    /// The flow management configuration for the wire.
+    /// Check the FlowManagement enum for the list of possible values.
+    #[prost(string, optional, tag = "183886836")]
+    pub flow_management: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// Nested message and enum types in `WireProperties`.
 pub mod wire_properties {
@@ -105022,6 +106248,50 @@ pub mod wire_properties {
             }
         }
     }
+    /// The flow management configuration for the wire.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum FlowManagement {
+        /// A value indicating that the enum field is not set.
+        UndefinedFlowManagement = 0,
+        /// The wire uses dynamic paths.
+        DynamicPath = 243852357,
+        /// The wire uses fixed paths.
+        FixedPath = 74947120,
+    }
+    impl FlowManagement {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::UndefinedFlowManagement => "UNDEFINED_FLOW_MANAGEMENT",
+                Self::DynamicPath => "DYNAMIC_PATH",
+                Self::FixedPath => "FIXED_PATH",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "UNDEFINED_FLOW_MANAGEMENT" => Some(Self::UndefinedFlowManagement),
+                "DYNAMIC_PATH" => Some(Self::DynamicPath),
+                "FIXED_PATH" => Some(Self::FixedPath),
+                _ => None,
+            }
+        }
+    }
 }
 /// A request message for PublicAdvertisedPrefixes.Withdraw. See the method description for details.
 #[allow(clippy::all)]
@@ -105086,6 +106356,56 @@ pub struct WorkloadIdentityConfig {
     pub identity: ::core::option::Option<::prost::alloc::string::String>,
     #[prost(bool, optional, tag = "342892440")]
     pub identity_certificate_enabled: ::core::option::Option<bool>,
+    /// Check the IdentityType enum for the list of possible values.
+    #[prost(string, optional, tag = "25665051")]
+    pub identity_type: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// Nested message and enum types in `WorkloadIdentityConfig`.
+pub mod workload_identity_config {
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum IdentityType {
+        /// A value indicating that the enum field is not set.
+        UndefinedIdentityType = 0,
+        AgentIdentity = 71547096,
+        Unspecified = 157537011,
+        ServiceAccount = 178301539,
+    }
+    impl IdentityType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::UndefinedIdentityType => "UNDEFINED_IDENTITY_TYPE",
+                Self::AgentIdentity => "AGENT_IDENTITY",
+                Self::Unspecified => "IDENTITY_TYPE_UNSPECIFIED",
+                Self::ServiceAccount => "SERVICE_ACCOUNT",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "UNDEFINED_IDENTITY_TYPE" => Some(Self::UndefinedIdentityType),
+                "AGENT_IDENTITY" => Some(Self::AgentIdentity),
+                "IDENTITY_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "SERVICE_ACCOUNT" => Some(Self::ServiceAccount),
+                _ => None,
+            }
+        }
+    }
 }
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -134837,6 +136157,34 @@ pub mod region_ssl_policies_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// Gets the access control policy for a resource. May be empty if no such
+        /// policy or resource exists.
+        pub async fn get_iam_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetIamPolicyRegionSslPolicyRequest>,
+        ) -> std::result::Result<tonic::Response<super::Policy>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.compute.v1.RegionSslPolicies/GetIamPolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.compute.v1.RegionSslPolicies",
+                        "GetIamPolicy",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         /// Creates a new policy in the specified project and region using the data
         /// included in the request.
         pub async fn insert(
@@ -134947,6 +136295,66 @@ pub mod region_ssl_policies_client {
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new("google.cloud.compute.v1.RegionSslPolicies", "Patch"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Sets the access control policy on the specified resource.
+        /// Replaces any existing policy.
+        pub async fn set_iam_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SetIamPolicyRegionSslPolicyRequest>,
+        ) -> std::result::Result<tonic::Response<super::Policy>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.compute.v1.RegionSslPolicies/SetIamPolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.compute.v1.RegionSslPolicies",
+                        "SetIamPolicy",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Returns permissions that a caller has on the specified resource.
+        pub async fn test_iam_permissions(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::TestIamPermissionsRegionSslPolicyRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::TestPermissionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.compute.v1.RegionSslPolicies/TestIamPermissions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.compute.v1.RegionSslPolicies",
+                        "TestIamPermissions",
+                    ),
                 );
             self.inner.unary(req, path, codec).await
         }
@@ -140951,6 +142359,34 @@ pub mod ssl_policies_client {
                 .insert(GrpcMethod::new("google.cloud.compute.v1.SslPolicies", "Get"));
             self.inner.unary(req, path, codec).await
         }
+        /// Gets the access control policy for a resource. May be empty if no such
+        /// policy or resource exists.
+        pub async fn get_iam_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetIamPolicySslPolicyRequest>,
+        ) -> std::result::Result<tonic::Response<super::Policy>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.compute.v1.SslPolicies/GetIamPolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.compute.v1.SslPolicies",
+                        "GetIamPolicy",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         /// Returns the specified SSL policy resource.
         pub async fn insert(
             &mut self,
@@ -141054,6 +142490,64 @@ pub mod ssl_policies_client {
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(GrpcMethod::new("google.cloud.compute.v1.SslPolicies", "Patch"));
+            self.inner.unary(req, path, codec).await
+        }
+        /// Sets the access control policy on the specified resource.
+        /// Replaces any existing policy.
+        pub async fn set_iam_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SetIamPolicySslPolicyRequest>,
+        ) -> std::result::Result<tonic::Response<super::Policy>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.compute.v1.SslPolicies/SetIamPolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.compute.v1.SslPolicies",
+                        "SetIamPolicy",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Returns permissions that a caller has on the specified resource.
+        pub async fn test_iam_permissions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::TestIamPermissionsSslPolicyRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::TestPermissionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.compute.v1.SslPolicies/TestIamPermissions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.compute.v1.SslPolicies",
+                        "TestIamPermissions",
+                    ),
+                );
             self.inner.unary(req, path, codec).await
         }
     }

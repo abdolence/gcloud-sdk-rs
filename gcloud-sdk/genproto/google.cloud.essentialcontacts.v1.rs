@@ -118,7 +118,7 @@ pub struct Contact {
     pub email: ::prost::alloc::string::String,
     /// Required. The categories of notifications that the contact will receive
     /// communications for.
-    #[prost(enumeration = "NotificationCategory", repeated, packed = "false", tag = "3")]
+    #[prost(enumeration = "NotificationCategory", repeated, tag = "3")]
     pub notification_category_subscriptions: ::prost::alloc::vec::Vec<i32>,
     /// Required. The preferred language for notifications, as a ISO 639-1 language
     /// code. See [Supported

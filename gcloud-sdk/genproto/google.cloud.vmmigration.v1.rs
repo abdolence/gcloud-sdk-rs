@@ -4736,7 +4736,7 @@ pub struct GetReplicationCycleRequest {
 pub struct VmCapabilities {
     /// Output only. Unordered list. List of certain VM OS capabilities needed for
     /// some Compute Engine features.
-    #[prost(enumeration = "OsCapability", repeated, packed = "false", tag = "1")]
+    #[prost(enumeration = "OsCapability", repeated, tag = "1")]
     pub os_capabilities: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The last time OS capabilities list was updated.
     #[prost(message, optional, tag = "2")]

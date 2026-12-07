@@ -1019,7 +1019,7 @@ pub struct NodeType {
     #[prost(int32, tag = "8")]
     pub disk_size_gb: i32,
     /// Output only. List of possible values of custom core count.
-    #[prost(int32, repeated, packed = "false", tag = "11")]
+    #[prost(int32, repeated, tag = "11")]
     pub available_custom_core_counts: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The type of the resource.
     #[prost(enumeration = "node_type::Kind", tag = "12")]
@@ -1030,12 +1030,7 @@ pub struct NodeType {
     #[prost(string, repeated, tag = "13")]
     pub families: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Output only. Capabilities of this node type.
-    #[prost(
-        enumeration = "node_type::Capability",
-        repeated,
-        packed = "false",
-        tag = "14"
-    )]
+    #[prost(enumeration = "node_type::Capability", repeated, tag = "14")]
     pub capabilities: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `NodeType`.
@@ -2618,12 +2613,7 @@ pub mod private_connection {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LocationMetadata {
     /// Output only. Capabilities of this location.
-    #[prost(
-        enumeration = "location_metadata::Capability",
-        repeated,
-        packed = "false",
-        tag = "1"
-    )]
+    #[prost(enumeration = "location_metadata::Capability", repeated, tag = "1")]
     pub capabilities: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `LocationMetadata`.

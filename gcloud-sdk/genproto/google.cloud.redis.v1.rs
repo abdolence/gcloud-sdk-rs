@@ -199,12 +199,7 @@ pub struct Instance {
     #[prost(message, optional, tag = "37")]
     pub persistence_config: ::core::option::Option<PersistenceConfig>,
     /// Optional. reasons that causes instance in "SUSPENDED" state.
-    #[prost(
-        enumeration = "instance::SuspensionReason",
-        repeated,
-        packed = "false",
-        tag = "38"
-    )]
+    #[prost(enumeration = "instance::SuspensionReason", repeated, tag = "38")]
     pub suspension_reasons: ::prost::alloc::vec::Vec<i32>,
     /// Optional. The self service update maintenance version.
     /// The version is date based such as "20210712_00_00".

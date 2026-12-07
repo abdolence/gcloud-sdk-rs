@@ -150,7 +150,7 @@ pub struct AdminAccessBinding {
     /// ORG_ADMIN_ROLE is assigned.
     ///
     /// No roles will be assigned if no roles are specified.
-    #[prost(enumeration = "OrganizationRole", repeated, packed = "false", tag = "4")]
+    #[prost(enumeration = "OrganizationRole", repeated, tag = "4")]
     pub organization_roles: ::prost::alloc::vec::Vec<i32>,
     /// The entity to which the roles are granted.
     #[prost(oneof = "admin_access_binding::AccessTarget", tags = "2, 3")]

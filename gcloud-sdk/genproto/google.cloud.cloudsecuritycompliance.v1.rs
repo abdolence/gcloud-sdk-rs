@@ -34,16 +34,16 @@ pub struct Framework {
     #[prost(message, repeated, tag = "8")]
     pub cloud_control_details: ::prost::alloc::vec::Vec<CloudControlDetails>,
     /// Optional. The category of the framework.
-    #[prost(enumeration = "FrameworkCategory", repeated, packed = "false", tag = "9")]
+    #[prost(enumeration = "FrameworkCategory", repeated, tag = "9")]
     pub category: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The cloud providers that are supported by the framework.
-    #[prost(enumeration = "CloudProvider", repeated, packed = "false", tag = "10")]
+    #[prost(enumeration = "CloudProvider", repeated, tag = "10")]
     pub supported_cloud_providers: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The target resource types that are supported by the framework.
-    #[prost(enumeration = "TargetResourceType", repeated, packed = "false", tag = "11")]
+    #[prost(enumeration = "TargetResourceType", repeated, tag = "11")]
     pub supported_target_resource_types: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The supported enforcement modes of the framework.
-    #[prost(enumeration = "EnforcementMode", repeated, packed = "false", tag = "13")]
+    #[prost(enumeration = "EnforcementMode", repeated, tag = "13")]
     pub supported_enforcement_modes: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `Framework`.
@@ -173,7 +173,7 @@ pub struct CloudControl {
     #[prost(string, tag = "5")]
     pub display_name: ::prost::alloc::string::String,
     /// Output only. The supported enforcement modes for the cloud control.
-    #[prost(enumeration = "EnforcementMode", repeated, packed = "false", tag = "7")]
+    #[prost(enumeration = "EnforcementMode", repeated, tag = "7")]
     pub supported_enforcement_modes: ::prost::alloc::vec::Vec<i32>,
     /// Optional. The parameter specifications for the cloud control.
     #[prost(message, repeated, tag = "8")]
@@ -191,7 +191,7 @@ pub struct CloudControl {
     #[prost(string, tag = "12")]
     pub finding_category: ::prost::alloc::string::String,
     /// Optional. The supported cloud providers.
-    #[prost(enumeration = "CloudProvider", repeated, packed = "false", tag = "13")]
+    #[prost(enumeration = "CloudProvider", repeated, tag = "13")]
     pub supported_cloud_providers: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The frameworks that include this cloud control.
     #[prost(string, repeated, tag = "14")]
@@ -201,12 +201,7 @@ pub struct CloudControl {
     #[prost(string, tag = "15")]
     pub remediation_steps: ::prost::alloc::string::String,
     /// Optional. The categories for the cloud control.
-    #[prost(
-        enumeration = "CloudControlCategory",
-        repeated,
-        packed = "false",
-        tag = "16"
-    )]
+    #[prost(enumeration = "CloudControlCategory", repeated, tag = "16")]
     pub categories: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The time that the cloud control was last updated.
     /// `create_time` is used because a new cloud control is created
@@ -215,7 +210,7 @@ pub struct CloudControl {
     pub create_time: ::core::option::Option<::prost_types::Timestamp>,
     /// Optional. The target resource types that are supported by the cloud
     /// control.
-    #[prost(enumeration = "TargetResourceType", repeated, packed = "false", tag = "18")]
+    #[prost(enumeration = "TargetResourceType", repeated, tag = "18")]
     pub supported_target_resource_types: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `CloudControl`.
@@ -500,7 +495,7 @@ pub struct Rule {
     #[prost(string, tag = "10")]
     pub description: ::prost::alloc::string::String,
     /// Required. The functionality that's enabled by the rule.
-    #[prost(enumeration = "RuleActionType", repeated, packed = "false", tag = "16")]
+    #[prost(enumeration = "RuleActionType", repeated, tag = "16")]
     pub rule_action_types: ::prost::alloc::vec::Vec<i32>,
     /// The rule implementation.
     #[prost(oneof = "rule::Implementation", tags = "1")]

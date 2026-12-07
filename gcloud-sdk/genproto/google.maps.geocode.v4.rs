@@ -6,12 +6,7 @@ pub struct SearchDestinationsRequest {
     /// Optional. The travel modes to filter navigation points for. This influences
     /// the `navigation_points` field returned in the response. If empty,
     /// navigation points of all travel modes are returned.
-    #[prost(
-        enumeration = "navigation_point::TravelMode",
-        repeated,
-        packed = "false",
-        tag = "5"
-    )]
+    #[prost(enumeration = "navigation_point::TravelMode", repeated, tag = "5")]
     pub travel_modes: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Language in which the results should be returned.
     #[prost(string, tag = "6")]
@@ -860,12 +855,7 @@ pub struct GeocodeLocationRequest {
     #[prost(string, repeated, tag = "5")]
     pub types: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Optional. A filter of one or more location granularity enums.
-    #[prost(
-        enumeration = "geocode_result::Granularity",
-        repeated,
-        packed = "false",
-        tag = "6"
-    )]
+    #[prost(enumeration = "geocode_result::Granularity", repeated, tag = "6")]
     pub granularity: ::prost::alloc::vec::Vec<i32>,
     /// The location to geocode.
     #[prost(oneof = "geocode_location_request::LocationInput", tags = "1, 2")]

@@ -1561,7 +1561,7 @@ pub mod certificate_description {
 pub struct ObjectId {
     /// Required. The parts of an OID path. The most significant parts of the path
     /// come first.
-    #[prost(int32, repeated, packed = "false", tag = "1")]
+    #[prost(int32, repeated, tag = "1")]
     pub object_id_path: ::prost::alloc::vec::Vec<i32>,
 }
 /// An \[X509Extension\]\[google.cloud.security.privateca.v1.X509Extension\]
@@ -1803,7 +1803,6 @@ pub struct CertificateExtensionConstraints {
     #[prost(
         enumeration = "certificate_extension_constraints::KnownCertificateExtension",
         repeated,
-        packed = "false",
         tag = "1"
     )]
     pub known_extensions: ::prost::alloc::vec::Vec<i32>,

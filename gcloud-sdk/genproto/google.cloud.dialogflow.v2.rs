@@ -2765,7 +2765,7 @@ pub mod agent_coaching_suggestion {
     pub struct Sources {
         /// Output only. Source instruction indexes for the suggestion. This is the
         /// index of the applicable_instructions field.
-        #[prost(int32, repeated, packed = "false", tag = "2")]
+        #[prost(int32, repeated, tag = "2")]
         pub instruction_indexes: ::prost::alloc::vec::Vec<i32>,
     }
     /// Duplication check for the suggestion.
@@ -4830,7 +4830,7 @@ pub struct GroundingSupport {
     /// citations associated with the claim. For instance \[1, 3\] means that
     /// grounding_chunks\[1\] and grounding_chunks\[3\] are the retrieved contents
     /// attributed to the claim.
-    #[prost(int32, repeated, packed = "false", tag = "2")]
+    #[prost(int32, repeated, tag = "2")]
     pub grounding_chunk_indices: ::prost::alloc::vec::Vec<i32>,
 }
 /// Dialogflow contexts are similar to natural language context. If a person says
@@ -5345,12 +5345,7 @@ pub struct Intent {
     pub messages: ::prost::alloc::vec::Vec<intent::Message>,
     /// Optional. The list of platforms for which the first responses will be
     /// copied from the messages in PLATFORM_UNSPECIFIED (i.e. default platform).
-    #[prost(
-        enumeration = "intent::message::Platform",
-        repeated,
-        packed = "false",
-        tag = "15"
-    )]
+    #[prost(enumeration = "intent::message::Platform", repeated, tag = "15")]
     pub default_response_platforms: ::prost::alloc::vec::Vec<i32>,
     /// Output only.
     /// Read-only. The unique identifier of the root intent in the chain of
@@ -15068,7 +15063,7 @@ pub struct GenerateStatelessSuggestionRequest {
     pub conversation_context: ::core::option::Option<ConversationContext>,
     /// Optional. A list of trigger events. Generator will be triggered only if
     /// it's trigger event is included here.
-    #[prost(enumeration = "TriggerEvent", repeated, packed = "false", tag = "6")]
+    #[prost(enumeration = "TriggerEvent", repeated, tag = "6")]
     pub trigger_events: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Name of the CX SecuritySettings which is used to redact generated
     /// response. If this field is empty, try to fetch v2 security_settings, which
@@ -15679,7 +15674,7 @@ pub struct GenerateSuggestionsRequest {
     pub latest_message: ::prost::alloc::string::String,
     /// Optional. A list of trigger events. Only generators configured in the
     /// conversation_profile whose trigger_event is listed here will be triggered.
-    #[prost(enumeration = "TriggerEvent", repeated, packed = "false", tag = "3")]
+    #[prost(enumeration = "TriggerEvent", repeated, tag = "3")]
     pub trigger_events: ::prost::alloc::vec::Vec<i32>,
 }
 /// Generated client implementations.
@@ -17880,12 +17875,7 @@ pub struct Document {
     #[prost(string, tag = "3")]
     pub mime_type: ::prost::alloc::string::String,
     /// Required. The knowledge type of document content.
-    #[prost(
-        enumeration = "document::KnowledgeType",
-        repeated,
-        packed = "false",
-        tag = "4"
-    )]
+    #[prost(enumeration = "document::KnowledgeType", repeated, tag = "4")]
     pub knowledge_types: ::prost::alloc::vec::Vec<i32>,
     /// Optional. If true, we try to automatically reload the document every day
     /// (at a time picked by the system). If false or unspecified, we don't try
@@ -18212,12 +18202,7 @@ pub struct ImportDocumentTemplate {
     #[prost(string, tag = "1")]
     pub mime_type: ::prost::alloc::string::String,
     /// Required. The knowledge type of document content.
-    #[prost(
-        enumeration = "document::KnowledgeType",
-        repeated,
-        packed = "false",
-        tag = "2"
-    )]
+    #[prost(enumeration = "document::KnowledgeType", repeated, tag = "2")]
     pub knowledge_types: ::prost::alloc::vec::Vec<i32>,
     /// Metadata for the document. The metadata supports arbitrary
     /// key-value pairs. Suggested use cases include storing a document's title,

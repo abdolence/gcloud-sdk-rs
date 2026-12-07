@@ -1800,6 +1800,8 @@ pub mod compression {
         Unspecified = 0,
         /// ZLIB compression.
         Zlib = 1,
+        /// Zstd compression.
+        Zstd = 3,
     }
     impl CompressionAlgorithm {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -1810,6 +1812,7 @@ pub mod compression {
             match self {
                 Self::Unspecified => "COMPRESSION_ALGORITHM_UNSPECIFIED",
                 Self::Zlib => "ZLIB",
+                Self::Zstd => "ZSTD",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1817,6 +1820,7 @@ pub mod compression {
             match value {
                 "COMPRESSION_ALGORITHM_UNSPECIFIED" => Some(Self::Unspecified),
                 "ZLIB" => Some(Self::Zlib),
+                "ZSTD" => Some(Self::Zstd),
                 _ => None,
             }
         }
@@ -3430,7 +3434,7 @@ pub struct StreamingPullRequest {
     /// the message is immediately made available for another streaming or
     /// non-streaming pull request. If the value is \< 0 (an error), the stream will
     /// be aborted with status `INVALID_ARGUMENT`.
-    #[prost(int32, repeated, packed = "false", tag = "3")]
+    #[prost(int32, repeated, tag = "3")]
     pub modify_deadline_seconds: ::prost::alloc::vec::Vec<i32>,
     /// Optional. List of acknowledgment IDs whose deadline will be modified based
     /// on the corresponding element in `modify_deadline_seconds`. This field can

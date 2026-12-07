@@ -91,12 +91,7 @@ pub mod full_hash {
         pub threat_type: i32,
         /// Unordered list. Additional attributes about those full hashes. This may
         /// be empty.
-        #[prost(
-            enumeration = "super::ThreatAttribute",
-            repeated,
-            packed = "false",
-            tag = "2"
-        )]
+        #[prost(enumeration = "super::ThreatAttribute", repeated, tag = "2")]
         pub attributes: ::prost::alloc::vec::Vec<i32>,
     }
 }
@@ -277,13 +272,13 @@ pub struct HashListMetadata {
     /// hashes or hash prefixes in this hash list. May be empty if the entry does
     /// not represent a threat, i.e. in the case that it represents a likely safe
     /// type.
-    #[prost(enumeration = "ThreatType", repeated, packed = "false", tag = "1")]
+    #[prost(enumeration = "ThreatType", repeated, tag = "1")]
     pub threat_types: ::prost::alloc::vec::Vec<i32>,
     /// Unordered list. If not empty, this specifies that the hash list represents
     /// a list of likely safe hashes, and this enumerates the ways they are
     /// considered likely safe. This field is mutually exclusive with the
     /// threat_types field.
-    #[prost(enumeration = "LikelySafeType", repeated, packed = "false", tag = "2")]
+    #[prost(enumeration = "LikelySafeType", repeated, tag = "2")]
     pub likely_safe_types: ::prost::alloc::vec::Vec<i32>,
     /// A human-readable description about this list. Written in English.
     #[prost(string, tag = "4")]

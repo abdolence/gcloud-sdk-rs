@@ -58,6 +58,12 @@ pub struct AuthProvider {
     /// `principal://agents.global.org-${ORG_ID}.system.id.goog/resources/aiplatform/projects/{PROJECT_ID}/locations/{LOCATIONS}/reasoningEngines/{ID}`
     #[prost(string, repeated, tag = "12")]
     pub workload_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The IAM principal identifiers for this auth provider's
+    /// resource identity, used to represent this resource in IAM policies.
+    #[prost(message, optional, tag = "13")]
+    pub policy_member: ::core::option::Option<
+        super::super::super::iam::v1::ResourcePolicyMember,
+    >,
 }
 /// Nested message and enum types in `AuthProvider`.
 pub mod auth_provider {
@@ -165,6 +171,11 @@ pub struct ThreeLeggedOAuth {
     /// continue URI is provided in the RetrieveCredentials request.
     #[prost(string, tag = "7")]
     pub default_continue_uri: ::prost::alloc::string::String,
+    /// Optional. Secret Manager secret version for the client secret.
+    /// This field is mutually exclusive with `client_secret`. If both are
+    /// provided, the request will fail.
+    #[prost(string, tag = "8")]
+    pub client_secret_secret_version: ::prost::alloc::string::String,
 }
 /// Message describing TwoLeggedOAuth object.
 #[allow(clippy::all)]
@@ -179,6 +190,11 @@ pub struct TwoLeggedOAuth {
     /// Optional. The token endpoint of the OAuth client.
     #[prost(string, tag = "3")]
     pub token_url: ::prost::alloc::string::String,
+    /// Optional. Secret Manager secret version for the client secret.
+    /// This field is mutually exclusive with `client_secret`. If both are
+    /// provided, the request will fail.
+    #[prost(string, tag = "4")]
+    pub client_secret_secret_version: ::prost::alloc::string::String,
 }
 /// Message describing ApiKeyParams object.
 #[allow(clippy::all)]
@@ -187,6 +203,11 @@ pub struct ApiKeyParams {
     /// Optional. Input only. The API key for this auth_provider.
     #[prost(string, tag = "1")]
     pub api_key: ::prost::alloc::string::String,
+    /// Optional. Secret Manager secret version for the API key.
+    /// This field is mutually exclusive with `api_key`. If both are provided,
+    /// the request will fail.
+    #[prost(string, tag = "2")]
+    pub api_key_secret_version: ::prost::alloc::string::String,
 }
 /// Message describing GeminiEnterpriseAuthProviderParams object.
 #[allow(clippy::all)]

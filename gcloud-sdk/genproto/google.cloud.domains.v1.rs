@@ -35,7 +35,7 @@ pub struct Registration {
     #[prost(enumeration = "registration::State", tag = "7")]
     pub state: i32,
     /// Output only. The set of issues with the `Registration` that require attention.
-    #[prost(enumeration = "registration::Issue", repeated, packed = "false", tag = "8")]
+    #[prost(enumeration = "registration::Issue", repeated, tag = "8")]
     pub issues: ::prost::alloc::vec::Vec<i32>,
     /// Set of labels associated with the `Registration`.
     #[prost(map = "string, string", tag = "9")]
@@ -70,7 +70,7 @@ pub struct Registration {
     pub pending_contact_settings: ::core::option::Option<ContactSettings>,
     /// Output only. Set of options for the `contact_settings.privacy` field that this
     /// `Registration` supports.
-    #[prost(enumeration = "ContactPrivacy", repeated, packed = "false", tag = "14")]
+    #[prost(enumeration = "ContactPrivacy", repeated, tag = "14")]
     pub supported_privacy: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `Registration`.

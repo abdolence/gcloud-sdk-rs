@@ -1003,12 +1003,7 @@ pub mod search_lineage_streaming_request {
     pub struct SearchFilters {
         /// Optional. Types of dependencies between entities to retrieve.
         /// If unspecified, all dependency types are returned.
-        #[prost(
-            enumeration = "super::DependencyType",
-            repeated,
-            packed = "false",
-            tag = "1"
-        )]
+        #[prost(enumeration = "super::DependencyType", repeated, tag = "1")]
         pub dependency_types: ::prost::alloc::vec::Vec<i32>,
         /// Optional. Entity set restriction. If unspecified, the method returns all
         /// entities.

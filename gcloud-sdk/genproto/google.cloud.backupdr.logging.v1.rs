@@ -315,6 +315,44 @@ pub struct BdrBackupPlanAssociationJobLog {
     #[prost(string, optional, tag = "19")]
     pub error_message: ::core::option::Option<::prost::alloc::string::String>,
 }
+/// Log entry for BDR Lien Event Log.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BdrLienEventLog {
+    /// A unique UUID for this specific log entry.
+    #[prost(string, optional, tag = "1")]
+    pub event_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Indicates whether protection was being applied or removed.
+    #[prost(string, optional, tag = "2")]
+    pub action: ::core::option::Option<::prost::alloc::string::String>,
+    /// The outcome of the action, e.g., "FAILED".
+    #[prost(string, optional, tag = "3")]
+    pub status: ::core::option::Option<::prost::alloc::string::String>,
+    /// The timestamp when the current event occurred.
+    #[prost(message, optional, tag = "4")]
+    pub event_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// A string denoting the user or system which originated the lien (as
+    /// defined in the Cloud Resource Manager Liens API). For liens managed by the
+    /// Backup and DR Service, this represents the service and location managing
+    /// the lien (e.g. 'backupdr.googleapis.com/us-central1').
+    #[prost(string, optional, tag = "5")]
+    pub lien_origin: ::core::option::Option<::prost::alloc::string::String>,
+    /// The canonical numeric error code (corresponding to `google.rpc.Code`,
+    /// e.g., 7 for PERMISSION_DENIED) indicating the failure reason.
+    /// Only populated in error scenarios.
+    #[prost(int32, optional, tag = "6")]
+    pub error_code: ::core::option::Option<i32>,
+    /// A detailed, human-readable error message explaining why the lien operation
+    /// failed and providing actionable context for troubleshooting.
+    /// Only populated in error scenarios.
+    #[prost(string, optional, tag = "7")]
+    pub error_message: ::core::option::Option<::prost::alloc::string::String>,
+    /// The canonical string identifier of the error category (e.g.
+    /// 'PERMISSION_DENIED', 'FAILED_PRECONDITION', 'UNAUTHENTICATED').
+    /// Only populated in error scenarios.
+    #[prost(string, optional, tag = "8")]
+    pub error_type: ::core::option::Option<::prost::alloc::string::String>,
+}
 /// This is an event
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

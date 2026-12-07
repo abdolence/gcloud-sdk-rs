@@ -462,6 +462,11 @@ pub mod repository {
         /// Optional. Configuration for secret scanning.
         #[prost(message, optional, tag = "1")]
         pub secret_scan_config: ::core::option::Option<scan_config::SecretScanConfig>,
+        /// Optional. Configuration for vulnerability scanning.
+        #[prost(message, optional, tag = "2")]
+        pub vulnerability_scan_config: ::core::option::Option<
+            scan_config::VulnerabilityScanConfig,
+        >,
     }
     /// Nested message and enum types in `ScanConfig`.
     pub mod scan_config {
@@ -475,6 +480,14 @@ pub mod repository {
             /// Optional. The DLP inspect template to use for secret scanning.
             #[prost(string, tag = "2")]
             pub inspect_template: ::prost::alloc::string::String,
+        }
+        /// Configuration for vulnerability scanning.
+        #[allow(clippy::all)]
+        #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+        pub struct VulnerabilityScanConfig {
+            /// Optional. Enables vulnerability scanning for the repository.
+            #[prost(bool, tag = "1")]
+            pub enabled: bool,
         }
     }
 }
@@ -495,7 +508,7 @@ pub struct Hook {
     #[prost(bool, tag = "3")]
     pub disabled: bool,
     /// Optional. The events that trigger hook on.
-    #[prost(enumeration = "hook::HookEventType", repeated, packed = "false", tag = "4")]
+    #[prost(enumeration = "hook::HookEventType", repeated, tag = "4")]
     pub events: ::prost::alloc::vec::Vec<i32>,
     /// Output only. Create timestamp.
     #[prost(message, optional, tag = "5")]
@@ -512,6 +525,10 @@ pub struct Hook {
     /// Optional. The sensitive query string to be appended to the target URI.
     #[prost(string, tag = "10")]
     pub sensitive_query_string: ::prost::alloc::string::String,
+    /// Optional. Determines if the hook uses the Repository Service Account to
+    /// generate an OIDC ID Token for webhook authentication.
+    #[prost(bool, tag = "11")]
+    pub service_account_auth: bool,
 }
 /// Nested message and enum types in `Hook`.
 pub mod hook {

@@ -781,7 +781,6 @@ pub mod exclusion_window {
         #[prost(
             enumeration = "super::super::super::super::r#type::DayOfWeek",
             repeated,
-            packed = "false",
             tag = "1"
         )]
         pub days_of_week: ::prost::alloc::vec::Vec<i32>,

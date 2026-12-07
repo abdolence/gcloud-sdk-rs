@@ -1656,7 +1656,7 @@ pub struct Vehicle {
     ///
     /// As of 2018/03, at most one rule index per vehicle can be specified.
     #[deprecated]
-    #[prost(int32, repeated, packed = "false", tag = "29")]
+    #[prost(int32, repeated, tag = "29")]
     pub break_rule_indices: ::prost::alloc::vec::Vec<i32>,
     /// Deprecated: Use
     /// \[Vehicle.load_limits\]\[google.cloud.optimization.v1.Vehicle.load_limits\]

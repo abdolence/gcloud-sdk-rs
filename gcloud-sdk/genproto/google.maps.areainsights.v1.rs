@@ -5,7 +5,7 @@
 pub struct ComputeInsightsRequest {
     /// Required. Insights to compute. Currently only INSIGHT_COUNT and
     /// INSIGHT_PLACES are supported.
-    #[prost(enumeration = "Insight", repeated, packed = "false", tag = "4")]
+    #[prost(enumeration = "Insight", repeated, tag = "4")]
     pub insights: ::prost::alloc::vec::Vec<i32>,
     /// Required. Insight filter.
     #[prost(message, optional, tag = "5")]
@@ -46,12 +46,12 @@ pub struct Filter {
     /// Optional. Restricts results to places whose operating status is included on
     /// this list. If operating_status is not set, OPERATING_STATUS_OPERATIONAL is
     /// used as default.
-    #[prost(enumeration = "OperatingStatus", repeated, packed = "false", tag = "3")]
+    #[prost(enumeration = "OperatingStatus", repeated, tag = "3")]
     pub operating_status: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Restricts results to places whose price level is included on this
     /// list. If `price_levels` is not set, all price levels are included in the
     /// results.
-    #[prost(enumeration = "PriceLevel", repeated, packed = "false", tag = "4")]
+    #[prost(enumeration = "PriceLevel", repeated, tag = "4")]
     pub price_levels: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Restricts results to places whose average user ratings are in the
     /// range specified by rating_filter. If rating_filter is not set, all ratings

@@ -266,6 +266,94 @@ pub mod agent {
         }
     }
 }
+/// Represents an AI Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AiApplication {
+    /// Identifier. Resource name of the AI Application.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. User-defined name for the AI Application.
+    #[prost(string, tag = "2")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Optional. User-defined description of the AI Application.
+    #[prost(string, tag = "3")]
+    pub description: ::prost::alloc::string::String,
+    /// Output only. Universally unique identifier (UUID4) for the AI Application.
+    #[prost(string, tag = "4")]
+    pub uid: ::prost::alloc::string::String,
+    /// Output only. Creation time.
+    #[prost(message, optional, tag = "5")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Last update time.
+    #[prost(message, optional, tag = "6")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The current state of the AI Application.
+    #[prost(enumeration = "ai_application::State", tag = "7")]
+    pub state: i32,
+    /// Optional. Consumer provided attributes.
+    #[prost(message, optional, tag = "8")]
+    pub attributes: ::core::option::Option<super::super::apphub::v1::Attributes>,
+    /// Output only. Properties of an underlying cloud resource that can comprise
+    /// an AI Application.
+    #[prost(message, optional, tag = "9")]
+    pub application_properties: ::core::option::Option<
+        super::super::apphub::v1::ApplicationProperties,
+    >,
+}
+/// Nested message and enum types in `AiApplication`.
+pub mod ai_application {
+    /// The lifecycle states of an AI Application.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// The resource is being provisioned or created.
+        Creating = 1,
+        /// The resource is active and ready for use.
+        Active = 2,
+        /// The resource is in the process of being deleted.
+        Deleting = 3,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Creating => "CREATING",
+                Self::Active => "ACTIVE",
+                Self::Deleting => "DELETING",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CREATING" => Some(Self::Creating),
+                "ACTIVE" => Some(Self::Active),
+                "DELETING" => Some(Self::Deleting),
+                _ => None,
+            }
+        }
+    }
+}
 /// Represents a user-defined Binding.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -419,6 +507,144 @@ pub struct Endpoint {
         ::prost_types::Struct,
     >,
 }
+/// Represents a security Finding.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Finding {
+    /// Identifier. Resource name of the Finding.
+    /// Format: `projects/{project}/locations/{location}/findings/{finding}`.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. Universally unique identifier (UUID4) for the Finding.
+    #[prost(string, tag = "2")]
+    pub uid: ::prost::alloc::string::String,
+    /// Output only. Create time.
+    #[prost(message, optional, tag = "3")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Update time.
+    #[prost(message, optional, tag = "4")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Optional. Severity of the finding.
+    #[prost(enumeration = "Severity", tag = "6")]
+    pub severity: i32,
+    /// Optional. Class of the finding.
+    #[prost(enumeration = "finding::FindingClass", tag = "7")]
+    pub finding_class: i32,
+    /// Optional. File associated with the finding.
+    #[prost(message, repeated, tag = "8")]
+    pub files: ::prost::alloc::vec::Vec<finding::File>,
+    /// Optional. Detailed description of the finding.
+    #[prost(string, tag = "10")]
+    pub detail: ::prost::alloc::string::String,
+    /// Optional. The resource that the finding is associated with.
+    #[prost(string, tag = "11")]
+    pub resource: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `Finding`.
+pub mod finding {
+    /// File location of the finding.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct File {
+        /// Optional. Relative path of the file containing the finding.
+        #[prost(string, tag = "1")]
+        pub path: ::prost::alloc::string::String,
+        /// Optional. Line number (1-based), or 0 if whole File / unknown.
+        #[prost(int64, tag = "2")]
+        pub line_number: i64,
+    }
+    /// Represents what kind of Finding it is.
+    /// For more information on finding classes, see
+    /// <https://cloud.google.com/security-command-center/docs/concepts-vulnerabilities-findings#classes.>
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum FindingClass {
+        /// Unspecified finding class.
+        Unspecified = 0,
+        /// Describes a potential weakness in software that increases risk to
+        /// Confidentiality & Integrity & Availability.
+        Vulnerability = 1,
+        /// Describes a potential security risk due to plaintext credentials,
+        /// keys, or tokens being exposed in an asset or workload.
+        Secret = 3,
+    }
+    impl FindingClass {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "FINDING_CLASS_UNSPECIFIED",
+                Self::Vulnerability => "VULNERABILITY",
+                Self::Secret => "SECRET",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "FINDING_CLASS_UNSPECIFIED" => Some(Self::Unspecified),
+                "VULNERABILITY" => Some(Self::Vulnerability),
+                "SECRET" => Some(Self::Secret),
+                _ => None,
+            }
+        }
+    }
+}
+/// The severity of the finding.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum Severity {
+    /// This value is used for findings when a source doesn't write a severity
+    /// value.
+    Unspecified = 0,
+    /// Critical severity.
+    Critical = 1,
+    /// High severity.
+    High = 2,
+    /// Medium severity.
+    Medium = 3,
+    /// Low severity.
+    Low = 4,
+}
+impl Severity {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SEVERITY_UNSPECIFIED",
+            Self::Critical => "SEVERITY_CRITICAL",
+            Self::High => "SEVERITY_HIGH",
+            Self::Medium => "SEVERITY_MEDIUM",
+            Self::Low => "SEVERITY_LOW",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SEVERITY_UNSPECIFIED" => Some(Self::Unspecified),
+            "SEVERITY_CRITICAL" => Some(Self::Critical),
+            "SEVERITY_HIGH" => Some(Self::High),
+            "SEVERITY_MEDIUM" => Some(Self::Medium),
+            "SEVERITY_LOW" => Some(Self::Low),
+            _ => None,
+        }
+    }
+}
 /// Represents an MCP (Model Context Protocol) Server.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -467,7 +693,7 @@ pub struct McpServer {
 pub mod mcp_server {
     /// Represents a single tool provided by an MCP Server.
     #[allow(clippy::all)]
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct Tool {
         /// Output only. Human-readable name of the tool.
         #[prost(string, tag = "1")]
@@ -478,6 +704,10 @@ pub mod mcp_server {
         /// Output only. Annotations associated with the tool.
         #[prost(message, optional, tag = "3")]
         pub annotations: ::core::option::Option<tool::Annotations>,
+        /// Output only. Protocol-level tool metadata conforming to MCP \_meta
+        /// specification. Output only.
+        #[prost(message, optional, tag = "4")]
+        pub meta: ::core::option::Option<::prost_types::Struct>,
     }
     /// Nested message and enum types in `Tool`.
     pub mod tool {
@@ -557,7 +787,7 @@ pub mod service {
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct AgentSpec {
-        /// Required. The type of the agent spec content.
+        /// Required. Immutable. The type of the agent spec content.
         #[prost(enumeration = "agent_spec::Type", tag = "1")]
         pub r#type: i32,
         /// Optional. The content of the Agent spec in the JSON format.
@@ -618,7 +848,7 @@ pub mod service {
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct McpServerSpec {
-        /// Required. The type of the MCP Server spec content.
+        /// Required. Immutable. The type of the MCP Server spec content.
         #[prost(enumeration = "mcp_server_spec::Type", tag = "1")]
         pub r#type: i32,
         /// Optional. The content of the MCP Server spec.
@@ -629,7 +859,8 @@ pub mod service {
     }
     /// Nested message and enum types in `McpServerSpec`.
     pub mod mcp_server_spec {
-        /// The type of the MCP Server spec.
+        /// The type of the MCP Server spec. Additional values may be added in the
+        /// future.
         #[allow(clippy::all)]
         #[derive(
             Clone,
@@ -679,7 +910,7 @@ pub mod service {
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct EndpointSpec {
-        /// Required. The type of the endpoint spec content.
+        /// Required. Immutable. The type of the endpoint spec content.
         #[prost(enumeration = "endpoint_spec::Type", tag = "1")]
         pub r#type: i32,
         /// Optional. The content of the endpoint spec.
@@ -689,7 +920,8 @@ pub mod service {
     }
     /// Nested message and enum types in `EndpointSpec`.
     pub mod endpoint_spec {
-        /// The type of the endpoint spec.
+        /// The type of the endpoint spec. Additional values may be added in the
+        /// future.
         #[allow(clippy::all)]
         #[derive(
             Clone,
@@ -747,6 +979,663 @@ pub mod service {
         #[prost(message, tag = "7")]
         EndpointSpec(EndpointSpec),
     }
+}
+/// Represents an Executable Agent Skill or a Composite Tool Suite (Bundle).
+/// Sibling resource with Agent and McpServer under agentregistry.googleapis.com.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Skill {
+    /// Identifier. Resource name of the Skill.
+    /// Format: `projects/{project}/locations/{location}/skills/{skill}`
+    /// The `{skill}` segment acts as the resource ID. If the skill is associated
+    /// with a Publisher, this segment typically uses a hyphenated namespace prefix
+    /// corresponding to the publisher (e.g., `google-workspace-create-docs`).
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. Universally unique identifier (UUID4) for the logical
+    /// container.
+    #[prost(string, tag = "2")]
+    pub uid: ::prost::alloc::string::String,
+    /// Optional. Human-readable display name of the skill.
+    /// Maximum length is 128 characters.
+    #[prost(string, tag = "3")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Optional. Brief summary describing the capabilities of the skill.
+    /// Maximum length is 2048 characters.
+    #[prost(string, tag = "4")]
+    pub description: ::prost::alloc::string::String,
+    /// Required. Structural deployment type (SIMPLE leaf vs COMPOSITE bundle).
+    #[prost(enumeration = "skill::Type", tag = "5")]
+    pub r#type: i32,
+    /// Output only. The system-managed state of the skill.
+    #[prost(enumeration = "skill::State", tag = "6")]
+    pub state: i32,
+    /// Required. User-managed target state of the skill.
+    #[prost(enumeration = "skill::TargetState", tag = "7")]
+    pub target_state: i32,
+    /// Optional. The full resource name of the revision currently served by
+    /// default (floating track).
+    /// Format:
+    /// `projects/{project}/locations/{location}/skills/{skill}/revisions/{revision}`
+    #[prost(string, tag = "8")]
+    pub default_revision: ::prost::alloc::string::String,
+    /// Output only. Lightweight frontmatter metadata attributes copied from the
+    /// default revision.
+    #[prost(message, optional, tag = "9")]
+    pub frontmatter: ::core::option::Option<Frontmatter>,
+    /// Output only. A stable, globally unique logical identifier for the skill.
+    /// It is securely constructed by the backend by combining the associated
+    /// `publisher`'s verified namespace and the skill's resource ID to enforce
+    /// strict ownership. For example, the prefix `google-` is reserved exclusively
+    /// for first-party Google publishers to prevent namespace squatting.
+    /// Example: `urn:skill:google-workspace:create-docs`
+    #[prost(string, tag = "17")]
+    pub skill_id: ::prost::alloc::string::String,
+    /// Output only. Create time.
+    #[prost(message, optional, tag = "11")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Update time.
+    #[prost(message, optional, tag = "12")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Optional. The publisher resource associated with this skill.
+    /// Format: `projects/{project}/locations/{location}/publishers/{publisher}`
+    /// The publisher dictates the allowed namespace prefixes for the skill's name
+    /// and logical `skill_id` (e.g., Publisher `google` authorizes the `google-*`
+    /// prefix).
+    #[prost(string, tag = "15")]
+    pub publisher: ::prost::alloc::string::String,
+    /// Optional. Input only. Optional nested initial revision payload to support
+    /// standard one-shot creation. The server processes this field on input during
+    /// creation but must never return it in responses.
+    #[prost(message, optional, tag = "14")]
+    pub initial_revision: ::core::option::Option<SkillRevision>,
+    /// Optional. Optional. Scanning configuration for the skill.
+    #[prost(message, optional, tag = "20")]
+    pub scanning_config: ::core::option::Option<ScanningConfig>,
+}
+/// Nested message and enum types in `Skill`.
+pub mod skill {
+    /// The structural type of the Skill.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum Type {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// A standard, leaf executable skill containing natural language and code.
+        Simple = 1,
+    }
+    impl Type {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "TYPE_UNSPECIFIED",
+                Self::Simple => "SIMPLE",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "SIMPLE" => Some(Self::Simple),
+                _ => None,
+            }
+        }
+    }
+    /// System-managed state.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// The skill is being created. It is not served.
+        Creating = 1,
+        /// The skill is in draft, or lacks a valid payload. It is not served.
+        Draft = 2,
+        /// The skill is active and is served.
+        Active = 3,
+        /// The skill is disabled and is not served.
+        Disabled = 4,
+        /// The skill is deprecated. It is served, but emits warnings.
+        Deprecated = 5,
+        /// The skill is decommissioned and is not served.
+        Decommissioned = 6,
+        /// The skill is being deleted. It is not served.
+        Deleting = 7,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Creating => "STATE_CREATING",
+                Self::Draft => "STATE_DRAFT",
+                Self::Active => "STATE_ACTIVE",
+                Self::Disabled => "STATE_DISABLED",
+                Self::Deprecated => "STATE_DEPRECATED",
+                Self::Decommissioned => "STATE_DECOMMISSIONED",
+                Self::Deleting => "STATE_DELETING",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "STATE_CREATING" => Some(Self::Creating),
+                "STATE_DRAFT" => Some(Self::Draft),
+                "STATE_ACTIVE" => Some(Self::Active),
+                "STATE_DISABLED" => Some(Self::Disabled),
+                "STATE_DEPRECATED" => Some(Self::Deprecated),
+                "STATE_DECOMMISSIONED" => Some(Self::Decommissioned),
+                "STATE_DELETING" => Some(Self::Deleting),
+                _ => None,
+            }
+        }
+    }
+    /// User-configurable target state.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum TargetState {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// The skill is in draft and cannot be served.
+        Draft = 1,
+        /// The skill is active and can be served.
+        Active = 2,
+        /// The skill is disabled and cannot be served.
+        Disabled = 3,
+        /// The skill is deprecated. It can still be served, but emits warnings.
+        Deprecated = 4,
+        /// The skill is decommissioned and cannot be served.
+        Decommissioned = 5,
+    }
+    impl TargetState {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "TARGET_STATE_UNSPECIFIED",
+                Self::Draft => "TARGET_STATE_DRAFT",
+                Self::Active => "TARGET_STATE_ACTIVE",
+                Self::Disabled => "TARGET_STATE_DISABLED",
+                Self::Deprecated => "TARGET_STATE_DEPRECATED",
+                Self::Decommissioned => "TARGET_STATE_DECOMMISSIONED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "TARGET_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "TARGET_STATE_DRAFT" => Some(Self::Draft),
+                "TARGET_STATE_ACTIVE" => Some(Self::Active),
+                "TARGET_STATE_DISABLED" => Some(Self::Disabled),
+                "TARGET_STATE_DEPRECATED" => Some(Self::Deprecated),
+                "TARGET_STATE_DECOMMISSIONED" => Some(Self::Decommissioned),
+                _ => None,
+            }
+        }
+    }
+}
+/// Configuration for scanning of the skill.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ScanningConfig {
+    /// Optional. The security scanning policy.
+    #[prost(enumeration = "scanning_config::Policy", tag = "1")]
+    pub policy: i32,
+}
+/// Nested message and enum types in `ScanningConfig`.
+pub mod scanning_config {
+    /// Defines the policy for security scanning.
+    ///
+    /// This enum is not frozen; new values may be added in the future.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum Policy {
+        /// Default value. Inherits system default (ENABLED_BLOCKING).
+        Unspecified = 0,
+        /// Bypasses scanning.
+        Disabled = 1,
+        /// Scans the skill package and blocks download if security or safety issues
+        /// are found.
+        EnabledBlocking = 2,
+        /// Scans the skill package in audit mode without blocking downloads.
+        EnabledNonblocking = 3,
+    }
+    impl Policy {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "POLICY_UNSPECIFIED",
+                Self::Disabled => "DISABLED",
+                Self::EnabledBlocking => "ENABLED_BLOCKING",
+                Self::EnabledNonblocking => "ENABLED_NONBLOCKING",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "POLICY_UNSPECIFIED" => Some(Self::Unspecified),
+                "DISABLED" => Some(Self::Disabled),
+                "ENABLED_BLOCKING" => Some(Self::EnabledBlocking),
+                "ENABLED_NONBLOCKING" => Some(Self::EnabledNonblocking),
+                _ => None,
+            }
+        }
+    }
+}
+/// Structured metadata attributes extracted from the package's local SKILL.md
+/// frontmatter.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Frontmatter {
+    /// Required. The name of the skill.
+    #[prost(string, tag = "5")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Functional description.
+    #[prost(string, tag = "2")]
+    pub description: ::prost::alloc::string::String,
+    /// Optional. License.
+    #[prost(string, tag = "6")]
+    pub license: ::prost::alloc::string::String,
+    /// Optional. Environmental dependencies or companion services.
+    #[prost(string, tag = "3")]
+    pub compatibility: ::prost::alloc::string::String,
+    /// Optional. Extensible flattened map mapping custom tags, authors, and
+    /// version parameters.
+    #[prost(map = "string, string", tag = "4")]
+    pub metadata: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+}
+/// Direct write-only raw archive payload upload.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ArchiveUploadSource {
+    /// Required. Input only. Write-only raw ZIP/TAR archive payload bytes
+    /// containing the skill package.
+    #[prost(bytes = "vec", tag = "1")]
+    pub archive_content: ::prost::alloc::vec::Vec<u8>,
+}
+/// Represents an immutable, versioned snapshot of a Skill package.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SkillRevision {
+    /// Identifier. Resource name of the SkillRevision.
+    /// Format:
+    /// `projects/{project}/locations/{location}/skills/{skill}/revisions/{revision}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. The system-managed lifecycle state of this revision.
+    #[prost(enumeration = "skill_revision::State", tag = "2")]
+    pub state: i32,
+    /// Output only. Cryptographic SHA-256 integrity and deduplication digest of
+    /// the payload zip.
+    #[prost(string, tag = "3")]
+    pub sha256_hash: ::prost::alloc::string::String,
+    /// Output only. Extracted YAML frontmatter configuration snapshot.
+    #[prost(message, optional, tag = "4")]
+    pub frontmatter: ::core::option::Option<Frontmatter>,
+    /// Output only. Revision creation timestamp.
+    #[prost(message, optional, tag = "6")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Size of the compiled zip payload in bytes (assists client
+    /// download progress).
+    #[prost(int64, tag = "11")]
+    pub size_bytes: i64,
+    /// Output only. Universally unique identifier (UUID4) for the skill revision.
+    #[prost(string, tag = "14")]
+    pub uid: ::prost::alloc::string::String,
+    /// Output only. Scan result of the skill revision.
+    #[prost(message, optional, tag = "15")]
+    pub scan_result: ::core::option::Option<skill_revision::ScanResult>,
+    /// Output only. The storage location pointer.
+    /// In standard listing, the raw zip bytes are completely excluded.
+    /// They are streamed separately via a dedicated GetSkillRevision request with
+    /// `?alt=media`.
+    /// The physical source pointing to the executable payload.
+    /// Exactly one source must be provided during creation; otherwise, the
+    /// server will return an `INVALID_ARGUMENT` error.
+    ///
+    /// Size constraints:
+    ///
+    /// * Maximum compressed ZIP size: 500 KB
+    /// * Maximum total uncompressed size: 10 MB
+    /// * Maximum individual uncompressed file size: 1 MB
+    #[prost(oneof = "skill_revision::Source", tags = "9, 12")]
+    pub source: ::core::option::Option<skill_revision::Source>,
+}
+/// Nested message and enum types in `SkillRevision`.
+pub mod skill_revision {
+    /// Scan result of the skill revision.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct ScanResult {
+        /// Output only. The state of the vulnerability check.
+        #[prost(enumeration = "scan_result::ScanState", tag = "1")]
+        pub scan_state: i32,
+        /// Output only. The time when the scan was completed.
+        #[prost(message, optional, tag = "2")]
+        pub scan_time: ::core::option::Option<::prost_types::Timestamp>,
+        /// Output only. The error message if the scan failed.
+        #[prost(string, tag = "3")]
+        pub error_message: ::prost::alloc::string::String,
+        /// Output only. The finding resource names for the skill revision.
+        #[prost(string, repeated, tag = "4")]
+        pub findings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    }
+    /// Nested message and enum types in `ScanResult`.
+    pub mod scan_result {
+        /// Represents the lifecycle state of the vulnerability scan.
+        #[allow(clippy::all)]
+        #[derive(
+            Clone,
+            Copy,
+            Debug,
+            PartialEq,
+            Eq,
+            Hash,
+            PartialOrd,
+            Ord,
+            ::prost::Enumeration
+        )]
+        #[repr(i32)]
+        pub enum ScanState {
+            /// Should not be used.
+            Unspecified = 0,
+            /// The underlying scanning system failed to execute the scan.
+            Failed = 1,
+            /// The uploaded artifact format is unsupported by the scanning system.
+            UnsupportedFormat = 2,
+            /// The scan has completed successfully.
+            Succeeded = 3,
+            /// The scan was disabled.
+            Disabled = 4,
+            /// The scan is running.
+            Running = 5,
+        }
+        impl ScanState {
+            /// String value of the enum field names used in the ProtoBuf definition.
+            ///
+            /// The values are not transformed in any way and thus are considered stable
+            /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+            pub fn as_str_name(&self) -> &'static str {
+                match self {
+                    Self::Unspecified => "SCAN_STATE_UNSPECIFIED",
+                    Self::Failed => "FAILED",
+                    Self::UnsupportedFormat => "UNSUPPORTED_FORMAT",
+                    Self::Succeeded => "SUCCEEDED",
+                    Self::Disabled => "DISABLED",
+                    Self::Running => "RUNNING",
+                }
+            }
+            /// Creates an enum from field names used in the ProtoBuf definition.
+            pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+                match value {
+                    "SCAN_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                    "FAILED" => Some(Self::Failed),
+                    "UNSUPPORTED_FORMAT" => Some(Self::UnsupportedFormat),
+                    "SUCCEEDED" => Some(Self::Succeeded),
+                    "DISABLED" => Some(Self::Disabled),
+                    "RUNNING" => Some(Self::Running),
+                    _ => None,
+                }
+            }
+        }
+    }
+    /// System-managed computed state.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// The revision is being created.
+        Creating = 1,
+        /// The revision is active.
+        Active = 2,
+        /// The revision failed to compile or ingest.
+        Failed = 3,
+        /// The revision is being deleted.
+        Deleting = 4,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Creating => "CREATING",
+                Self::Active => "ACTIVE",
+                Self::Failed => "FAILED",
+                Self::Deleting => "DELETING",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CREATING" => Some(Self::Creating),
+                "ACTIVE" => Some(Self::Active),
+                "FAILED" => Some(Self::Failed),
+                "DELETING" => Some(Self::Deleting),
+                _ => None,
+            }
+        }
+    }
+    /// Output only. The storage location pointer.
+    /// In standard listing, the raw zip bytes are completely excluded.
+    /// They are streamed separately via a dedicated GetSkillRevision request with
+    /// `?alt=media`.
+    /// The physical source pointing to the executable payload.
+    /// Exactly one source must be provided during creation; otherwise, the
+    /// server will return an `INVALID_ARGUMENT` error.
+    ///
+    /// Size constraints:
+    ///
+    /// * Maximum compressed ZIP size: 500 KB
+    /// * Maximum total uncompressed size: 10 MB
+    /// * Maximum individual uncompressed file size: 1 MB
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Source {
+        /// Optional. Immutable. Cloud Storage object generation URI.
+        #[prost(message, tag = "9")]
+        GcsSource(super::GcsSource),
+        /// Optional. Immutable. Direct write-only raw archive upload source.
+        #[prost(message, tag = "12")]
+        ArchiveUploadSource(super::ArchiveUploadSource),
+    }
+}
+/// Specifications for Cloud Storage objects.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GcsSource {
+    /// Required. Cloud Storage object URI.
+    /// Format:
+    /// `gs://{bucket_name}/{object_name}`
+    #[prost(string, tag = "1")]
+    pub uri: ::prost::alloc::string::String,
+    /// Optional. Cloud Storage object generation ID. If not specified, the latest
+    /// generation is used.
+    #[prost(int64, tag = "2")]
+    pub generation: i64,
+}
+/// Represents a verified Publisher of Skills.
+/// Prepopulated publishers include `publishers/cloud.google.com` and
+/// `publishers/workspace.google.com`.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Publisher {
+    /// Identifier. Resource name of the publisher.
+    /// Format: `projects/{project}/locations/{location}/publishers/{publisher}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. The verified prefix (e.g. "snowflake-", "google-") associated
+    /// with this publisher. The system uses this prefix to enforce name-squatting
+    /// rules during Skill registration. Must be globally unique across all
+    /// publishers.
+    #[prost(string, tag = "2")]
+    pub verified_prefix: ::prost::alloc::string::String,
+    /// Optional. Human readable display name of the publisher.
+    #[prost(string, tag = "3")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Output only. The curation tier of the publisher.
+    #[prost(enumeration = "publisher::PublisherTier", tag = "4")]
+    pub publisher_tier: i32,
+    /// Optional. URI pointing to official publisher documentation.
+    #[prost(string, tag = "5")]
+    pub documentation_uri: ::prost::alloc::string::String,
+    /// Optional. URI pointing to the support portal or email.
+    #[prost(string, tag = "6")]
+    pub support_uri: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `Publisher`.
+pub mod publisher {
+    /// Curation tier representing the publisher's level of verification.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum PublisherTier {
+        /// Default value. Unspecified.
+        Unspecified = 0,
+        /// First-party Google-curated and verified global publishers.
+        FirstParty = 1,
+        /// Third-party verified enterprise partner publishers.
+        ThirdParty = 2,
+        /// Private publishers within the developer's workspace/project.
+        Private = 3,
+    }
+    impl PublisherTier {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "PUBLISHER_TIER_UNSPECIFIED",
+                Self::FirstParty => "FIRST_PARTY",
+                Self::ThirdParty => "THIRD_PARTY",
+                Self::Private => "PRIVATE",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "PUBLISHER_TIER_UNSPECIFIED" => Some(Self::Unspecified),
+                "FIRST_PARTY" => Some(Self::FirstParty),
+                "THIRD_PARTY" => Some(Self::ThirdParty),
+                "PRIVATE" => Some(Self::Private),
+                _ => None,
+            }
+        }
+    }
+}
+/// Once the SkillEncryptionSpec is configured, new Skill payloads are protected
+/// using the provided customer-managed encryption key instead of a
+/// Google-managed encryption key.
+///
+/// SkillEncryptionSpec cannot be set if any Skills have already been created
+/// in the project and location.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SkillEncryptionSpec {
+    /// Identifier. Resource name of the SkillEncryptionSpec.
+    /// Format: `projects/{project}/locations/{location}/skillEncryptionSpec`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. The Cloud KMS CryptoKey resource name used to protect Skill
+    /// payloads in this project and location.
+    /// This field can be set or updated only when no Skills exist in the target
+    /// project and location. Once any Skill exists in the location, updating this
+    /// field is rejected with `FAILED_PRECONDITION`.
+    /// Format:
+    /// `projects/{project}/locations/{location}/keyRings/{keyRing}/cryptoKeys/{cryptoKey}`
+    #[prost(string, tag = "2")]
+    pub crypto_key_name: ::prost::alloc::string::String,
+    /// Output only. Creation timestamp.
+    #[prost(message, optional, tag = "3")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Most recent update timestamp.
+    #[prost(message, optional, tag = "4")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
 }
 /// Message for requesting list of Agents
 #[allow(clippy::all)]
@@ -816,7 +1705,7 @@ pub struct SearchAgentsRequest {
     ///
     /// Examples:
     ///
-    /// * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:reasoningEngines:1234"`
+    /// * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:aiplatform:reasoningEngines:1234"`
     ///   to find the agent with the specified agent ID.
     /// * `name:important` to find agents whose name contains `important` as a
     ///   word.
@@ -861,6 +1750,44 @@ pub struct GetAgentRequest {
     /// Required. Name of the resource
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
+}
+/// Message for getting an Agent under an AI Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetAiApplicationAgentRequest {
+    /// Required. Name of the resource.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}/agents/{agent}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Message for requesting list of Agents under an AI Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListAiApplicationAgentsRequest {
+    /// Required. Parent value (AI Application) for ListAiApplicationAgentsRequest.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A token identifying a page of results the server should return.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// Message for response to listing Agents under an AI Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAiApplicationAgentsResponse {
+    /// The list of Agents.
+    #[prost(message, repeated, tag = "1")]
+    pub agents: ::prost::alloc::vec::Vec<Agent>,
+    /// A token identifying a page of results the server should return.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
 }
 /// Message for requesting list of Endpoints
 #[allow(clippy::all)]
@@ -916,6 +1843,45 @@ pub struct GetEndpointRequest {
     /// Format: `projects/{project}/locations/{location}/endpoints/{endpoint}`
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
+}
+/// Message for getting an Endpoint under an AI Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetAiApplicationEndpointRequest {
+    /// Required. Name of the resource.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}/endpoints/{endpoint}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Message for requesting list of Endpoints under an AI Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListAiApplicationEndpointsRequest {
+    /// Required. Parent value (AI Application) for
+    /// ListAiApplicationEndpointsRequest.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A token identifying a page of results the server should return.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// Message for response to listing Endpoints under an AI Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAiApplicationEndpointsResponse {
+    /// The list of Endpoints.
+    #[prost(message, repeated, tag = "1")]
+    pub endpoints: ::prost::alloc::vec::Vec<Endpoint>,
+    /// A token identifying a page of results the server should return.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
 }
 /// Message for requesting list of McpServers
 #[allow(clippy::all)]
@@ -1027,6 +1993,45 @@ pub struct GetMcpServerRequest {
     /// Required. Name of the resource
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
+}
+/// Message for getting an McpServer under an AI Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetAiApplicationMcpServerRequest {
+    /// Required. Name of the resource.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}/mcpServers/{mcp_server}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Message for requesting list of McpServers under an AI Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListAiApplicationMcpServersRequest {
+    /// Required. Parent value (AI Application) for
+    /// ListAiApplicationMcpServersRequest.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A token identifying a page of results the server should return.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// Message for response to listing McpServers under an AI Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAiApplicationMcpServersResponse {
+    /// The list of McpServers.
+    #[prost(message, repeated, tag = "1")]
+    pub mcp_servers: ::prost::alloc::vec::Vec<McpServer>,
+    /// A token identifying a page of results the server should return.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
 }
 /// Message for requesting list of Services
 #[allow(clippy::all)]
@@ -1403,6 +2408,455 @@ pub struct DeleteBindingRequest {
     #[prost(string, tag = "2")]
     pub request_id: ::prost::alloc::string::String,
 }
+/// =========================================================================
+///
+/// # Skills Messages
+///
+/// Message requesting creation of a logical Skill container.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateSkillRequest {
+    /// Required. The project and location location to bootstrap.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Custom, user-defined unique container identifier.
+    /// Must be unique within the parent project and location.
+    /// This value should be 4-64 characters, and valid characters
+    /// are `/[a-z][0-9]-/`.
+    #[prost(string, tag = "2")]
+    pub skill_id: ::prost::alloc::string::String,
+    /// Required. Skill container body config.
+    #[prost(message, optional, tag = "3")]
+    pub skill: ::core::option::Option<Skill>,
+    /// Optional. Signed UUID request idempotency token.
+    #[prost(string, tag = "4")]
+    pub request_id: ::prost::alloc::string::String,
+}
+/// Message requesting details of a Skill.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetSkillRequest {
+    /// Required. Target resource container name.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Message requesting a metadata update of a Skill.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateSkillRequest {
+    /// Required. Mutable Skill container config fields to write.
+    #[prost(message, optional, tag = "1")]
+    pub skill: ::core::option::Option<Skill>,
+    /// Optional. Standard update target mask mapping relative fields.
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+    /// Optional. Signed UUID request idempotency token.
+    #[prost(string, tag = "3")]
+    pub request_id: ::prost::alloc::string::String,
+}
+/// Message requesting deletion of a Skill.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteSkillRequest {
+    /// Required. Target Skill container name to remove.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. Signed UUID request idempotency token.
+    #[prost(string, tag = "2")]
+    pub request_id: ::prost::alloc::string::String,
+    /// Optional. If set to true, any child SkillRevisions under this Skill will
+    /// also be deleted. Otherwise, the request will only succeed if the Skill has
+    /// no child SkillRevisions.
+    #[prost(bool, tag = "3")]
+    pub force: bool,
+}
+/// Requesting a list of Skills inside a location.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListSkillsRequest {
+    /// Required. Parent value for ListSkillsRequest
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A token identifying a page of results the server should return.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. Use this field to specify filter criteria on list results.
+    /// Filter expressions can be used to restrict results based upon filterable
+    /// fields, where equality operators can be used. See
+    /// [instructions](<https://docs.cloud.google.com/agent-registry/search-agents-and-tools>)
+    /// for more details.
+    ///
+    /// Allowed operators: `=`, `<`, `>`, `NOT`, `AND`, `OR`, and `()`.
+    ///
+    /// |Field|`=`|`<`, `>`|
+    /// |-----|---|--------|
+    /// |state|Yes|No|
+    /// |targetState|Yes|No|
+    /// |createTime|Yes|Yes|
+    /// |updateTime|Yes|Yes|
+    ///
+    /// Examples:
+    ///
+    /// * `state=ACTIVE` to restrict results to skills in the `ACTIVE` state.
+    #[prost(string, tag = "4")]
+    pub filter: ::prost::alloc::string::String,
+    /// Optional. Hint for how to order the results
+    #[prost(string, tag = "5")]
+    pub order_by: ::prost::alloc::string::String,
+}
+/// Response structure listing logical Skills.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSkillsResponse {
+    /// Returned container list.
+    #[prost(message, repeated, tag = "1")]
+    pub skills: ::prost::alloc::vec::Vec<Skill>,
+    /// Page continuation continuation token.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    /// Unreachable locations or failures.
+    #[prost(string, repeated, tag = "3")]
+    pub unreachable: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// Requesting a deep search of Skills.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSkillsRequest {
+    /// Required. Parent value for SearchSkillsRequest. Format:
+    /// `projects/{project}/locations/{location}`.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The type of search.
+    #[prost(enumeration = "SearchType", tag = "6")]
+    pub search_type: i32,
+    /// Optional. Search criteria used to select the Skills to return. If no search
+    /// criteria is specified then all accessible Skills will be returned.
+    ///
+    /// Search expressions can be used to restrict results based upon searchable
+    /// fields, where the operators can be used along with the suffix wildcard
+    /// symbol `*`. See
+    /// [instructions](<https://docs.cloud.google.com/agent-registry/search-agents-and-tools>)
+    /// for more details.
+    ///
+    /// Allowed operators: `=`, `:`, `NOT`, `AND`, `OR`, and `()`.
+    ///
+    /// Searchable fields:
+    ///
+    /// |Field|`=`|`:`|`*`|Keyword Search|
+    /// |-----|---|---|---|--------------|
+    /// |skillId|Yes|Yes|Yes|Included|
+    /// |name|No|Yes|Yes|Included|
+    /// |displayName|No|Yes|Yes|Included|
+    /// |description|No|Yes|No|Included|
+    /// |frontmatter.name|No|Yes|No|Included|
+    /// |frontmatter.description|No|Yes|No|Included|
+    /// |frontmatter.compatibility|No|Yes|No|Included|
+    /// |frontmatter.license|No|Yes|No|Included|
+    ///
+    /// Examples:
+    ///
+    /// * `skillId="urn:skill:projects-1234:locations:global:private-important-skill"`
+    ///   to find the skill with the specified skill ID.
+    /// * `name:important` to find skills whose name contains `important` as a
+    ///   word.
+    /// * `displayName:works*` to find skills whose display name contains words
+    ///   that start with `works`.
+    #[prost(string, tag = "7")]
+    pub search_string: ::prost::alloc::string::String,
+    /// Optional. Use this field to specify additional filter criteria on search
+    /// results. Filter expressions can be used to restrict results based upon
+    /// filterable fields, where equality operators can be used. See
+    /// [instructions](<https://docs.cloud.google.com/agent-registry/search-agents-and-tools>)
+    /// for more details.
+    ///
+    /// Allowed operators: `=`, `<`, `>`, `NOT`, `AND`, `OR`, and `()`.
+    ///
+    /// |Field|`=`|`<`, `>`|
+    /// |-----|---|--------|
+    /// |state|Yes|No|
+    /// |targetState|Yes|No|
+    /// |createTime|Yes|Yes|
+    /// |updateTime|Yes|Yes|
+    ///
+    /// Examples:
+    ///
+    /// * `state=ACTIVE` to restrict results to skills in the `ACTIVE` state.
+    #[prost(string, tag = "5")]
+    pub filter: ::prost::alloc::string::String,
+    /// Optional. The maximum number of search results to return per page. The page
+    /// size is capped at `100`, even if a larger value is specified. A negative
+    /// value will result in an `INVALID_ARGUMENT` error. If unspecified or set to
+    /// `0`, a default value of `20` will be used. The server may return fewer
+    /// results than requested.
+    #[prost(int32, tag = "3")]
+    pub page_size: i32,
+    /// Optional. If present, retrieve the next batch of results from the preceding
+    /// call to this method. `page_token` must be the value of `next_page_token`
+    /// from the previous response. The values of all other method parameters, must
+    /// be identical to those in the previous call.
+    #[prost(string, tag = "4")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// Response listing searched Skills.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSkillsResponse {
+    /// Matched Skills list.
+    #[prost(message, repeated, tag = "1")]
+    pub skills: ::prost::alloc::vec::Vec<Skill>,
+    /// Query page offset continuation token.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Requesting creation of a new SkillRevision snapshot.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateSkillRevisionRequest {
+    /// Required. Parent logical container name.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Immutable SkillRevision snapshot definition schema.
+    #[prost(message, optional, tag = "2")]
+    pub skill_revision: ::core::option::Option<SkillRevision>,
+    /// Optional. Custom, user-defined unique revision identifier.
+    /// Format: 4-63 characters, matching regex `^[a-z](\[a-z0-9-\]{0,61}\[a-z0-9\])?$`
+    #[prost(string, tag = "3")]
+    pub skill_revision_id: ::prost::alloc::string::String,
+    /// Optional. Signed UUID request idempotency token.
+    #[prost(string, tag = "4")]
+    pub request_id: ::prost::alloc::string::String,
+}
+/// Requesting details of a Revision.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetSkillRevisionRequest {
+    /// Required. Target revision name.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Requesting deletion of a specific Revision.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteSkillRevisionRequest {
+    /// Required. Target revision name to remove.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. Signed UUID request idempotency token.
+    #[prost(string, tag = "2")]
+    pub request_id: ::prost::alloc::string::String,
+}
+/// Requesting a list of Revisions under a Skill.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListSkillRevisionsRequest {
+    /// Required. Parent logical container name to query.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Page limit size.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. Page offset token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// Response listing Revisions.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSkillRevisionsResponse {
+    /// Returned version snapshot list.
+    #[prost(message, repeated, tag = "1")]
+    pub skill_revisions: ::prost::alloc::vec::Vec<SkillRevision>,
+    /// Page offset continuation token.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Requesting details of a specific Publisher.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetPublisherRequest {
+    /// Required. Target publisher resource name.
+    /// Format: `projects/{project}/locations/{location}/publishers/{publisher}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Requesting a list of Publishers.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListPublishersRequest {
+    /// Required. Parent location to query.
+    /// Format: `projects/{project}/locations/{location}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Page limit size.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. Page offset token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// Response listing Publishers.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListPublishersResponse {
+    /// The returned list of Publishers.
+    #[prost(message, repeated, tag = "1")]
+    pub publishers: ::prost::alloc::vec::Vec<Publisher>,
+    /// Page offset continuation token.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Message for getting an AI Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetAiApplicationRequest {
+    /// Required. Target AI Application resource name.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Message for requesting a list of AiApplications.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListAiApplicationsRequest {
+    /// Required. Parent project and location to query.
+    /// Format: `projects/{project}/locations/{location}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A token identifying a page of results the server should return.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. Filtering results.
+    #[prost(string, tag = "4")]
+    pub filter: ::prost::alloc::string::String,
+    /// Optional. Hint for how to order the results.
+    #[prost(string, tag = "5")]
+    pub order_by: ::prost::alloc::string::String,
+}
+/// Message for response to listing AiApplications.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAiApplicationsResponse {
+    /// The list of AiApplications.
+    #[prost(message, repeated, tag = "1")]
+    pub ai_applications: ::prost::alloc::vec::Vec<AiApplication>,
+    /// A token identifying a page of results the server should return.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    /// Unordered list. Locations that could not be reached.
+    #[prost(string, repeated, tag = "3")]
+    pub unreachable: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// Message for requesting list of Findings.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListFindingsRequest {
+    /// Required. Parent value for ListFindingsRequest. Format:
+    /// `projects/{project}/locations/{location}`.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A token identifying a page of results the server should return.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. Filtering results
+    #[prost(string, tag = "4")]
+    pub filter: ::prost::alloc::string::String,
+    /// Optional. Hint for how to order the results
+    #[prost(string, tag = "5")]
+    pub order_by: ::prost::alloc::string::String,
+}
+/// Message for response to listing Findings.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListFindingsResponse {
+    /// The list of Findings.
+    #[prost(message, repeated, tag = "1")]
+    pub findings: ::prost::alloc::vec::Vec<Finding>,
+    /// A token identifying a page of results the server should return.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Message for getting a Finding.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetFindingRequest {
+    /// Required. The name of the Finding to retrieve.
+    /// Format: `projects/{project}/locations/{location}/findings/{finding}`.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Message for requesting a SkillEncryptionSpec.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetSkillEncryptionSpecRequest {
+    /// Required. The name of the SkillEncryptionSpec to retrieve.
+    /// Format: `projects/{project}/locations/{location}/skillEncryptionSpec`.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Message for updating a SkillEncryptionSpec.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateSkillEncryptionSpecRequest {
+    /// Required. The SkillEncryptionSpec to update.
+    #[prost(message, optional, tag = "1")]
+    pub skill_encryption_spec: ::core::option::Option<SkillEncryptionSpec>,
+    /// Optional. Field mask is used to specify the fields to be overwritten in the
+    /// SkillEncryptionSpec resource by the update.
+    /// The fields specified in the update_mask are relative to the resource, not
+    /// the full request. A field will be overwritten if it is in the mask. If the
+    /// user does not provide a mask then all fields present in the request will be
+    /// overwritten.
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// The type of search to perform. Additional search types may be supported in
+/// the future.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SearchType {
+    /// Invalid search type.
+    Unspecified = 0,
+    /// Search for a keyword across all searchable fields.
+    Keyword = 1,
+    /// Search based on the meaning and intent of a natural language query.
+    Semantic = 2,
+}
+impl SearchType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SEARCH_TYPE_UNSPECIFIED",
+            Self::Keyword => "KEYWORD",
+            Self::Semantic => "SEMANTIC",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SEARCH_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "KEYWORD" => Some(Self::Keyword),
+            "SEMANTIC" => Some(Self::Semantic),
+            _ => None,
+        }
+    }
+}
 /// Generated client implementations.
 pub mod agent_registry_client {
     #![allow(
@@ -1414,7 +2868,7 @@ pub mod agent_registry_client {
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
-    /// Service for managing Agents, Endpoints, McpServers, Services, and Bindings.
+    /// Service for managing Agent Registry resources.
     #[derive(Debug, Clone)]
     pub struct AgentRegistryClient<T> {
         inner: tonic::client::Grpc<T>,
@@ -2046,6 +3500,720 @@ pub mod agent_registry_client {
                     GrpcMethod::new(
                         "google.cloud.agentregistry.v1.AgentRegistry",
                         "FetchAvailableBindings",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// =========================================================================
+        ///
+        /// # Skills Collection APIs
+        ///
+        /// Creates a Skill resource container, optionally publishing the initial
+        /// SkillRevision inline in a single, atomic CRUD roundtrip.
+        pub async fn create_skill(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateSkillRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/CreateSkill",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "CreateSkill",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Fetches the active configuration and metadata of a Skill.
+        pub async fn get_skill(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetSkillRequest>,
+        ) -> std::result::Result<tonic::Response<super::Skill>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/GetSkill",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "GetSkill",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Updates Skill metadata or overrides active pointers/state using REST
+        /// standard PATCH.
+        pub async fn update_skill(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateSkillRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/UpdateSkill",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "UpdateSkill",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Deletes a Skill container along with all its revisions.
+        pub async fn delete_skill(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteSkillRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/DeleteSkill",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "DeleteSkill",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists logical Skills available in a project.
+        pub async fn list_skills(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListSkillsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListSkillsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/ListSkills",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "ListSkills",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Custom deep-search method to filter by frontmatter or query SKILL.md text
+        /// blobs.
+        pub async fn search_skills(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SearchSkillsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSkillsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/SearchSkills",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "SearchSkills",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Creates a new immutable revision and triggers validation pipelines.
+        pub async fn create_skill_revision(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateSkillRevisionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/CreateSkillRevision",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "CreateSkillRevision",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets details of a single immutable Revision.
+        pub async fn get_skill_revision(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetSkillRevisionRequest>,
+        ) -> std::result::Result<tonic::Response<super::SkillRevision>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/GetSkillRevision",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "GetSkillRevision",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Deletes a specific revision (restricted to admins to purge accidentally
+        /// committed secrets).
+        pub async fn delete_skill_revision(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteSkillRevisionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/DeleteSkillRevision",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "DeleteSkillRevision",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists all revisions belonging to a parent Skill.
+        pub async fn list_skill_revisions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListSkillRevisionsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListSkillRevisionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/ListSkillRevisions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "ListSkillRevisions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Fetches details of a specific Publisher.
+        pub async fn get_publisher(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetPublisherRequest>,
+        ) -> std::result::Result<tonic::Response<super::Publisher>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/GetPublisher",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "GetPublisher",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists all Publishers in a location.
+        pub async fn list_publishers(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListPublishersRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListPublishersResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/ListPublishers",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "ListPublishers",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets details of a single AI Application.
+        pub async fn get_ai_application(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetAiApplicationRequest>,
+        ) -> std::result::Result<tonic::Response<super::AiApplication>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/GetAiApplication",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "GetAiApplication",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists AI Applications in a given project and location.
+        pub async fn list_ai_applications(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListAiApplicationsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListAiApplicationsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/ListAiApplications",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "ListAiApplications",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets details of a single Agent under an AI Application.
+        pub async fn get_ai_application_agent(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetAiApplicationAgentRequest>,
+        ) -> std::result::Result<tonic::Response<super::Agent>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/GetAiApplicationAgent",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "GetAiApplicationAgent",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists Agents under an AI Application.
+        pub async fn list_ai_application_agents(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListAiApplicationAgentsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListAiApplicationAgentsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/ListAiApplicationAgents",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "ListAiApplicationAgents",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets details of a single McpServer under an AI Application.
+        pub async fn get_ai_application_mcp_server(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetAiApplicationMcpServerRequest>,
+        ) -> std::result::Result<tonic::Response<super::McpServer>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/GetAiApplicationMcpServer",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "GetAiApplicationMcpServer",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists McpServers under an AI Application.
+        pub async fn list_ai_application_mcp_servers(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListAiApplicationMcpServersRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListAiApplicationMcpServersResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/ListAiApplicationMcpServers",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "ListAiApplicationMcpServers",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets details of a single Finding.
+        pub async fn get_finding(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetFindingRequest>,
+        ) -> std::result::Result<tonic::Response<super::Finding>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/GetFinding",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "GetFinding",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists Findings in a given project and location.
+        pub async fn list_findings(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListFindingsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListFindingsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/ListFindings",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "ListFindings",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets details of a single Endpoint under an AI Application.
+        pub async fn get_ai_application_endpoint(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetAiApplicationEndpointRequest>,
+        ) -> std::result::Result<tonic::Response<super::Endpoint>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/GetAiApplicationEndpoint",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "GetAiApplicationEndpoint",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists Endpoints under an AI Application.
+        pub async fn list_ai_application_endpoints(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListAiApplicationEndpointsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListAiApplicationEndpointsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/ListAiApplicationEndpoints",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "ListAiApplicationEndpoints",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// =========================================================================
+        ///
+        /// # Skill Encryption Spec Service Methods
+        ///
+        /// Gets the customer-managed encryption key (CMEK) configuration for Skills in
+        /// a specific project and location.
+        pub async fn get_skill_encryption_spec(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetSkillEncryptionSpecRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::SkillEncryptionSpec>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/GetSkillEncryptionSpec",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "GetSkillEncryptionSpec",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Updates the customer-managed encryption key (CMEK) configuration for Skills
+        /// in a specific project and location.
+        ///
+        /// This method is only allowed when no Skills exist in the target project and
+        /// location. If any Skill already exists in the location, the request fails
+        /// with `FAILED_PRECONDITION`.
+        pub async fn update_skill_encryption_spec(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateSkillEncryptionSpecRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.agentregistry.v1.AgentRegistry/UpdateSkillEncryptionSpec",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.agentregistry.v1.AgentRegistry",
+                        "UpdateSkillEncryptionSpec",
                     ),
                 );
             self.inner.unary(req, path, codec).await

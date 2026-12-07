@@ -7852,7 +7852,6 @@ pub struct DiscoveryCloudSqlConditions {
     #[prost(
         enumeration = "discovery_cloud_sql_conditions::DatabaseEngine",
         repeated,
-        packed = "false",
         tag = "1"
     )]
     pub database_engines: ::prost::alloc::vec::Vec<i32>,
@@ -8272,7 +8271,6 @@ pub struct DiscoveryCloudStorageConditions {
     #[prost(
         enumeration = "discovery_cloud_storage_conditions::CloudStorageObjectAttribute",
         repeated,
-        packed = "false",
         tag = "1"
     )]
     pub included_object_attributes: ::prost::alloc::vec::Vec<i32>,
@@ -8281,7 +8279,6 @@ pub struct DiscoveryCloudStorageConditions {
     #[prost(
         enumeration = "discovery_cloud_storage_conditions::CloudStorageBucketAttribute",
         repeated,
-        packed = "false",
         tag = "2"
     )]
     pub included_bucket_attributes: ::prost::alloc::vec::Vec<i32>,
@@ -8671,7 +8668,6 @@ pub struct AmazonS3BucketConditions {
     #[prost(
         enumeration = "amazon_s3_bucket_conditions::BucketType",
         repeated,
-        packed = "false",
         tag = "1"
     )]
     pub bucket_types: ::prost::alloc::vec::Vec<i32>,
@@ -8680,7 +8676,6 @@ pub struct AmazonS3BucketConditions {
     #[prost(
         enumeration = "amazon_s3_bucket_conditions::ObjectStorageClass",
         repeated,
-        packed = "false",
         tag = "2"
     )]
     pub object_storage_classes: ::prost::alloc::vec::Vec<i32>,

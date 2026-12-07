@@ -3708,7 +3708,7 @@ pub struct NotificationChannelDescriptor {
     /// The tiers that support this notification channel; the project service tier
     /// must be one of the supported_tiers.
     #[deprecated]
-    #[prost(enumeration = "ServiceTier", repeated, packed = "false", tag = "5")]
+    #[prost(enumeration = "ServiceTier", repeated, tag = "5")]
     pub supported_tiers: ::prost::alloc::vec::Vec<i32>,
     /// The product launch stage for channels of this type.
     #[prost(enumeration = "super::super::api::LaunchStage", tag = "7")]

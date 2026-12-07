@@ -31,12 +31,7 @@ pub struct AgentGateway {
     pub etag: ::prost::alloc::string::String,
     /// Optional. Deprecated.
     #[deprecated]
-    #[prost(
-        enumeration = "agent_gateway::Protocol",
-        repeated,
-        packed = "false",
-        tag = "12"
-    )]
+    #[prost(enumeration = "agent_gateway::Protocol", repeated, tag = "12")]
     pub protocols: ::prost::alloc::vec::Vec<i32>,
     /// Optional. A list of Agent registries containing the agents, MCP servers and
     /// tools governed by the Agent Gateway. Note: Currently limited to
@@ -657,7 +652,7 @@ pub mod extension_chain {
         /// For the `AuthzExtension` resource, this field is optional.
         /// `REQUEST_HEADERS` is the only supported event. If unspecified,
         /// `REQUEST_HEADERS` event is assumed as supported.
-        #[prost(enumeration = "super::EventType", repeated, packed = "false", tag = "4")]
+        #[prost(enumeration = "super::EventType", repeated, tag = "4")]
         pub supported_events: ::prost::alloc::vec::Vec<i32>,
         /// Optional. Specifies the timeout for each individual message on the
         /// stream. The timeout must be between `10`-`10000` milliseconds. Required
@@ -3307,7 +3302,7 @@ pub struct Gateway {
     /// Gateways of type 'SECURE_WEB_GATEWAY' are limited to 5 ports.
     /// Gateways of type 'OPEN_MESH' listen on 0.0.0.0 for IPv4 and :: for IPv6 and
     /// support multiple ports.
-    #[prost(int32, repeated, packed = "false", tag = "11")]
+    #[prost(int32, repeated, tag = "11")]
     pub ports: ::prost::alloc::vec::Vec<i32>,
     /// Optional. If true, the Gateway will listen on all ports. This is mutually
     /// exclusive with the `ports` field. This field only applies to gateways of

@@ -473,6 +473,8 @@ pub mod scope {
         Regional = 1,
         /// Global type.
         Global = 2,
+        /// Multi-regional type.
+        MultiRegional = 3,
     }
     impl Type {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -484,6 +486,7 @@ pub mod scope {
                 Self::Unspecified => "TYPE_UNSPECIFIED",
                 Self::Regional => "REGIONAL",
                 Self::Global => "GLOBAL",
+                Self::MultiRegional => "MULTI_REGIONAL",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -492,6 +495,7 @@ pub mod scope {
                 "TYPE_UNSPECIFIED" => Some(Self::Unspecified),
                 "REGIONAL" => Some(Self::Regional),
                 "GLOBAL" => Some(Self::Global),
+                "MULTI_REGIONAL" => Some(Self::MultiRegional),
                 _ => None,
             }
         }

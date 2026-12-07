@@ -100,6 +100,1787 @@ impl AcceleratorType {
         }
     }
 }
+/// Represents a customer-managed encryption key spec that can be applied to
+/// a top-level resource.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EncryptionSpec {
+    /// Required. The Cloud KMS resource identifier of the customer managed
+    /// encryption key used to protect a resource. Has the form:
+    /// `projects/my-project/locations/my-region/keyRings/my-kr/cryptoKeys/my-key`.
+    /// The key needs to be in the same region as where the compute resource is
+    /// created.
+    #[prost(string, tag = "1")]
+    pub kms_key_name: ::prost::alloc::string::String,
+}
+/// Generic Metadata shared by all operations.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GenericOperationMetadata {
+    /// Output only. Partial failures encountered.
+    /// E.g. single files that couldn't be read.
+    /// This field should never exceed 20 entries.
+    /// Status details field will contain standard Google Cloud error details.
+    #[prost(message, repeated, tag = "1")]
+    pub partial_failures: ::prost::alloc::vec::Vec<super::super::super::rpc::Status>,
+    /// Output only. Time when the operation was created.
+    #[prost(message, optional, tag = "2")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Time when the operation was updated for the last time.
+    /// If the operation has finished (successfully or not), this is the finish
+    /// time.
+    #[prost(message, optional, tag = "3")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Details of operations that perform deletes of any entities.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteOperationMetadata {
+    /// The common part of the operation metadata.
+    #[prost(message, optional, tag = "1")]
+    pub generic_metadata: ::core::option::Option<GenericOperationMetadata>,
+}
+/// Represents an Agent Anomaly Detection Scope.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AgentAnomalyDetectionScope {
+    /// Identifier. The resource name of the AgentAnomalyDetectionScope.
+    /// Format:
+    /// `projects/{project}/locations/{location}/agentAnomalyDetectionScopes/{agent_anomaly_detection_scope}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. User-provided display name of the AgentAnomalyDetectionScope.
+    #[prost(string, tag = "2")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Required. Customer-owned Cloud Logging bucket resource names attached to
+    /// this scope. Specify exactly one bucket, in the same project as this scope.
+    /// Format: `projects/{project}/locations/{location}/buckets/{bucket}`.
+    #[prost(string, repeated, tag = "5")]
+    pub log_buckets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Required. Customer-owned Cloud Observability datasets attached to this
+    /// scope. Each value is the resource name of a dataset in an Observability
+    /// bucket, such as the `Spans` dataset in the `_Trace` bucket. Specify
+    /// exactly one dataset, in the same project as this scope.
+    /// Format:
+    /// `projects/{project}/locations/{location}/buckets/{bucket}/datasets/{dataset}`.
+    #[prost(string, repeated, tag = "6")]
+    pub observability_buckets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Optional. When `true`, newly discovered agents that share log and
+    /// observability buckets with this scope are automatically enrolled as
+    /// `ACTIVE` MonitoredAgents, up to the project's monitored agent quota. When
+    /// `false`, newly discovered agents are added as `DISABLED` MonitoredAgents,
+    /// and you must enable them explicitly through MonitoredAgent operations.
+    #[prost(bool, tag = "7")]
+    pub auto_enroll: bool,
+    /// Output only. The lifecycle state of the scope.
+    #[prost(enumeration = "agent_anomaly_detection_scope::State", tag = "8")]
+    pub state: i32,
+    /// Optional. Immutable. Specifies the customer-managed encryption key spec for
+    /// a Scope. If set, this Scope and all sub-resources will be secured by this
+    /// key.
+    ///
+    /// The key is immutable after the Scope is created and must be a multi-region
+    /// (`us` or `eu`) key in the same region as the Scope.
+    #[prost(message, optional, tag = "9")]
+    pub encryption_spec: ::core::option::Option<EncryptionSpec>,
+}
+/// Nested message and enum types in `AgentAnomalyDetectionScope`.
+pub mod agent_anomaly_detection_scope {
+    /// The lifecycle state of an AgentAnomalyDetectionScope.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// The default value. This value is unused.
+        Unspecified = 0,
+        /// The scope is being created and is not yet usable.
+        Creating = 1,
+        /// The scope is active and usable.
+        Active = 2,
+        /// The scope is being deleted.
+        Deleting = 3,
+        /// Creation or deletion failed. The scope is not usable and must be deleted
+        /// before a new scope can be created in the same region.
+        Failed = 4,
+        /// The scope is being updated.
+        Updating = 5,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Creating => "CREATING",
+                Self::Active => "ACTIVE",
+                Self::Deleting => "DELETING",
+                Self::Failed => "FAILED",
+                Self::Updating => "UPDATING",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CREATING" => Some(Self::Creating),
+                "ACTIVE" => Some(Self::Active),
+                "DELETING" => Some(Self::Deleting),
+                "FAILED" => Some(Self::Failed),
+                "UPDATING" => Some(Self::Updating),
+                _ => None,
+            }
+        }
+    }
+}
+/// Represents a monitored agent in a specific Location.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MonitoredAgent {
+    /// Identifier. The resource name of the MonitoredAgent.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. The display name of the MonitoredAgent.
+    #[prost(string, tag = "2")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Required. The configuration for the agent being monitored.
+    #[prost(message, optional, tag = "3")]
+    pub agent_resource: ::core::option::Option<AgentResource>,
+    /// Output only. The current state of the agent's enablement.
+    #[prost(enumeration = "monitored_agent::EnablementState", tag = "4")]
+    pub state: i32,
+    /// Output only. A brief message explaining the current state.
+    #[prost(string, tag = "5")]
+    pub status_message: ::prost::alloc::string::String,
+    /// Output only. The time the MonitoredAgent was created.
+    #[prost(message, optional, tag = "8")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The time the MonitoredAgent was last updated.
+    #[prost(message, optional, tag = "9")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Nested message and enum types in `MonitoredAgent`.
+pub mod monitored_agent {
+    /// Represents the detailed status of the MonitoredAgent.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum EnablementState {
+        /// The default value. This value is used if the state is omitted.
+        Unspecified = 0,
+        /// The agent is successfully enabled and active.
+        Active = 1,
+        /// The agent is in the process of being enabled.
+        Enabling = 3,
+        /// The agent is disabled.
+        Disabled = 6,
+    }
+    impl EnablementState {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "ENABLEMENT_STATE_UNSPECIFIED",
+                Self::Active => "ACTIVE",
+                Self::Enabling => "ENABLING",
+                Self::Disabled => "DISABLED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "ENABLEMENT_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "ACTIVE" => Some(Self::Active),
+                "ENABLING" => Some(Self::Enabling),
+                "DISABLED" => Some(Self::Disabled),
+                _ => None,
+            }
+        }
+    }
+}
+/// Defines the identity of an agent being monitored.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AgentResource {
+    /// Required. The runtime type of the agent.
+    #[prost(enumeration = "agent_resource::AgentType", tag = "1")]
+    pub agent_type: i32,
+    /// Required. The resource name or identifier of the agent to monitor. The
+    /// format depends on `agent_type`:
+    ///
+    /// * `REASONING_ENGINE`:
+    ///   `//aiplatform.googleapis.com/projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}`
+    /// * `CLOUD_RUN_SERVICE`: the full resource name of the Cloud Run service,
+    ///   `//run.googleapis.com/projects/{project}/locations/{location}/services/{service}`
+    /// * `GKE_WORKLOAD`: the full resource name of the Google Kubernetes Engine
+    ///   cluster followed by the agent's OpenTelemetry `service.name`,
+    ///   `//container.googleapis.com/projects/{project}/locations/{location}/clusters/{cluster}/{service}`.
+    ///   For a zonal cluster, `zones/{zone}` replaces `locations/{location}`.
+    ///   Some names end in
+    ///   `k8s/namespaces/{namespace}/apps/deployments/{deployment}` instead of
+    ///   `{service}`.
+    /// * `GCE_INSTANCE`: the full resource name of the Compute Engine instance
+    ///   followed by the agent's OpenTelemetry `service.name`,
+    ///   `//compute.googleapis.com/projects/{project}/zones/{zone}/instances/{instance}/{service}`,
+    ///   where `{instance}` is the numeric instance ID.
+    /// * `AWS` and `AZURE`: an identifier built from the agent's OpenTelemetry
+    ///   resource attributes, usually `{platform}:{account}:{region}:{name}`.
+    ///   `{platform}` is the `cloud.platform` value. `{account}` is
+    ///   `cloud.account.id`, or the ID of the Google Cloud project that receives
+    ///   the telemetry if `cloud.account.id` isn't set. `{region}` is
+    ///   `cloud.region`. `{name}` is `faas.name`, or the Kubernetes cluster name
+    ///   followed by `/k8s/namespaces/{namespace}/apps/deployments/{deployment}`
+    ///   or `/{service}`. For example,
+    ///   `aws_lambda:123456789012:us-east-2:inventory-agent`.
+    /// * `AGENT_TYPE_OTHER`: a stable identifier for the agent, such as the full
+    ///   resource name of its runtime or its OpenTelemetry `service.name`.
+    #[prost(string, tag = "2")]
+    pub agent: ::prost::alloc::string::String,
+    /// Output only. The region of the agent resource: a Google Cloud location
+    /// (for example, `us-central1`), or for an `AWS` or `AZURE` agent, the region
+    /// in that cloud (for example, `us-east-2`).
+    #[prost(string, tag = "3")]
+    pub location: ::prost::alloc::string::String,
+    /// Optional. The framework used to build the agent, orthogonal to the runtime
+    /// `agent_type`.
+    #[prost(enumeration = "agent_resource::AgentFramework", tag = "4")]
+    pub agent_framework: i32,
+}
+/// Nested message and enum types in `AgentResource`.
+pub mod agent_resource {
+    /// The runtime type of an agent, describing where the agent is hosted. This is
+    /// orthogonal to the framework the agent is built with; see `AgentFramework`.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum AgentType {
+        /// The default value, used when the runtime type is unspecified.
+        Unspecified = 0,
+        /// The agent runs on the Gemini Enterprise Agent Platform Agent Runtime
+        /// (Reasoning Engine).
+        ReasoningEngine = 1,
+        /// The agent runs as a Google Cloud Run service.
+        CloudRunService = 2,
+        /// The agent runs as a workload on Google Kubernetes Engine.
+        GkeWorkload = 3,
+        /// The agent runs on a Compute Engine instance.
+        GceInstance = 4,
+        /// The agent runs on a runtime that no other value represents, such as a
+        /// self-hosted or on-premises environment.
+        Other = 5,
+        /// The agent runs on Amazon Web Services (AWS), such as on AWS Lambda.
+        Aws = 8,
+        /// The agent runs on Microsoft Azure, such as on Azure Kubernetes Service
+        /// (AKS) or as a Microsoft Foundry hosted agent.
+        Azure = 9,
+    }
+    impl AgentType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "AGENT_TYPE_UNSPECIFIED",
+                Self::ReasoningEngine => "REASONING_ENGINE",
+                Self::CloudRunService => "CLOUD_RUN_SERVICE",
+                Self::GkeWorkload => "GKE_WORKLOAD",
+                Self::GceInstance => "GCE_INSTANCE",
+                Self::Other => "AGENT_TYPE_OTHER",
+                Self::Aws => "AWS",
+                Self::Azure => "AZURE",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "AGENT_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "REASONING_ENGINE" => Some(Self::ReasoningEngine),
+                "CLOUD_RUN_SERVICE" => Some(Self::CloudRunService),
+                "GKE_WORKLOAD" => Some(Self::GkeWorkload),
+                "GCE_INSTANCE" => Some(Self::GceInstance),
+                "AGENT_TYPE_OTHER" => Some(Self::Other),
+                "AWS" => Some(Self::Aws),
+                "AZURE" => Some(Self::Azure),
+                _ => None,
+            }
+        }
+    }
+    /// The framework used to build an agent, such as the Agent Development Kit
+    /// (ADK). This is orthogonal to the runtime the agent is hosted on; see
+    /// `AgentType`.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum AgentFramework {
+        /// The default value, used when the framework is unspecified.
+        Unspecified = 0,
+        /// The agent is built with the Agent Development Kit (ADK).
+        Adk = 1,
+    }
+    impl AgentFramework {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "AGENT_FRAMEWORK_UNSPECIFIED",
+                Self::Adk => "ADK",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "AGENT_FRAMEWORK_UNSPECIFIED" => Some(Self::Unspecified),
+                "ADK" => Some(Self::Adk),
+                _ => None,
+            }
+        }
+    }
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.CreateAgentAnomalyDetectionScope\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.CreateAgentAnomalyDetectionScope\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateAgentAnomalyDetectionScopeRequest {
+    /// Required. The resource name of the Location to create the
+    /// AgentAnomalyDetectionScope in. Format:
+    /// `projects/{project}/locations/{location}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. The AgentAnomalyDetectionScope to create.
+    #[prost(message, optional, tag = "2")]
+    pub agent_anomaly_detection_scope: ::core::option::Option<
+        AgentAnomalyDetectionScope,
+    >,
+    /// Required. The ID to use for the AgentAnomalyDetectionScope, which will
+    /// become the final component of the AgentAnomalyDetectionScope's resource
+    /// name.
+    ///
+    /// This value should be 1-63 characters, and valid characters
+    /// are /[a-z](\[a-z0-9-\]{0,61}\[a-z0-9\])?/.
+    #[prost(string, tag = "3")]
+    pub agent_anomaly_detection_scope_id: ::prost::alloc::string::String,
+}
+/// Metadata information for
+/// \[AgentAnomalyDetectionService.CreateAgentAnomalyDetectionScope\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.CreateAgentAnomalyDetectionScope\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateAgentAnomalyDetectionScopeOperationMetadata {
+    /// The operation generic information.
+    #[prost(message, optional, tag = "1")]
+    pub generic_metadata: ::core::option::Option<GenericOperationMetadata>,
+    /// The time the operation was completed.
+    #[prost(message, optional, tag = "2")]
+    pub done_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.GetAgentAnomalyDetectionScope\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.GetAgentAnomalyDetectionScope\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetAgentAnomalyDetectionScopeRequest {
+    /// Required. The name of the AgentAnomalyDetectionScope resource.
+    /// Format:
+    /// `projects/{project}/locations/{location}/agentAnomalyDetectionScopes/{agent_anomaly_detection_scope}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.DeleteAgentAnomalyDetectionScope\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.DeleteAgentAnomalyDetectionScope\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteAgentAnomalyDetectionScopeRequest {
+    /// Required. The name of the AgentAnomalyDetectionScope resource to be
+    /// deleted. Format:
+    /// `projects/{project}/locations/{location}/agentAnomalyDetectionScopes/{agent_anomaly_detection_scope}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Metadata information for
+/// \[AgentAnomalyDetectionService.DeleteAgentAnomalyDetectionScope\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.DeleteAgentAnomalyDetectionScope\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteAgentAnomalyDetectionScopeOperationMetadata {
+    /// The operation generic information.
+    #[prost(message, optional, tag = "1")]
+    pub generic_metadata: ::core::option::Option<GenericOperationMetadata>,
+    /// The time the operation was completed.
+    #[prost(message, optional, tag = "2")]
+    pub done_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.ListAgentAnomalyDetectionScopes\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.ListAgentAnomalyDetectionScopes\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListAgentAnomalyDetectionScopesRequest {
+    /// Required. The resource name of the Location to list the
+    /// AgentAnomalyDetectionScopes from. Format:
+    /// `projects/{project}/locations/{location}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The standard list page size. The maximum value is 100; values
+    /// above 100 will be coerced to 100. If unspecified, at most 10
+    /// AgentAnomalyDetectionScopes will be returned.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. The standard list page token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// Response message for
+/// \[AgentAnomalyDetectionService.ListAgentAnomalyDetectionScopes\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.ListAgentAnomalyDetectionScopes\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAgentAnomalyDetectionScopesResponse {
+    /// A list of AgentAnomalyDetectionScopes that matches the specified filter in
+    /// the request.
+    #[prost(message, repeated, tag = "1")]
+    pub agent_anomaly_detection_scopes: ::prost::alloc::vec::Vec<
+        AgentAnomalyDetectionScope,
+    >,
+    /// A token, which can be sent as `page_token` to retrieve the next page.
+    /// If this field is omitted, there are no subsequent pages.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.GetMonitoredAgent\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.GetMonitoredAgent\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetMonitoredAgentRequest {
+    /// Required. The name of the MonitoredAgent resource.
+    /// Format:
+    /// `projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.ListMonitoredAgents\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.ListMonitoredAgents\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListMonitoredAgentsRequest {
+    /// Required. The resource name of the Location to list the
+    /// MonitoredAgents from. Format:
+    /// `projects/{project}/locations/{location}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The standard list page size. The maximum value is 100; values
+    /// above 100 will be coerced to 100. If unspecified, at most 10
+    /// MonitoredAgents will be returned.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. The standard list page token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. An AIP-160 filter, currently restricted to a single equality
+    /// predicate on `state`. The value must be the exact, case-sensitive name of a
+    /// `MonitoredAgent.EnablementState` value: `ACTIVE`, `DISABLED`, `ENABLING`,
+    /// or `ENABLEMENT_STATE_UNSPECIFIED`. A blank or absent filter returns every
+    /// MonitoredAgent in the parent regardless of state; any other value returns
+    /// `INVALID_ARGUMENT`.
+    ///
+    /// Example:
+    ///
+    /// ```text,
+    /// state = ACTIVE
+    /// ```
+    #[prost(string, tag = "4")]
+    pub filter: ::prost::alloc::string::String,
+}
+/// Response message for
+/// \[AgentAnomalyDetectionService.ListMonitoredAgents\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.ListMonitoredAgents\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListMonitoredAgentsResponse {
+    /// A list of MonitoredAgents that matches the specified filter in
+    /// the request.
+    #[prost(message, repeated, tag = "1")]
+    pub monitored_agents: ::prost::alloc::vec::Vec<MonitoredAgent>,
+    /// A token, which can be sent as `page_token` to retrieve the next page.
+    /// If this field is omitted, there are no subsequent pages.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    /// The total number of MonitoredAgents matching the request, after any
+    /// `filter` is applied.
+    #[prost(int32, tag = "3")]
+    pub total_size: i32,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.EnableMonitoredAgent\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.EnableMonitoredAgent\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EnableMonitoredAgentRequest {
+    /// Required. The name of the MonitoredAgent resource to be enabled.
+    /// Format:
+    /// `projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Metadata information for
+/// \[AgentAnomalyDetectionService.EnableMonitoredAgent\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.EnableMonitoredAgent\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EnableMonitoredAgentOperationMetadata {
+    /// The operation generic information.
+    #[prost(message, optional, tag = "1")]
+    pub generic_metadata: ::core::option::Option<GenericOperationMetadata>,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.DisableMonitoredAgent\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.DisableMonitoredAgent\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DisableMonitoredAgentRequest {
+    /// Required. The name of the MonitoredAgent resource to be disabled.
+    /// Format:
+    /// `projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Metadata information for
+/// \[AgentAnomalyDetectionService.DisableMonitoredAgent\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.DisableMonitoredAgent\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DisableMonitoredAgentOperationMetadata {
+    /// The operation generic information.
+    #[prost(message, optional, tag = "1")]
+    pub generic_metadata: ::core::option::Option<GenericOperationMetadata>,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.ClearTrainingData\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.ClearTrainingData\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ClearTrainingDataRequest {
+    /// Required. The MonitoredAgent whose trained model artifacts to purge. Use
+    /// the
+    /// `-` wildcard agent segment to purge every MonitoredAgent in the scope.
+    /// Format:
+    /// `projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Response message for
+/// \[AgentAnomalyDetectionService.ClearTrainingData\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.ClearTrainingData\].
+/// Intentionally empty; the purge either succeeds or the operation carries an
+/// error.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ClearTrainingDataResponse {}
+/// Metadata information for
+/// \[AgentAnomalyDetectionService.ClearTrainingData\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.ClearTrainingData\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ClearTrainingDataOperationMetadata {
+    /// The operation generic information.
+    #[prost(message, optional, tag = "1")]
+    pub generic_metadata: ::core::option::Option<GenericOperationMetadata>,
+    /// The time the operation was completed.
+    #[prost(message, optional, tag = "2")]
+    pub done_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Contains the detailed assessment for an analyzed session.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Assessment {
+    /// The list of detector findings.
+    #[prost(message, repeated, tag = "1")]
+    pub detector_findings: ::prost::alloc::vec::Vec<assessment::DetectorFinding>,
+}
+/// Nested message and enum types in `Assessment`.
+pub mod assessment {
+    /// The details of a detector's assessment within an analyzed session.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
+    pub struct DetectorFinding {
+        /// The detector ID.
+        #[prost(string, tag = "1")]
+        pub detector_id: ::prost::alloc::string::String,
+        /// The detector display name.
+        #[prost(string, tag = "2")]
+        pub display_name: ::prost::alloc::string::String,
+        /// The severity of the finding.
+        #[prost(enumeration = "super::Severity", tag = "3")]
+        pub severity: i32,
+        /// The explanation of the finding.
+        #[prost(string, tag = "4")]
+        pub explanation: ::prost::alloc::string::String,
+        /// The probability that this finding is an anomaly, in the range \[0.0, 1.0\].
+        #[prost(double, tag = "5")]
+        pub probability: f64,
+        /// The list of recommendations for this detector finding.
+        #[prost(string, repeated, tag = "6")]
+        pub recommendations: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    }
+}
+/// Represents an analyzed session for a monitored agent.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AnalyzedSession {
+    /// Identifier. The resource name of the AnalyzedSession.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. The session ID.
+    #[prost(string, tag = "2")]
+    pub session_id: ::prost::alloc::string::String,
+    /// Output only. The user ID.
+    #[prost(string, tag = "3")]
+    pub user_id: ::prost::alloc::string::String,
+    /// Output only. The resource name or identifier of the agent that ran this
+    /// session. Matches `AgentResource.agent` on the corresponding
+    /// `MonitoredAgent`, so the format depends on that agent's
+    /// `AgentResource.agent_type`. For the format of each agent type, see
+    /// \[AgentResource.agent\]\[google.cloud.aiplatform.v1.AgentResource.agent\].
+    #[prost(string, tag = "4")]
+    pub agent_resource_name: ::prost::alloc::string::String,
+    /// Output only. The creation time of the session.
+    #[prost(message, optional, tag = "5")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The latest analyzed time of the session.
+    #[prost(message, optional, tag = "6")]
+    pub latest_analyzed_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Overall security assessment. Populated only in FULL view.
+    #[prost(message, optional, tag = "7")]
+    pub assessment: ::core::option::Option<Assessment>,
+    /// Output only. Map of the detectors that flagged this session, grouped by
+    /// severity. The key is the string representation of `Severity`. Populated
+    /// only for flagged sessions, in both views. In
+    /// \[AgentAnomalyDetectionService.ListAnalyzedSessions\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.ListAnalyzedSessions\]
+    /// responses, the map holds only the session's highest severity.
+    #[prost(map = "string, message", tag = "8")]
+    pub severities: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        analyzed_session::SeveritySummary,
+    >,
+    /// Output only. The state of the session.
+    #[prost(enumeration = "analyzed_session::SessionState", tag = "9")]
+    pub session_state: i32,
+    /// Output only. The human-readable display name of the MonitoredAgent that
+    /// owns this session. May be empty when the session's agent is not enrolled
+    /// as a MonitoredAgent; the `agent_resource_name` is always present and can
+    /// be used as a fallback identifier.
+    #[prost(string, tag = "10")]
+    pub agent_display_name: ::prost::alloc::string::String,
+    /// Output only. The current enablement state of the MonitoredAgent that owns
+    /// this session (for example, ACTIVE, DISABLED, or ENABLING). Defaults to
+    /// ENABLEMENT_STATE_UNSPECIFIED when the agent is not enrolled or its state
+    /// is unknown.
+    #[prost(enumeration = "monitored_agent::EnablementState", tag = "11")]
+    pub agent_state: i32,
+    /// Output only. The region of the agent that ran this session, in the same
+    /// form as `AgentResource.location` (for example, `us-central1`). Empty when
+    /// the agent is not enrolled or its location is unknown.
+    #[prost(string, tag = "12")]
+    pub location: ::prost::alloc::string::String,
+    /// Output only. The runtime that the agent which ran this session is hosted
+    /// on (for example, `CLOUD_RUN_SERVICE`).
+    ///
+    /// `AGENT_TYPE_UNSPECIFIED` means the runtime is unknown to this service --
+    /// the agent is not enrolled as a `MonitoredAgent`, or was enrolled before its
+    /// runtime was recorded. That is distinct from `AGENT_TYPE_OTHER`, which means
+    /// the runtime is known and is not one of the other enumerated runtimes.
+    #[prost(enumeration = "agent_resource::AgentType", tag = "13")]
+    pub agent_type: i32,
+}
+/// Nested message and enum types in `AnalyzedSession`.
+pub mod analyzed_session {
+    /// Breaks down anomalies by severity.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct SeveritySummary {
+        /// The list of detectors summaries for this severity level.
+        #[prost(string, repeated, tag = "1")]
+        pub detector_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+        /// The severity level of the detector.
+        #[prost(enumeration = "super::Severity", tag = "2")]
+        pub severity_level: i32,
+        /// Output only. The number of distinct sessions whose maximum severity
+        /// equals `severity_level`. Each session is counted in exactly one bucket
+        /// (its highest severity).
+        ///
+        /// Scope depends on where this appears: a global count on
+        /// `AggregateAnalyzedSessionsResponse.summary`, per-agent on
+        /// `agent_aggregates` entries, and page-scoped on
+        /// `ListAnalyzedSessionsResponse`.
+        #[prost(int32, tag = "3")]
+        pub sessions_count: i32,
+    }
+    /// The analysis state of a session.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum SessionState {
+        /// The session state is unspecified.
+        Unspecified = 0,
+        /// The session has not yet been analyzed.
+        Unanalyzed = 1,
+        /// The session has been analyzed and no anomalies were flagged.
+        NotFlagged = 2,
+        /// The session has been analyzed and at least one anomaly was flagged.
+        Flagged = 3,
+        /// The session was analyzed by the LLM judge, which did not flag any
+        /// anomalies.
+        LlmUnflagged = 4,
+    }
+    impl SessionState {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "SESSION_STATE_UNSPECIFIED",
+                Self::Unanalyzed => "SESSION_STATE_UNANALYZED",
+                Self::NotFlagged => "SESSION_STATE_NOT_FLAGGED",
+                Self::Flagged => "SESSION_STATE_FLAGGED",
+                Self::LlmUnflagged => "SESSION_STATE_LLM_UNFLAGGED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "SESSION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "SESSION_STATE_UNANALYZED" => Some(Self::Unanalyzed),
+                "SESSION_STATE_NOT_FLAGGED" => Some(Self::NotFlagged),
+                "SESSION_STATE_FLAGGED" => Some(Self::Flagged),
+                "SESSION_STATE_LLM_UNFLAGGED" => Some(Self::LlmUnflagged),
+                _ => None,
+            }
+        }
+    }
+}
+/// Request to list analyzed sessions.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListAnalyzedSessionsRequest {
+    /// Required. The parent MonitoredAgent resource.
+    /// Format:
+    /// `projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The maximum number of analyzed sessions to return.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A page token, received from a previous `ListAnalyzedSessions`
+    /// call.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. Filter expression restricting which AnalyzedSessions are
+    /// returned. Supports a subset of AIP-160: a closed `detection_time` window
+    /// (both bounds required), an equality on `severity`, an equality on
+    /// `agent_type`, and an equality on `session_id`, joined by `AND`. Each
+    /// clause is optional, may appear at most once, and may appear in any order.
+    ///
+    /// The `severity` value is the **canonical** `Severity` enum name --
+    /// `SEVERITY_CRITICAL`, `SEVERITY_HIGH`, `SEVERITY_MEDIUM` or `SEVERITY_LOW`.
+    /// Short forms such as `"CRITICAL"` are rejected, as is
+    /// `SEVERITY_UNSPECIFIED`. It matches sessions whose *maximum* severity equals
+    /// that bucket: a session that fires at both LOW and CRITICAL matches
+    /// `severity = "SEVERITY_CRITICAL"`, not `severity = "SEVERITY_LOW"`.
+    ///
+    /// The `agent_type` value is the canonical `AgentResource.AgentType` enum name
+    /// -- `REASONING_ENGINE`, `CLOUD_RUN_SERVICE`, `GKE_WORKLOAD`, `GCE_INSTANCE`,
+    /// `AWS`, `AZURE`, `AGENT_TYPE_OTHER` or `AGENT_TYPE_UNSPECIFIED` -- and
+    /// matches sessions run by an agent on that runtime.
+    ///
+    /// Unlike `severity`, `agent_type` accepts its `UNSPECIFIED` value. The two
+    /// are not analogous: a session always has a computed severity bucket, so
+    /// `SEVERITY_UNSPECIFIED` is never returned and filtering on it could only
+    /// match nothing. `AGENT_TYPE_UNSPECIFIED` *is* returned -- it is what
+    /// `AnalyzedSession.agent_type` reports for an agent whose runtime was never
+    /// recorded -- so it must remain filterable.
+    ///
+    /// The `session_id` value is a case-sensitive exact match (no substring or
+    /// prefix matching) on `AnalyzedSession.session_id`. Unlike `severity` and
+    /// `agent_type` it is not a closed enum, so any non-empty value is accepted;
+    /// an empty value (`session_id = ""`) is rejected rather than treated as "no
+    /// filter".
+    ///
+    /// Example (time window, severity and runtime):
+    ///
+    /// ```text,
+    /// detection_time >= "2024-01-01T00:00:00Z" AND detection_time <=
+    /// "2024-01-08T00:00:00Z" AND severity = "SEVERITY_CRITICAL" AND agent_type =
+    /// "CLOUD_RUN_SERVICE"
+    /// ```
+    ///
+    /// If empty, results are restricted to the last 7 days with no severity,
+    /// runtime, or session restriction. Other fields, additional operators, set
+    /// membership (`IN`), and boolean combinations (`OR`, `NOT`, parentheses) are
+    /// not yet supported.
+    #[prost(string, tag = "4")]
+    pub filter: ::prost::alloc::string::String,
+    /// Optional. Resource view to control which fields are returned.
+    #[prost(enumeration = "AnalyzedSessionView", tag = "5")]
+    pub view: i32,
+    /// Optional. Comma-separated list of fields to sort by, following AIP-132
+    /// syntax. The default sort direction is ascending; append " desc" to a
+    /// field to sort descending.
+    ///
+    /// Supported fields (any other field yields INVALID_ARGUMENT):
+    ///
+    /// * `latest_detection_time` - the session's most-recent flagged detection
+    ///   time. `latest_detection_time desc` puts the newest sessions first.
+    /// * `max_severity_rank` - the session's bucketed maximum severity, ranked
+    ///   LOW=1 \< MEDIUM=2 \< HIGH=3 \< CRITICAL=4. `max_severity_rank desc` puts
+    ///   the most-severe sessions first.
+    /// * `agent_display_name` - the MonitoredAgent's display name. Sorted as a
+    ///   STRING (case-sensitive, code-point order).
+    ///
+    /// If empty, defaults to `latest_detection_time desc`. Multi-field sort
+    /// (for example, `max_severity_rank desc, latest_detection_time desc`) is
+    /// supported.
+    ///
+    /// The `order_by` value MUST match the value used on the call that minted any
+    /// supplied `page_token` (AIP-158). Mismatches yield INVALID_ARGUMENT.
+    #[prost(string, tag = "6")]
+    pub order_by: ::prost::alloc::string::String,
+}
+/// Response to list analyzed sessions.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAnalyzedSessionsResponse {
+    /// The list of analyzed sessions.
+    #[prost(message, repeated, tag = "1")]
+    pub analyzed_sessions: ::prost::alloc::vec::Vec<AnalyzedSession>,
+    /// A token to retrieve the next page of results.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    /// Summary statistics computed across the sessions on the current page only.
+    /// For statistics across the entire result set, use AggregateAnalyzedSessions.
+    #[prost(message, optional, tag = "3")]
+    pub summary: ::core::option::Option<list_analyzed_sessions_response::ViewSummary>,
+}
+/// Nested message and enum types in `ListAnalyzedSessionsResponse`.
+pub mod list_analyzed_sessions_response {
+    /// The view summary.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
+    pub struct ViewSummary {
+        /// The list of severity summaries for the analyzed sessions.
+        /// The key is the string representation of Severity enum:
+        /// "SEVERITY_UNSPECIFIED", "SEVERITY_CRITICAL", "SEVERITY_HIGH",
+        /// "SEVERITY_MEDIUM", "SEVERITY_LOW".
+        #[prost(map = "string, message", tag = "1")]
+        pub severities: ::std::collections::HashMap<
+            ::prost::alloc::string::String,
+            super::analyzed_session::SeveritySummary,
+        >,
+        /// Number of anomalous sessions.
+        #[prost(int32, tag = "2")]
+        pub anomalous_sessions_count: i32,
+        /// Total number of sessions.
+        #[prost(int32, tag = "3")]
+        pub total_sessions_count: i32,
+        /// Output only. The number of distinct agents in the request scope with at
+        /// least one anomalous session in the time window. On
+        /// `AggregateAnalyzedSessionsResponse.summary` this is a global count; it
+        /// is not populated on `ListAnalyzedSessionsResponse.summary`.
+        #[prost(int32, tag = "4")]
+        pub anomalous_agents_count: i32,
+        /// Output only. The number of distinct sessions in the time window that were
+        /// scanned by the LLM judge.
+        #[prost(int32, tag = "5")]
+        pub llm_scanned_sessions_count: i32,
+    }
+}
+/// Request to get the details of a specific analyzed session.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetAnalyzedSessionRequest {
+    /// Required. The name of the AnalyzedSession resource.
+    /// Format:
+    /// `projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. Resource view to control which fields are returned.
+    #[prost(enumeration = "AnalyzedSessionView", tag = "2")]
+    pub view: i32,
+}
+/// Represents an analyzed invocation for a monitored agent's session.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AnalyzedInvocation {
+    /// Identifier. The resource name of the AnalyzedInvocation.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. The invocation ID.
+    #[prost(string, tag = "2")]
+    pub invocation_id: ::prost::alloc::string::String,
+    /// Output only. The assessment of the invocation.
+    #[prost(message, optional, tag = "3")]
+    pub assessment: ::core::option::Option<Assessment>,
+    /// Output only. The state of the invocation.
+    #[prost(enumeration = "analyzed_invocation::InvocationState", tag = "4")]
+    pub invocation_state: i32,
+}
+/// Nested message and enum types in `AnalyzedInvocation`.
+pub mod analyzed_invocation {
+    /// State of the invocation.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum InvocationState {
+        /// Unspecified state.
+        Unspecified = 0,
+        /// The invocation is anomalous.
+        Anomalous = 1,
+        /// The invocation is not anomalous.
+        NotAnomalous = 2,
+    }
+    impl InvocationState {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "INVOCATION_STATE_UNSPECIFIED",
+                Self::Anomalous => "INVOCATION_STATE_ANOMALOUS",
+                Self::NotAnomalous => "INVOCATION_STATE_NOT_ANOMALOUS",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "INVOCATION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "INVOCATION_STATE_ANOMALOUS" => Some(Self::Anomalous),
+                "INVOCATION_STATE_NOT_ANOMALOUS" => Some(Self::NotAnomalous),
+                _ => None,
+            }
+        }
+    }
+}
+/// Request to get the details of a specific analyzed invocation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetAnalyzedInvocationRequest {
+    /// Required. The name of the AnalyzedInvocation resource.
+    /// Format:
+    /// `projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}/analyzedInvocations/{analyzed_invocation}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Request to list analyzed invocations.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListAnalyzedInvocationsRequest {
+    /// Required. The parent AnalyzedSession resource.
+    /// Format:
+    /// `projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The maximum number of analyzed invocations to return.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A page token, received from a previous `ListAnalyzedInvocations`
+    /// call.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// Response to list analyzed invocations.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAnalyzedInvocationsResponse {
+    /// The list of analyzed invocations.
+    #[prost(message, repeated, tag = "1")]
+    pub analyzed_invocations: ::prost::alloc::vec::Vec<AnalyzedInvocation>,
+    /// A token to retrieve the next page of results.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request to aggregate AnalyzedSessions across one or more MonitoredAgents.
+/// Use the `-` wildcard in the monitored_agent segment of the parent to
+/// aggregate across all MonitoredAgents in the location.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AggregateAnalyzedSessionsRequest {
+    /// Required. The parent MonitoredAgent resource. Use the `-` wildcard
+    /// for the monitored_agent segment to aggregate across multiple agents in the
+    /// location.
+    /// Format:
+    /// `projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Filter expression restricting which AnalyzedSessions are included
+    /// in the aggregation. Supports a subset of the
+    /// `ListAnalyzedSessionsRequest.filter` grammar: a closed `detection_time`
+    /// window with both bounds required. The `severity` clause is not supported
+    /// here. If empty, the aggregation covers the last 3 days.
+    ///
+    /// Example:
+    ///
+    /// ```text,
+    /// detection_time >= "2024-01-01T00:00:00Z" AND detection_time <=
+    /// "2024-01-08T00:00:00Z"
+    /// ```
+    #[prost(string, tag = "2")]
+    pub filter: ::prost::alloc::string::String,
+    /// Optional. The standard list page size. The maximum value is 100; values
+    /// above 100 will be coerced to 100. If unspecified, at most 10
+    /// MonitoredAgents will be returned.
+    #[prost(int32, tag = "3")]
+    pub page_size: i32,
+    /// Optional. The standard list page token.
+    #[prost(string, tag = "4")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// Contains aggregated AnalyzedSession statistics, grouped by MonitoredAgent.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AggregateAnalyzedSessionsResponse {
+    /// Aggregated statistics — exactly one entry per unique MonitoredAgent
+    /// matched by the request.
+    #[prost(message, repeated, tag = "1")]
+    pub agent_aggregates: ::prost::alloc::vec::Vec<
+        aggregate_analyzed_sessions_response::AgentAggregate,
+    >,
+    /// Overall summary across every MonitoredAgent included in the response.
+    #[prost(message, optional, tag = "2")]
+    pub summary: ::core::option::Option<list_analyzed_sessions_response::ViewSummary>,
+    /// A token, which can be sent as `page_token` to retrieve the next page.
+    /// If this field is omitted, there are no subsequent pages.
+    #[prost(string, tag = "3")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `AggregateAnalyzedSessionsResponse`.
+pub mod aggregate_analyzed_sessions_response {
+    /// Contains aggregated statistics for one MonitoredAgent.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
+    pub struct AgentAggregate {
+        /// The MonitoredAgent resource name.
+        /// Format:
+        /// `projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}`
+        #[prost(string, tag = "1")]
+        pub monitored_agent: ::prost::alloc::string::String,
+        /// The resource name or identifier of the agent. Matches
+        /// `AgentResource.agent` on the corresponding `MonitoredAgent`, so the
+        /// format depends on that agent's `AgentResource.agent_type`. For the
+        /// format of each agent type, see
+        /// \[AgentResource.agent\]\[google.cloud.aiplatform.v1.AgentResource.agent\].
+        #[prost(string, tag = "2")]
+        pub agent_resource_name: ::prost::alloc::string::String,
+        /// Output only. The human-readable display name of the MonitoredAgent.
+        #[prost(string, tag = "7")]
+        pub agent_display_name: ::prost::alloc::string::String,
+        /// Output only. The enablement state of the MonitoredAgent (for example,
+        /// ACTIVE, DISABLED, or ENABLING).
+        #[prost(enumeration = "super::monitored_agent::EnablementState", tag = "8")]
+        pub agent_status: i32,
+        /// Output only. The region of the agent, in the same form as
+        /// `AgentResource.location` (for example, `us-central1`). Empty when the
+        /// agent is not enrolled or its location is unknown.
+        #[prost(string, tag = "9")]
+        pub location: ::prost::alloc::string::String,
+        /// Output only. The runtime the agent is hosted on (for example,
+        /// `CLOUD_RUN_SERVICE`).
+        ///
+        /// `AGENT_TYPE_UNSPECIFIED` means the runtime is unknown to this service,
+        /// which is distinct from `AGENT_TYPE_OTHER` (known, and not one of the
+        /// other enumerated runtimes).
+        #[prost(enumeration = "super::agent_resource::AgentType", tag = "10")]
+        pub agent_type: i32,
+        /// The number of analyzed sessions for this agent matched by the request.
+        #[prost(int32, tag = "3")]
+        pub total_sessions_count: i32,
+        /// The number of anomalous (SESSION_STATE_FLAGGED) sessions for this agent.
+        #[prost(int32, tag = "4")]
+        pub anomalous_sessions_count: i32,
+        /// The latest session update_time observed for this agent.
+        #[prost(message, optional, tag = "5")]
+        pub latest_session_time: ::core::option::Option<::prost_types::Timestamp>,
+        /// Map of severity level (string representation of Severity) to detector
+        /// summaries aggregated across all sessions for this agent.
+        /// The key is the string representation of Severity enum:
+        /// "SEVERITY_UNSPECIFIED", "SEVERITY_CRITICAL", "SEVERITY_HIGH",
+        /// "SEVERITY_MEDIUM", "SEVERITY_LOW".
+        #[prost(map = "string, message", tag = "6")]
+        pub severities: ::std::collections::HashMap<
+            ::prost::alloc::string::String,
+            super::analyzed_session::SeveritySummary,
+        >,
+    }
+}
+/// The view options for AnalyzedSession.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum AnalyzedSessionView {
+    /// The default view: BASIC.
+    Unspecified = 0,
+    /// Includes every `AnalyzedSession` field except `assessment`.
+    Basic = 1,
+    /// Includes all fields, including the detailed `assessment`.
+    /// \[AgentAnomalyDetectionService.ListAnalyzedSessions\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.ListAnalyzedSessions\]
+    /// omits `assessment` in every view. To get it, call
+    /// \[AgentAnomalyDetectionService.GetAnalyzedSession\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.GetAnalyzedSession\]
+    /// with this view.
+    Full = 2,
+}
+impl AnalyzedSessionView {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ANALYZED_SESSION_VIEW_UNSPECIFIED",
+            Self::Basic => "ANALYZED_SESSION_VIEW_BASIC",
+            Self::Full => "ANALYZED_SESSION_VIEW_FULL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ANALYZED_SESSION_VIEW_UNSPECIFIED" => Some(Self::Unspecified),
+            "ANALYZED_SESSION_VIEW_BASIC" => Some(Self::Basic),
+            "ANALYZED_SESSION_VIEW_FULL" => Some(Self::Full),
+            _ => None,
+        }
+    }
+}
+/// Severity levels available for Agent Anomaly Detection findings.
+/// Numeric values are ordered ascending by severity, so comparisons such as
+/// `severity >= SEVERITY_HIGH` behave as expected.
+/// Additional values may be added in the future.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum Severity {
+    /// Unspecified severity.
+    Unspecified = 0,
+    /// Low severity.
+    Low = 1,
+    /// Medium severity.
+    Medium = 2,
+    /// High severity.
+    High = 3,
+    /// Critical severity.
+    Critical = 4,
+}
+impl Severity {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SEVERITY_UNSPECIFIED",
+            Self::Low => "SEVERITY_LOW",
+            Self::Medium => "SEVERITY_MEDIUM",
+            Self::High => "SEVERITY_HIGH",
+            Self::Critical => "SEVERITY_CRITICAL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SEVERITY_UNSPECIFIED" => Some(Self::Unspecified),
+            "SEVERITY_LOW" => Some(Self::Low),
+            "SEVERITY_MEDIUM" => Some(Self::Medium),
+            "SEVERITY_HIGH" => Some(Self::High),
+            "SEVERITY_CRITICAL" => Some(Self::Critical),
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod agent_anomaly_detection_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// A service for managing Agent Anomaly Detection for monitored agents.
+    #[derive(Debug, Clone)]
+    pub struct AgentAnomalyDetectionServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl AgentAnomalyDetectionServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> AgentAnomalyDetectionServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::Body>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> AgentAnomalyDetectionServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::Body>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            AgentAnomalyDetectionServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        /// Gets the details of a specific AgentAnomalyDetectionScope.
+        pub async fn get_agent_anomaly_detection_scope(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetAgentAnomalyDetectionScopeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::AgentAnomalyDetectionScope>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/GetAgentAnomalyDetectionScope",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "GetAgentAnomalyDetectionScope",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets the details of a specific MonitoredAgent.
+        pub async fn get_monitored_agent(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetMonitoredAgentRequest>,
+        ) -> std::result::Result<tonic::Response<super::MonitoredAgent>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/GetMonitoredAgent",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "GetMonitoredAgent",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists MonitoredAgents in a specific Location.
+        pub async fn list_monitored_agents(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListMonitoredAgentsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListMonitoredAgentsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/ListMonitoredAgents",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "ListMonitoredAgents",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Enables a specific MonitoredAgent.
+        pub async fn enable_monitored_agent(
+            &mut self,
+            request: impl tonic::IntoRequest<super::EnableMonitoredAgentRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/EnableMonitoredAgent",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "EnableMonitoredAgent",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Disables a specific MonitoredAgent.
+        pub async fn disable_monitored_agent(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DisableMonitoredAgentRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/DisableMonitoredAgent",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "DisableMonitoredAgent",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Deletes a specific AgentAnomalyDetectionScope.
+        pub async fn delete_agent_anomaly_detection_scope(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::DeleteAgentAnomalyDetectionScopeRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/DeleteAgentAnomalyDetectionScope",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "DeleteAgentAnomalyDetectionScope",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Creates a new AgentAnomalyDetectionScope.
+        pub async fn create_agent_anomaly_detection_scope(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::CreateAgentAnomalyDetectionScopeRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/CreateAgentAnomalyDetectionScope",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "CreateAgentAnomalyDetectionScope",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists AgentAnomalyDetectionScopes in a Location.
+        pub async fn list_agent_anomaly_detection_scopes(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ListAgentAnomalyDetectionScopesRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ListAgentAnomalyDetectionScopesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/ListAgentAnomalyDetectionScopes",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "ListAgentAnomalyDetectionScopes",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists AnalyzedSessions in a MonitoredAgent.
+        pub async fn list_analyzed_sessions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListAnalyzedSessionsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListAnalyzedSessionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/ListAnalyzedSessions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "ListAnalyzedSessions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets the details of a specific AnalyzedSession.
+        pub async fn get_analyzed_session(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetAnalyzedSessionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::AnalyzedSession>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/GetAnalyzedSession",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "GetAnalyzedSession",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists AnalyzedInvocations in a MonitoredAgent's AnalyzedSession.
+        pub async fn list_analyzed_invocations(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListAnalyzedInvocationsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListAnalyzedInvocationsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/ListAnalyzedInvocations",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "ListAnalyzedInvocations",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets the details of a specific AnalyzedInvocation.
+        pub async fn get_analyzed_invocation(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetAnalyzedInvocationRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::AnalyzedInvocation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/GetAnalyzedInvocation",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "GetAnalyzedInvocation",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Aggregates AnalyzedSessions across MonitoredAgents.
+        ///
+        /// To aggregate across all MonitoredAgents in a
+        /// location, use the following format for the parent field:
+        /// `projects/{project}/locations/{location}/monitoredAgents/-`
+        pub async fn aggregate_analyzed_sessions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::AggregateAnalyzedSessionsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::AggregateAnalyzedSessionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/AggregateAnalyzedSessions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "AggregateAnalyzedSessions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Clears (purges) the trained model artifacts derived from a MonitoredAgent's
+        /// data. The purged model is rebuilt by the next scheduled training run.
+        ///
+        /// To clear every MonitoredAgent in a location's scope, use the `-` wildcard
+        /// agent segment for the name field:
+        /// `projects/{project}/locations/{location}/monitoredAgents/-`
+        ///
+        /// This is the on-demand data-deletion path for customers who have deleted the
+        /// underlying logs / observability data a model was trained on. It deletes
+        /// only the derived model artifacts (it does NOT delete the scope or stop
+        /// monitoring). To stop monitoring an agent entirely, disable it via
+        /// DisableMonitoredAgent.
+        pub async fn clear_training_data(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ClearTrainingDataRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/ClearTrainingData",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "ClearTrainingData",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
 /// References an API call. It contains more information about long running
 /// operation and Jobs that are triggered by the API call.
 #[allow(clippy::all)]
@@ -382,19 +2163,6 @@ pub struct CompletionStats {
     /// batch prediction.
     #[prost(int64, tag = "5")]
     pub successful_forecast_point_count: i64,
-}
-/// Represents a customer-managed encryption key spec that can be applied to
-/// a top-level resource.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct EncryptionSpec {
-    /// Required. The Cloud KMS resource identifier of the customer managed
-    /// encryption key used to protect a resource. Has the form:
-    /// `projects/my-project/locations/my-region/keyRings/my-kr/cryptoKeys/my-key`.
-    /// The key needs to be in the same region as where the compute resource is
-    /// created.
-    #[prost(string, tag = "1")]
-    pub kms_key_name: ::prost::alloc::string::String,
 }
 /// Metadata describing the Model's input and output for explanation.
 #[allow(clippy::all)]
@@ -1491,7 +3259,7 @@ pub struct Attribution {
     /// output_index list is the same as the number of dimensions of the output.
     /// The i-th element in output_index is the element index of the i-th dimension
     /// of the output vector. Indices start from 0.
-    #[prost(int32, repeated, packed = "false", tag = "4")]
+    #[prost(int32, repeated, tag = "4")]
     pub output_index: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The display name of the output identified by
     /// \[output_index\]\[google.cloud.aiplatform.v1.Attribution.output_index\]. For
@@ -2727,12 +4495,7 @@ pub struct Model {
     /// \[supported_input_storage_formats\]\[google.cloud.aiplatform.v1.Model.supported_input_storage_formats\]
     /// and
     /// \[supported_output_storage_formats\]\[google.cloud.aiplatform.v1.Model.supported_output_storage_formats\].
-    #[prost(
-        enumeration = "model::DeploymentResourcesType",
-        repeated,
-        packed = "false",
-        tag = "10"
-    )]
+    #[prost(enumeration = "model::DeploymentResourcesType", repeated, tag = "10")]
     pub supported_deployment_resources_types: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The formats this Model supports in
     /// \[BatchPredictionJob.input_config\]\[google.cloud.aiplatform.v1.BatchPredictionJob.input_config\].
@@ -2953,12 +4716,7 @@ pub mod model {
         #[prost(string, tag = "1")]
         pub id: ::prost::alloc::string::String,
         /// Output only. The content of this Model that may be exported.
-        #[prost(
-            enumeration = "export_format::ExportableContent",
-            repeated,
-            packed = "false",
-            tag = "2"
-        )]
+        #[prost(enumeration = "export_format::ExportableContent", repeated, tag = "2")]
         pub exportable_contents: ::prost::alloc::vec::Vec<i32>,
     }
     /// Nested message and enum types in `ExportFormat`.
@@ -6586,12 +8344,7 @@ pub struct GenerationConfig {
     /// response that includes all the specified modalities. For example, if this
     /// is set to `\[TEXT, IMAGE\]`, the response will include both text and an
     /// image.
-    #[prost(
-        enumeration = "generation_config::Modality",
-        repeated,
-        packed = "false",
-        tag = "21"
-    )]
+    #[prost(enumeration = "generation_config::Modality", repeated, tag = "21")]
     pub response_modalities: ::prost::alloc::vec::Vec<i32>,
     /// Optional. The token resolution at which input media content is sampled.
     /// This is used to control the trade-off between the quality of the response
@@ -9459,33 +11212,6 @@ pub struct DatasetVersion {
     /// Output only. Reserved for future use.
     #[prost(bool, tag = "11")]
     pub satisfies_pzi: bool,
-}
-/// Generic Metadata shared by all operations.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GenericOperationMetadata {
-    /// Output only. Partial failures encountered.
-    /// E.g. single files that couldn't be read.
-    /// This field should never exceed 20 entries.
-    /// Status details field will contain standard Google Cloud error details.
-    #[prost(message, repeated, tag = "1")]
-    pub partial_failures: ::prost::alloc::vec::Vec<super::super::super::rpc::Status>,
-    /// Output only. Time when the operation was created.
-    #[prost(message, optional, tag = "2")]
-    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
-    /// Output only. Time when the operation was updated for the last time.
-    /// If the operation has finished (successfully or not), this is the finish
-    /// time.
-    #[prost(message, optional, tag = "3")]
-    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
-}
-/// Details of operations that perform deletes of any entities.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct DeleteOperationMetadata {
-    /// The common part of the operation metadata.
-    #[prost(message, optional, tag = "1")]
-    pub generic_metadata: ::core::option::Option<GenericOperationMetadata>,
 }
 /// Request message for
 /// \[DatasetService.CreateDataset\]\[google.cloud.aiplatform.v1.DatasetService.CreateDataset\].
@@ -13034,12 +14760,7 @@ pub mod evaluate_instances_request {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Metric {
     /// Optional. The aggregation metrics to use.
-    #[prost(
-        enumeration = "metric::AggregationMetric",
-        repeated,
-        packed = "false",
-        tag = "1"
-    )]
+    #[prost(enumeration = "metric::AggregationMetric", repeated, tag = "1")]
     pub aggregation_metrics: ::prost::alloc::vec::Vec<i32>,
     /// The spec for the metric.
     /// It would be either a pre-defined metric, or a inline metric spec.
@@ -18066,7 +19787,7 @@ pub mod nearest_neighbor_query {
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct Embedding {
         /// Optional. Individual value in the embedding.
-        #[prost(float, repeated, packed = "false", tag = "1")]
+        #[prost(float, repeated, tag = "1")]
         pub value: ::prost::alloc::vec::Vec<f32>,
     }
     /// String filter is used to search a subset of the entities by using boolean
@@ -21940,7 +23661,7 @@ pub struct SupervisedTuningDataStats {
     pub total_truncated_example_count: i64,
     /// Output only. A partial sample of the indices (starting from 1) of the
     /// dropped examples.
-    #[prost(int64, repeated, packed = "false", tag = "11")]
+    #[prost(int64, repeated, tag = "11")]
     pub truncated_example_indices: ::prost::alloc::vec::Vec<i64>,
     /// Output only. For each index in `truncated_example_indices`, the user-facing
     /// reason why the example was dropped.
@@ -23001,7 +24722,7 @@ pub mod study_spec {
             /// The list should be in increasing order and at least 1e-10 apart.
             /// For instance, this parameter might have possible settings of 1.5, 2.5,
             /// and 4.0. This list should not contain more than 1,000 values.
-            #[prost(double, repeated, packed = "false", tag = "1")]
+            #[prost(double, repeated, tag = "1")]
             pub values: ::prost::alloc::vec::Vec<f64>,
             /// A default value for a `DISCRETE` parameter that is assumed to be a
             /// relatively good starting point.  Unset value signals that there is no
@@ -23040,7 +24761,7 @@ pub mod study_spec {
                 /// All values must exist in `discrete_value_spec` of parent parameter.
                 ///
                 /// The Epsilon of the value matching is 1e-10.
-                #[prost(double, repeated, packed = "false", tag = "1")]
+                #[prost(double, repeated, tag = "1")]
                 pub values: ::prost::alloc::vec::Vec<f64>,
             }
             /// Represents the spec to match integer values from parent parameter.
@@ -23049,7 +24770,7 @@ pub mod study_spec {
             pub struct IntValueCondition {
                 /// Required. Matches values of the parent parameter of 'INTEGER' type.
                 /// All values must lie in `integer_value_spec` of parent parameter.
-                #[prost(int64, repeated, packed = "false", tag = "1")]
+                #[prost(int64, repeated, tag = "1")]
                 pub values: ::prost::alloc::vec::Vec<i64>,
             }
             /// Represents the spec to match categorical values from parent parameter.
@@ -23730,7 +25451,7 @@ pub struct IndexDatapoint {
     pub datapoint_id: ::prost::alloc::string::String,
     /// Required. Feature embedding vector for dense index. An array of numbers
     /// with the length of \[NearestNeighborSearchConfig.dimensions\].
-    #[prost(float, repeated, packed = "false", tag = "2")]
+    #[prost(float, repeated, tag = "2")]
     pub feature_vector: ::prost::alloc::vec::Vec<f32>,
     /// Optional. Feature embedding vector for sparse index.
     #[prost(message, optional, tag = "7")]
@@ -23762,11 +25483,11 @@ pub mod index_datapoint {
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct SparseEmbedding {
         /// Required. The list of embedding values of the sparse vector.
-        #[prost(float, repeated, packed = "false", tag = "1")]
+        #[prost(float, repeated, tag = "1")]
         pub values: ::prost::alloc::vec::Vec<f32>,
         /// Required. The list of indexes for the embedding values of the sparse
         /// vector.
-        #[prost(int64, repeated, packed = "false", tag = "2")]
+        #[prost(int64, repeated, tag = "2")]
         pub dimensions: ::prost::alloc::vec::Vec<i64>,
     }
     /// Restriction of a datapoint which describe its attributes(tokens) from each
@@ -40328,8 +42049,19 @@ pub struct ReasoningEngineSpec {
     /// Optional. The service account that the Reasoning Engine artifact runs as.
     /// It should have "roles/storage.objectViewer" for reading the user project's
     /// Cloud Storage and "roles/aiplatform.user" for using Vertex extensions. If
-    /// not specified, the Vertex AI Reasoning Engine Service Agent in the project
-    /// will be used.
+    /// not specified and `identity_type` is not `AGENT_IDENTITY`, the default
+    /// Vertex AI Reasoning Engine Service Agent in the project will be used.
+    ///
+    /// WARNING: The default Vertex AI Reasoning Engine Service Agent
+    /// (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`)
+    /// is shared across all Reasoning Engines in the project that do not specify
+    /// an isolated identity or custom service account. Any permissions or secrets
+    /// granted to it can be accessed by any principal permitted to deploy or
+    /// update agents in the project (even without using `secret_env`, by calling
+    /// APIs directly from agent code). For sensitive resources such as Secret
+    /// Manager secrets, use `identity_type = AGENT_IDENTITY` (restricting
+    /// `aiplatform.reasoningEngines.update` access to that engine) or a dedicated
+    /// custom `service_account`.
     #[prost(string, optional, tag = "1")]
     pub service_account: ::core::option::Option<::prost::alloc::string::String>,
     /// Optional. User provided package spec of the ReasoningEngine.
@@ -40356,6 +42088,17 @@ pub struct ReasoningEngineSpec {
     /// specified, the `service_account` field will be used if set, otherwise the
     /// default Vertex AI Reasoning Engine Service Agent in the project will be
     /// used.
+    ///
+    /// WARNING: The default Vertex AI Reasoning Engine Service Agent
+    /// (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`)
+    /// is shared across all Reasoning Engines in the project that do not specify
+    /// an isolated identity or custom service account. Any permissions or secrets
+    /// granted to it can be accessed by any principal permitted to deploy or
+    /// update agents in the project (even without using `secret_env`, by calling
+    /// APIs directly from agent code). Prefer `AGENT_IDENTITY` (and restrict
+    /// `aiplatform.reasoningEngines.update` permissions on the engine) or a
+    /// dedicated custom `service_account` when granting access to sensitive
+    /// resources such as Secret Manager secrets.
     #[prost(enumeration = "reasoning_engine_spec::IdentityType", tag = "12")]
     pub identity_type: i32,
     /// Optional. Configuration for building container image.
@@ -40400,11 +42143,33 @@ pub mod reasoning_engine_spec {
         /// UpdateReasoningEngine API.
         #[prost(message, repeated, tag = "1")]
         pub env: ::prost::alloc::vec::Vec<super::EnvVar>,
-        /// Optional. Environment variables where the value is a secret in Cloud
-        /// Secret Manager.
-        /// To use this feature, add 'Secret Manager Secret Accessor' role
-        /// (roles/secretmanager.secretAccessor) to AI Platform Reasoning Engine
-        /// Service Agent.
+        /// Optional. Environment variables where the value is a secret in Secret
+        /// Manager. Secrets must be global secrets in the same project as the
+        /// Reasoning Engine.
+        ///
+        /// At startup (and during deployment validation for service-account-based
+        /// deployments), the Reasoning Engine accesses the referenced secrets using
+        /// its configured runtime identity. Grant the Secret Manager Secret Accessor
+        /// role (`roles/secretmanager.secretAccessor`) on the specific secret to an
+        /// isolated per-agent identity (`identity_type = AGENT_IDENTITY`) or a
+        /// dedicated custom `service_account`. When using `AGENT_IDENTITY`, create
+        /// the Reasoning Engine first without `secret_env`, grant access to its
+        /// provisioned agent identity (prepend `principal://` to the
+        /// `effective_identity` value returned by the SDK/CLI, e.g.,
+        /// `principal://agents.global...`), and then update the Reasoning Engine to
+        /// add `secret_env`.
+        ///
+        /// WARNING: Avoid granting secret access to the default Vertex AI Reasoning
+        /// Engine Service Agent
+        /// (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`).
+        /// That service agent is shared across all Reasoning Engines in the project
+        /// that do not specify an isolated identity or custom service account, so
+        /// any principal with permission to deploy or update agents in the project
+        /// can access secrets granted to it (including without `secret_env`, by
+        /// calling Secret Manager directly from agent code). Note also that any
+        /// principal with `aiplatform.reasoningEngines.update` permission on an
+        /// `AGENT_IDENTITY` engine can run code as that agent's identity; restrict
+        /// update permissions accordingly.
         #[prost(message, repeated, tag = "2")]
         pub secret_env: ::prost::alloc::vec::Vec<super::SecretEnvVar>,
         /// Optional. Configuration for PSC-I.
@@ -40444,7 +42209,7 @@ pub mod reasoning_engine_spec {
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct SourceCodeSpec {
         /// Specifies where the source code is located.
-        #[prost(oneof = "source_code_spec::Source", tags = "1, 3")]
+        #[prost(oneof = "source_code_spec::Source", tags = "1, 3, 6")]
         pub source: ::core::option::Option<source_code_spec::Source>,
         /// Specifies the language-specific configuration for building and running
         /// the code.
@@ -40505,6 +42270,22 @@ pub mod reasoning_engine_spec {
             #[prost(message, optional, tag = "1")]
             pub config: ::core::option::Option<DeveloperConnectConfig>,
         }
+        /// Specifies source code to be fetched from a public Git repository.
+        #[allow(clippy::all)]
+        #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+        pub struct GitSource {
+            /// Required. The HTTPS URL of the public Git repository to clone.
+            #[prost(string, tag = "1")]
+            pub url: ::prost::alloc::string::String,
+            /// Optional. Directory, relative to the source root, in which to run the
+            /// build.
+            #[prost(string, tag = "2")]
+            pub dir: ::prost::alloc::string::String,
+            /// Required. The revision to fetch from the Git repository: a branch, a
+            /// tag, or a full commit SHA. Abbreviated commit SHAs are not supported.
+            #[prost(string, tag = "3")]
+            pub revision: ::prost::alloc::string::String,
+        }
         /// Specification for running a Python application from source.
         #[allow(clippy::all)]
         #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -40542,6 +42323,9 @@ pub mod reasoning_engine_spec {
             /// Source code is in a Git repository managed by Developer Connect.
             #[prost(message, tag = "3")]
             DeveloperConnectSource(DeveloperConnectSource),
+            /// Source code is in a public Git repository.
+            #[prost(message, tag = "6")]
+            GitSource(GitSource),
         }
         /// Specifies the language-specific configuration for building and running
         /// the code.
@@ -40604,13 +42388,24 @@ pub mod reasoning_engine_spec {
     pub enum IdentityType {
         /// Default value. Use a custom service account if the `service_account`
         /// field is set, otherwise use the default Vertex AI Reasoning Engine
-        /// Service Agent in the project. Same behavior as SERVICE_ACCOUNT.
+        /// Service Agent in the project. Same behavior as `SERVICE_ACCOUNT`.
+        ///
+        /// WARNING: The default service agent is shared across all Reasoning
+        /// Engines in the project that do not specify an isolated identity or
+        /// custom service account; see `identity_type` for security guidance.
         Unspecified = 0,
         /// Use a custom service account if the `service_account` field is set,
         /// otherwise use the default Vertex AI Reasoning Engine Service Agent in the
         /// project.
+        ///
+        /// WARNING: The default service agent is shared across all Reasoning
+        /// Engines in the project that do not specify an isolated identity or
+        /// custom service account; see `identity_type` for security guidance.
         ServiceAccount = 2,
         /// Use Agent Identity. The `service_account` field must not be set.
+        /// Restrict `aiplatform.reasoningEngines.update` permissions on the engine
+        /// because any principal permitted to update it can run code as its
+        /// identity.
         AgentIdentity = 3,
     }
     impl IdentityType {
@@ -42027,6 +43822,472 @@ pub mod schedule_service_client {
                     GrpcMethod::new(
                         "google.cloud.aiplatform.v1.ScheduleService",
                         "UpdateSchedule",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+/// Represents a governance policy applied to a specific Agent and optionally
+/// a specific Tool within that Agent.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SemanticGovernancePolicy {
+    /// Identifier. Resource name of the SemanticGovernancePolicy.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. Timestamp when this SemanticGovernancePolicy was created.
+    #[prost(message, optional, tag = "2")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Timestamp when this SemanticGovernancePolicy was last updated.
+    #[prost(message, optional, tag = "3")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Optional. Used to perform consistent read-modify-write transactions.
+    /// If provided, the request will only succeed if the etag matches the current
+    /// value. Otherwise, an ABORTED error will be returned.
+    #[prost(string, tag = "4")]
+    pub etag: ::prost::alloc::string::String,
+    /// Optional. The user-defined name of the SemanticGovernancePolicy.
+    #[prost(string, tag = "5")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Optional. The description of the SemanticGovernancePolicy.
+    #[prost(string, tag = "6")]
+    pub description: ::prost::alloc::string::String,
+    /// Required. The natural language constraint of the SemanticGovernancePolicy.
+    #[prost(string, tag = "7")]
+    pub natural_language_constraint: ::prost::alloc::string::String,
+    /// Required. The name of the agent in Agent Registry that is affected by this
+    /// policy. Format: `projects/{project}/locations/{location}/agents/{agent}`
+    #[prost(string, tag = "8")]
+    pub agent: ::prost::alloc::string::String,
+    /// Optional. The McpTools that are affected by this policy.
+    #[prost(message, repeated, tag = "9")]
+    pub mcp_tools: ::prost::alloc::vec::Vec<semantic_governance_policy::McpTool>,
+    /// Output only. Represents the principal of the agent, used by the Policy
+    /// Decision Point (PDP) for governance checks. For more information, see
+    /// <https://docs.cloud.google.com/agent-builder/agent-engine/agent-identity>
+    ///
+    /// Format:
+    /// `principal://TRUST_DOMAIN/NAMESPACE/AGENT_NAME`
+    ///
+    /// Example:
+    /// `principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID`
+    #[prost(string, tag = "10")]
+    pub agent_identity: ::prost::alloc::string::String,
+    /// Optional. Settings for customizing the agent's response to end users when
+    /// this policy is evaluated, such as messages displayed when the policy
+    /// denies a request.
+    #[prost(message, optional, tag = "12")]
+    pub agent_response_customization: ::core::option::Option<AgentResponseCustomization>,
+}
+/// Nested message and enum types in `SemanticGovernancePolicy`.
+pub mod semantic_governance_policy {
+    /// Represents a governance policy applied to MCP tools used by an Agent.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct McpTool {
+        /// Required. The resource name of the McpServer in Agent Registry that is
+        /// affected by this policy. Format:
+        /// `projects/{project}/locations/{location}/mcpServers/{mcp_server}`
+        #[prost(string, tag = "1")]
+        pub mcp_server: ::prost::alloc::string::String,
+        /// Required. The resource names of the tools used by the Agent that is
+        /// affected by this policy. Currently, exactly one tool must be specified.
+        #[prost(string, repeated, tag = "2")]
+        pub tools: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    }
+}
+/// Request message for
+/// SemanticGovernancePolicyService.CreateSemanticGovernancePolicy.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateSemanticGovernancePolicyRequest {
+    /// Required. The resource name of the Location into which to create the
+    /// SemanticGovernancePolicy. Format: `projects/{project}/locations/{location}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. The SemanticGovernancePolicy to create.
+    #[prost(message, optional, tag = "2")]
+    pub semantic_governance_policy: ::core::option::Option<SemanticGovernancePolicy>,
+    /// Required. The ID to use for the SemanticGovernancePolicy, which will become
+    /// the final component of the SemanticGovernancePolicy's resource name.
+    ///
+    /// This value may be up to 63 characters, and valid characters are
+    /// `\[a-z0-9-\]`. The first character cannot be a number or hyphen. The last
+    /// character must be a letter or a number.
+    #[prost(string, tag = "3")]
+    pub semantic_governance_policy_id: ::prost::alloc::string::String,
+}
+/// Request message for
+/// SemanticGovernancePolicyService.GetSemanticGovernancePolicy.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetSemanticGovernancePolicyRequest {
+    /// Required. The name of the SemanticGovernancePolicy resource.
+    /// Format:
+    /// `projects/{project}/locations/{location}/semanticGovernancePolicies/{semantic_governance_policy}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Request message for
+/// SemanticGovernancePolicyService.ListSemanticGovernancePolicies.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListSemanticGovernancePoliciesRequest {
+    /// Required. The resource name of the Location from which to list the
+    /// SemanticGovernancePolicies. Format:
+    /// `projects/{project}/locations/{location}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The list page size. If zero, a default page size of 10 is used.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. The standard list page token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// Response message for
+/// SemanticGovernancePolicyService.ListSemanticGovernancePolicies.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSemanticGovernancePoliciesResponse {
+    /// The list of SemanticGovernancePolicies.
+    #[prost(message, repeated, tag = "1")]
+    pub semantic_governance_policies: ::prost::alloc::vec::Vec<SemanticGovernancePolicy>,
+    /// A token to retrieve the next page of results.
+    /// Pass to
+    /// \[ListSemanticGovernancePoliciesRequest.page_token\]\[google.cloud.aiplatform.v1.ListSemanticGovernancePoliciesRequest.page_token\]
+    /// to obtain that page.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request message for
+/// SemanticGovernancePolicyService.UpdateSemanticGovernancePolicy.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateSemanticGovernancePolicyRequest {
+    /// Required. The SemanticGovernancePolicy to update.
+    ///
+    /// The SemanticGovernancePolicy's `name` field is used to identify the
+    /// SemanticGovernancePolicy to update. Format:
+    /// `projects/{project}/locations/{location}/semanticGovernancePolicies/{semantic_governance_policy}`
+    #[prost(message, optional, tag = "1")]
+    pub semantic_governance_policy: ::core::option::Option<SemanticGovernancePolicy>,
+    /// Optional. `update_mask` is used to specify the fields to be overwritten in
+    /// the SemanticGovernancePolicy resource by the update. The fields specified
+    /// in the `update_mask` are relative to the resource, not the full request. A
+    /// field will be overwritten if it is in the mask. If the mask is not present,
+    /// then all fields that are populated in the request message will be
+    /// overwritten. Set the `update_mask` to `*` to override all fields.
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// Request message for
+/// SemanticGovernancePolicyService.DeleteSemanticGovernancePolicy.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteSemanticGovernancePolicyRequest {
+    /// Required. The name of the SemanticGovernancePolicy resource to be deleted.
+    /// Format:
+    /// `projects/{project}/locations/{location}/semanticGovernancePolicies/{semantic_governance_policy}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. The etag of the SemanticGovernancePolicy.
+    /// If an etag is provided and does not match the current etag of the
+    /// SemanticGovernancePolicy, deletion will be blocked and an ABORTED error
+    /// will be returned.
+    #[prost(string, tag = "2")]
+    pub etag: ::prost::alloc::string::String,
+}
+/// Customizes the agent's response to the end user when a
+/// `SemanticGovernancePolicy` is evaluated (for example, with a custom message
+/// shown on denial).
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AgentResponseCustomization {
+    /// Optional. Custom message shown to the end user when the policy check
+    /// results in a denial. Use this to explain the rationale to the user.
+    /// Max 1000 characters.
+    #[prost(string, tag = "1")]
+    pub denial_message: ::prost::alloc::string::String,
+}
+/// Runtime operation metadata for
+/// \[SemanticGovernancePolicyService.CreateSemanticGovernancePolicy\]\[google.cloud.aiplatform.v1.SemanticGovernancePolicyService.CreateSemanticGovernancePolicy\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateSemanticGovernancePolicyOperationMetadata {
+    /// The common part of the operation metadata.
+    #[prost(message, optional, tag = "1")]
+    pub generic_metadata: ::core::option::Option<GenericOperationMetadata>,
+}
+/// Runtime operation metadata for
+/// \[SemanticGovernancePolicyService.UpdateSemanticGovernancePolicy\]\[google.cloud.aiplatform.v1.SemanticGovernancePolicyService.UpdateSemanticGovernancePolicy\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateSemanticGovernancePolicyOperationMetadata {
+    /// The common part of the operation metadata.
+    #[prost(message, optional, tag = "1")]
+    pub generic_metadata: ::core::option::Option<GenericOperationMetadata>,
+}
+/// Runtime operation metadata for
+/// \[SemanticGovernancePolicyService.DeleteSemanticGovernancePolicy\]\[google.cloud.aiplatform.v1.SemanticGovernancePolicyService.DeleteSemanticGovernancePolicy\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteSemanticGovernancePolicyOperationMetadata {
+    /// The common part of the operation metadata.
+    #[prost(message, optional, tag = "1")]
+    pub generic_metadata: ::core::option::Option<GenericOperationMetadata>,
+}
+/// Generated client implementations.
+pub mod semantic_governance_policy_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// Manages SemanticGovernancePolicies.
+    /// A SemanticGovernancePolicy is a resource that represents a user-specified
+    /// policy applied to an Agent and optionally a specific Tool within that Agent.
+    #[derive(Debug, Clone)]
+    pub struct SemanticGovernancePolicyServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl SemanticGovernancePolicyServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> SemanticGovernancePolicyServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::Body>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> SemanticGovernancePolicyServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::Body>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            SemanticGovernancePolicyServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        /// Creates a SemanticGovernancePolicy.
+        pub async fn create_semantic_governance_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::CreateSemanticGovernancePolicyRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.SemanticGovernancePolicyService/CreateSemanticGovernancePolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.SemanticGovernancePolicyService",
+                        "CreateSemanticGovernancePolicy",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets a SemanticGovernancePolicy.
+        pub async fn get_semantic_governance_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetSemanticGovernancePolicyRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::SemanticGovernancePolicy>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.SemanticGovernancePolicyService/GetSemanticGovernancePolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.SemanticGovernancePolicyService",
+                        "GetSemanticGovernancePolicy",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists SemanticGovernancePolicies in a given location.
+        pub async fn list_semantic_governance_policies(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ListSemanticGovernancePoliciesRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ListSemanticGovernancePoliciesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.SemanticGovernancePolicyService/ListSemanticGovernancePolicies",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.SemanticGovernancePolicyService",
+                        "ListSemanticGovernancePolicies",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Updates a SemanticGovernancePolicy.
+        pub async fn update_semantic_governance_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::UpdateSemanticGovernancePolicyRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.SemanticGovernancePolicyService/UpdateSemanticGovernancePolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.SemanticGovernancePolicyService",
+                        "UpdateSemanticGovernancePolicy",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Deletes a SemanticGovernancePolicy.
+        pub async fn delete_semantic_governance_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::DeleteSemanticGovernancePolicyRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.SemanticGovernancePolicyService/DeleteSemanticGovernancePolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.SemanticGovernancePolicyService",
+                        "DeleteSemanticGovernancePolicy",
                     ),
                 );
             self.inner.unary(req, path, codec).await

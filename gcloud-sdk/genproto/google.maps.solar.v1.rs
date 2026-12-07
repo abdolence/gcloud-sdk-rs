@@ -27,12 +27,12 @@ pub struct FindClosestBuildingInsightsRequest {
     /// See [launch stage
     /// descriptions](<https://cloud.google.com/maps-platform/terms/launch-stages>)
     /// for more details.
-    #[prost(enumeration = "Experiment", repeated, packed = "false", tag = "5")]
+    #[prost(enumeration = "Experiment", repeated, tag = "5")]
     pub experiments: ::prost::alloc::vec::Vec<i32>,
     /// Optional. A list of
     /// \[additional_insights\]\[google.maps.solar.v1.FindClosestBuildingInsightsRequest.additional_insights\]
     /// to be included in the response.
-    #[prost(enumeration = "AdditionalInsights", repeated, packed = "false", tag = "6")]
+    #[prost(enumeration = "AdditionalInsights", repeated, tag = "6")]
     pub additional_insights: ::prost::alloc::vec::Vec<i32>,
 }
 /// A bounding box in lat/lng coordinates.
@@ -659,7 +659,7 @@ pub struct GetDataLayersRequest {
     /// Terms](<https://cloud.google.com/maps-platform/terms/maps-service-terms>).
     /// See [launch stage descriptions](<https://cloud.google.com/maps-platform/terms/launch-stages>) for more
     /// details.
-    #[prost(enumeration = "Experiment", repeated, packed = "false", tag = "8")]
+    #[prost(enumeration = "Experiment", repeated, tag = "8")]
     pub experiments: ::prost::alloc::vec::Vec<i32>,
 }
 /// Information about the solar potential of a region. The actual data

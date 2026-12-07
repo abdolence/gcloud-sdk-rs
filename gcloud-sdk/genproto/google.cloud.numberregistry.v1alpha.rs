@@ -10,12 +10,7 @@ pub struct IpamAdminScope {
     pub name: ::prost::alloc::string::String,
     /// Required. Add-on platforms that are enabled for this IpamAdminScope. Cloud
     /// Number Registry only discovers the IP addresses from the enabled platforms.
-    #[prost(
-        enumeration = "ipam_admin_scope::AddOnPlatform",
-        repeated,
-        packed = "false",
-        tag = "2"
-    )]
+    #[prost(enumeration = "ipam_admin_scope::AddOnPlatform", repeated, tag = "2")]
     pub enabled_addon_platforms: ::prost::alloc::vec::Vec<i32>,
     /// Required. Administrative scopes enabled for IP address discovery and
     /// management. For example, "organizations/1234567890". Minimum of 1 scope is
@@ -618,7 +613,6 @@ pub struct SearchIpResourcesRequest {
     #[prost(
         enumeration = "search_ip_resources_request::SearchResourceType",
         repeated,
-        packed = "false",
         tag = "7"
     )]
     pub search_resource_types: ::prost::alloc::vec::Vec<i32>,

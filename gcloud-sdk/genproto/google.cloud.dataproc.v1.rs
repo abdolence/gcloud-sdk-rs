@@ -573,6 +573,1419 @@ pub mod autoscaling_policy_service_client {
         }
     }
 }
+/// Specific attempt of an application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ApplicationAttemptInfo {
+    #[prost(string, optional, tag = "1")]
+    pub attempt_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "2")]
+    pub start_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "3")]
+    pub end_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "4")]
+    pub last_updated: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(int64, tag = "5")]
+    pub duration_millis: i64,
+    #[prost(string, optional, tag = "6")]
+    pub spark_user: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(bool, tag = "7")]
+    pub completed: bool,
+    #[prost(string, optional, tag = "8")]
+    pub app_spark_version: ::core::option::Option<::prost::alloc::string::String>,
+    /// Output only. The event log path for the application attempt.
+    #[prost(string, optional, tag = "9")]
+    pub event_log_path: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// High level information corresponding to an application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApplicationInfo {
+    #[prost(string, optional, tag = "1")]
+    pub application_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "2")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(int32, optional, tag = "3")]
+    pub cores_granted: ::core::option::Option<i32>,
+    #[prost(int32, optional, tag = "4")]
+    pub max_cores: ::core::option::Option<i32>,
+    #[prost(int32, optional, tag = "5")]
+    pub cores_per_executor: ::core::option::Option<i32>,
+    #[prost(int32, optional, tag = "6")]
+    pub memory_per_executor_mb: ::core::option::Option<i32>,
+    #[prost(message, repeated, tag = "7")]
+    pub attempts: ::prost::alloc::vec::Vec<ApplicationAttemptInfo>,
+    #[prost(enumeration = "ApplicationContextIngestionStatus", optional, tag = "8")]
+    pub application_context_ingestion_status: ::core::option::Option<i32>,
+    #[prost(enumeration = "QuantileDataStatus", optional, tag = "9")]
+    pub quantile_data_status: ::core::option::Option<i32>,
+}
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SparkRuntimeInfo {
+    #[prost(string, optional, tag = "1")]
+    pub java_version: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "2")]
+    pub java_home: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "3")]
+    pub scala_version: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// Resources used per executor used by the application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ExecutorResourceRequest {
+    #[prost(string, optional, tag = "1")]
+    pub resource_name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(int64, tag = "2")]
+    pub amount: i64,
+    #[prost(string, optional, tag = "3")]
+    pub discovery_script: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "4")]
+    pub vendor: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// Resources used per task created by the application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TaskResourceRequest {
+    #[prost(string, optional, tag = "1")]
+    pub resource_name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(double, tag = "2")]
+    pub amount: f64,
+}
+/// Resource profile that contains information about all the resources required
+/// by executors and tasks.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ResourceProfileInfo {
+    #[prost(int32, tag = "1")]
+    pub resource_profile_id: i32,
+    #[prost(map = "string, message", tag = "2")]
+    pub executor_resources: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ExecutorResourceRequest,
+    >,
+    #[prost(map = "string, message", tag = "3")]
+    pub task_resources: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        TaskResourceRequest,
+    >,
+}
+/// Details about the Environment that the application is running in.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApplicationEnvironmentInfo {
+    #[prost(message, optional, tag = "1")]
+    pub runtime: ::core::option::Option<SparkRuntimeInfo>,
+    #[prost(map = "string, string", tag = "2")]
+    pub spark_properties: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(map = "string, string", tag = "3")]
+    pub hadoop_properties: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(map = "string, string", tag = "4")]
+    pub system_properties: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(map = "string, string", tag = "5")]
+    pub metrics_properties: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(map = "string, string", tag = "6")]
+    pub classpath_entries: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, repeated, tag = "7")]
+    pub resource_profiles: ::prost::alloc::vec::Vec<ResourceProfileInfo>,
+}
+/// Data corresponding to a spark job.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JobData {
+    #[prost(int64, tag = "1")]
+    pub job_id: i64,
+    #[prost(string, optional, tag = "2")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "3")]
+    pub description: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "4")]
+    pub submission_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "5")]
+    pub completion_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(int64, repeated, tag = "6")]
+    pub stage_ids: ::prost::alloc::vec::Vec<i64>,
+    #[prost(string, optional, tag = "7")]
+    pub job_group: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(enumeration = "JobExecutionStatus", tag = "8")]
+    pub status: i32,
+    #[prost(int32, tag = "9")]
+    pub num_tasks: i32,
+    #[prost(int32, tag = "10")]
+    pub num_active_tasks: i32,
+    #[prost(int32, tag = "11")]
+    pub num_completed_tasks: i32,
+    #[prost(int32, tag = "12")]
+    pub num_skipped_tasks: i32,
+    #[prost(int32, tag = "13")]
+    pub num_failed_tasks: i32,
+    #[prost(int32, tag = "14")]
+    pub num_killed_tasks: i32,
+    #[prost(int32, tag = "15")]
+    pub num_completed_indices: i32,
+    #[prost(int32, tag = "16")]
+    pub num_active_stages: i32,
+    #[prost(int32, tag = "17")]
+    pub num_completed_stages: i32,
+    #[prost(int32, tag = "18")]
+    pub num_skipped_stages: i32,
+    #[prost(int32, tag = "19")]
+    pub num_failed_stages: i32,
+    #[prost(map = "string, int32", tag = "20")]
+    pub kill_tasks_summary: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        i32,
+    >,
+    #[prost(int32, repeated, tag = "21")]
+    pub skipped_stages: ::prost::alloc::vec::Vec<i32>,
+    #[prost(int64, optional, tag = "22")]
+    pub sql_execution_id: ::core::option::Option<i64>,
+}
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccumulableInfo {
+    #[prost(int64, optional, tag = "1")]
+    pub accumullable_info_id: ::core::option::Option<i64>,
+    #[prost(string, optional, tag = "2")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "3")]
+    pub update: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "4")]
+    pub value: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// Data related to Jobs page summary
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JobsSummary {
+    /// Spark Application Id
+    #[prost(string, optional, tag = "1")]
+    pub application_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Spark Scheduling mode
+    #[prost(string, optional, tag = "2")]
+    pub scheduling_mode: ::core::option::Option<::prost::alloc::string::String>,
+    /// Number of active jobs
+    #[prost(int32, optional, tag = "3")]
+    pub active_jobs: ::core::option::Option<i32>,
+    /// Number of completed jobs
+    #[prost(int32, optional, tag = "4")]
+    pub completed_jobs: ::core::option::Option<i32>,
+    /// Number of failed jobs
+    #[prost(int32, optional, tag = "5")]
+    pub failed_jobs: ::core::option::Option<i32>,
+    /// Attempts info
+    #[prost(message, repeated, tag = "6")]
+    pub attempts: ::prost::alloc::vec::Vec<ApplicationAttemptInfo>,
+}
+/// Data related to Stages page summary
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StagesSummary {
+    #[prost(string, optional, tag = "1")]
+    pub application_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(int32, optional, tag = "2")]
+    pub num_active_stages: ::core::option::Option<i32>,
+    #[prost(int32, optional, tag = "3")]
+    pub num_completed_stages: ::core::option::Option<i32>,
+    #[prost(int32, optional, tag = "4")]
+    pub num_skipped_stages: ::core::option::Option<i32>,
+    #[prost(int32, optional, tag = "5")]
+    pub num_failed_stages: ::core::option::Option<i32>,
+    #[prost(int32, optional, tag = "6")]
+    pub num_pending_stages: ::core::option::Option<i32>,
+}
+/// Data corresponding to a stage.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StageData {
+    #[prost(enumeration = "StageStatus", tag = "1")]
+    pub status: i32,
+    #[prost(int64, tag = "2")]
+    pub stage_id: i64,
+    #[prost(int32, tag = "3")]
+    pub stage_attempt_id: i32,
+    #[prost(int32, tag = "4")]
+    pub num_tasks: i32,
+    #[prost(int32, tag = "5")]
+    pub num_active_tasks: i32,
+    #[prost(int32, tag = "6")]
+    pub num_complete_tasks: i32,
+    #[prost(int32, tag = "7")]
+    pub num_failed_tasks: i32,
+    #[prost(int32, tag = "8")]
+    pub num_killed_tasks: i32,
+    #[prost(int32, tag = "9")]
+    pub num_completed_indices: i32,
+    #[prost(message, optional, tag = "10")]
+    pub submission_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "11")]
+    pub first_task_launched_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "12")]
+    pub completion_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(string, optional, tag = "13")]
+    pub failure_reason: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "14")]
+    pub stage_metrics: ::core::option::Option<StageMetrics>,
+    #[prost(string, optional, tag = "15")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "16")]
+    pub description: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "17")]
+    pub details: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "18")]
+    pub scheduling_pool: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(int64, repeated, tag = "19")]
+    pub rdd_ids: ::prost::alloc::vec::Vec<i64>,
+    #[prost(message, repeated, tag = "20")]
+    pub accumulator_updates: ::prost::alloc::vec::Vec<AccumulableInfo>,
+    #[prost(map = "int64, message", tag = "21")]
+    pub tasks: ::std::collections::HashMap<i64, TaskData>,
+    #[prost(map = "string, message", tag = "22")]
+    pub executor_summary: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ExecutorStageSummary,
+    >,
+    #[prost(message, optional, tag = "23")]
+    pub speculation_summary: ::core::option::Option<SpeculationStageSummary>,
+    #[prost(map = "string, int32", tag = "24")]
+    pub killed_tasks_summary: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        i32,
+    >,
+    #[prost(int32, tag = "25")]
+    pub resource_profile_id: i32,
+    #[prost(message, optional, tag = "26")]
+    pub peak_executor_metrics: ::core::option::Option<ExecutorMetrics>,
+    #[prost(message, optional, tag = "28")]
+    pub executor_metrics_distributions: ::core::option::Option<
+        ExecutorMetricsDistributions,
+    >,
+    #[prost(bool, tag = "29")]
+    pub is_shuffle_push_enabled: bool,
+    #[prost(int32, tag = "30")]
+    pub shuffle_mergers_count: i32,
+    #[prost(int64, repeated, tag = "31")]
+    pub job_ids: ::prost::alloc::vec::Vec<i64>,
+    #[prost(map = "string, int64", tag = "32")]
+    pub locality: ::std::collections::HashMap<::prost::alloc::string::String, i64>,
+    #[prost(int64, repeated, tag = "33")]
+    pub parent_stage_ids: ::prost::alloc::vec::Vec<i64>,
+    /// Summary metrics fields. These are included in response only if present in
+    /// summary_metrics_mask field in request
+    #[prost(message, optional, tag = "34")]
+    pub task_quantile_metrics: ::core::option::Option<TaskQuantileMetrics>,
+}
+/// Data related to tasks summary for a Spark Stage Attempt
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StageAttemptTasksSummary {
+    #[prost(string, tag = "1")]
+    pub application_id: ::prost::alloc::string::String,
+    #[prost(int64, tag = "2")]
+    pub stage_id: i64,
+    #[prost(int32, tag = "3")]
+    pub stage_attempt_id: i32,
+    #[prost(int32, tag = "4")]
+    pub num_tasks: i32,
+    #[prost(int32, tag = "5")]
+    pub num_running_tasks: i32,
+    #[prost(int32, tag = "6")]
+    pub num_success_tasks: i32,
+    #[prost(int32, tag = "7")]
+    pub num_failed_tasks: i32,
+    #[prost(int32, tag = "8")]
+    pub num_killed_tasks: i32,
+    #[prost(int32, tag = "9")]
+    pub num_pending_tasks: i32,
+}
+/// Data corresponding to tasks created by spark.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TaskData {
+    #[prost(int64, tag = "1")]
+    pub stage_id: i64,
+    #[prost(int32, tag = "2")]
+    pub stage_attempt_id: i32,
+    #[prost(int64, tag = "3")]
+    pub task_id: i64,
+    #[prost(int32, tag = "4")]
+    pub index: i32,
+    #[prost(int32, tag = "5")]
+    pub attempt: i32,
+    #[prost(int32, tag = "6")]
+    pub partition_id: i32,
+    #[prost(message, optional, tag = "7")]
+    pub launch_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "8")]
+    pub result_fetch_start: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(int64, optional, tag = "9")]
+    pub duration_millis: ::core::option::Option<i64>,
+    #[prost(string, optional, tag = "10")]
+    pub executor_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "11")]
+    pub host: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "12")]
+    pub status: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "13")]
+    pub task_locality: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(bool, tag = "14")]
+    pub speculative: bool,
+    #[prost(message, repeated, tag = "15")]
+    pub accumulator_updates: ::prost::alloc::vec::Vec<AccumulableInfo>,
+    #[prost(string, optional, tag = "16")]
+    pub error_message: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(bool, tag = "17")]
+    pub has_metrics: bool,
+    #[prost(message, optional, tag = "18")]
+    pub task_metrics: ::core::option::Option<TaskMetrics>,
+    #[prost(map = "string, string", tag = "19")]
+    pub executor_logs: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(int64, tag = "20")]
+    pub scheduler_delay_millis: i64,
+    #[prost(int64, tag = "21")]
+    pub getting_result_time_millis: i64,
+}
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecutorMetrics {
+    #[prost(map = "string, int64", tag = "1")]
+    pub metrics: ::std::collections::HashMap<::prost::alloc::string::String, i64>,
+}
+/// Executor resources consumed by a stage.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecutorStageSummary {
+    #[prost(int64, tag = "1")]
+    pub stage_id: i64,
+    #[prost(int32, tag = "2")]
+    pub stage_attempt_id: i32,
+    #[prost(string, tag = "3")]
+    pub executor_id: ::prost::alloc::string::String,
+    #[prost(int64, tag = "4")]
+    pub task_time_millis: i64,
+    #[prost(int32, tag = "5")]
+    pub failed_tasks: i32,
+    #[prost(int32, tag = "6")]
+    pub succeeded_tasks: i32,
+    #[prost(int32, tag = "7")]
+    pub killed_tasks: i32,
+    #[prost(int64, tag = "8")]
+    pub input_bytes: i64,
+    #[prost(int64, tag = "9")]
+    pub input_records: i64,
+    #[prost(int64, tag = "10")]
+    pub output_bytes: i64,
+    #[prost(int64, tag = "11")]
+    pub output_records: i64,
+    #[prost(int64, tag = "12")]
+    pub shuffle_read: i64,
+    #[prost(int64, tag = "13")]
+    pub shuffle_read_records: i64,
+    #[prost(int64, tag = "14")]
+    pub shuffle_write: i64,
+    #[prost(int64, tag = "15")]
+    pub shuffle_write_records: i64,
+    #[prost(int64, tag = "16")]
+    pub memory_bytes_spilled: i64,
+    #[prost(int64, tag = "17")]
+    pub disk_bytes_spilled: i64,
+    #[prost(bool, tag = "18")]
+    pub is_excluded_for_stage: bool,
+    #[prost(message, optional, tag = "19")]
+    pub peak_memory_metrics: ::core::option::Option<ExecutorMetrics>,
+}
+/// Details of the speculation task when speculative execution is enabled.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SpeculationStageSummary {
+    #[prost(int64, tag = "1")]
+    pub stage_id: i64,
+    #[prost(int32, tag = "2")]
+    pub stage_attempt_id: i32,
+    #[prost(int32, tag = "3")]
+    pub num_tasks: i32,
+    #[prost(int32, tag = "4")]
+    pub num_active_tasks: i32,
+    #[prost(int32, tag = "5")]
+    pub num_completed_tasks: i32,
+    #[prost(int32, tag = "6")]
+    pub num_failed_tasks: i32,
+    #[prost(int32, tag = "7")]
+    pub num_killed_tasks: i32,
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MemoryMetrics {
+    #[prost(int64, tag = "1")]
+    pub used_on_heap_storage_memory: i64,
+    #[prost(int64, tag = "2")]
+    pub used_off_heap_storage_memory: i64,
+    #[prost(int64, tag = "3")]
+    pub total_on_heap_storage_memory: i64,
+    #[prost(int64, tag = "4")]
+    pub total_off_heap_storage_memory: i64,
+}
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ResourceInformation {
+    #[prost(string, optional, tag = "1")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "2")]
+    pub addresses: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// Details about executors used by the application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecutorSummary {
+    #[prost(string, tag = "1")]
+    pub executor_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub host_port: ::prost::alloc::string::String,
+    #[prost(bool, tag = "3")]
+    pub is_active: bool,
+    #[prost(int32, tag = "4")]
+    pub rdd_blocks: i32,
+    #[prost(int64, tag = "5")]
+    pub memory_used: i64,
+    #[prost(int64, tag = "6")]
+    pub disk_used: i64,
+    #[prost(int32, tag = "7")]
+    pub total_cores: i32,
+    #[prost(int32, tag = "8")]
+    pub max_tasks: i32,
+    #[prost(int32, tag = "9")]
+    pub active_tasks: i32,
+    #[prost(int32, tag = "10")]
+    pub failed_tasks: i32,
+    #[prost(int32, tag = "11")]
+    pub completed_tasks: i32,
+    #[prost(int32, tag = "12")]
+    pub total_tasks: i32,
+    #[prost(int64, tag = "13")]
+    pub total_duration_millis: i64,
+    #[prost(int64, tag = "14")]
+    pub total_gc_time_millis: i64,
+    #[prost(int64, tag = "15")]
+    pub total_input_bytes: i64,
+    #[prost(int64, tag = "16")]
+    pub total_shuffle_read: i64,
+    #[prost(int64, tag = "17")]
+    pub total_shuffle_write: i64,
+    #[prost(bool, tag = "18")]
+    pub is_excluded: bool,
+    #[prost(int64, tag = "19")]
+    pub max_memory: i64,
+    #[prost(message, optional, tag = "20")]
+    pub add_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "21")]
+    pub remove_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(string, optional, tag = "22")]
+    pub remove_reason: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(map = "string, string", tag = "23")]
+    pub executor_logs: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "24")]
+    pub memory_metrics: ::core::option::Option<MemoryMetrics>,
+    #[prost(int64, repeated, tag = "25")]
+    pub excluded_in_stages: ::prost::alloc::vec::Vec<i64>,
+    #[prost(message, optional, tag = "26")]
+    pub peak_memory_metrics: ::core::option::Option<ExecutorMetrics>,
+    #[prost(map = "string, string", tag = "27")]
+    pub attributes: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(map = "string, message", tag = "28")]
+    pub resources: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ResourceInformation,
+    >,
+    #[prost(int32, tag = "29")]
+    pub resource_profile_id: i32,
+}
+/// Consolidated summary about executors used by the application.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConsolidatedExecutorSummary {
+    #[prost(int32, tag = "1")]
+    pub count: i32,
+    #[prost(int32, tag = "2")]
+    pub rdd_blocks: i32,
+    #[prost(int64, tag = "3")]
+    pub memory_used: i64,
+    #[prost(int64, tag = "4")]
+    pub disk_used: i64,
+    #[prost(int32, tag = "5")]
+    pub total_cores: i32,
+    #[prost(int32, tag = "6")]
+    pub active_tasks: i32,
+    #[prost(int32, tag = "7")]
+    pub failed_tasks: i32,
+    #[prost(int32, tag = "8")]
+    pub completed_tasks: i32,
+    #[prost(int32, tag = "9")]
+    pub total_tasks: i32,
+    #[prost(int64, tag = "10")]
+    pub total_duration_millis: i64,
+    #[prost(int64, tag = "11")]
+    pub total_gc_time_millis: i64,
+    #[prost(int64, tag = "12")]
+    pub total_input_bytes: i64,
+    #[prost(int64, tag = "13")]
+    pub total_shuffle_read: i64,
+    #[prost(int64, tag = "14")]
+    pub total_shuffle_write: i64,
+    #[prost(int32, tag = "15")]
+    pub is_excluded: i32,
+    #[prost(int64, tag = "16")]
+    pub max_memory: i64,
+    #[prost(message, optional, tag = "17")]
+    pub memory_metrics: ::core::option::Option<MemoryMetrics>,
+}
+/// A directed edge representing dependency between two RDDs.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RddOperationEdge {
+    #[prost(int32, tag = "1")]
+    pub from_id: i32,
+    #[prost(int32, tag = "2")]
+    pub to_id: i32,
+}
+/// A node in the RDD operation graph. Corresponds to a single RDD.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RddOperationNode {
+    #[prost(int32, tag = "1")]
+    pub node_id: i32,
+    #[prost(string, optional, tag = "2")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(bool, tag = "3")]
+    pub cached: bool,
+    #[prost(bool, tag = "4")]
+    pub barrier: bool,
+    #[prost(string, optional, tag = "5")]
+    pub callsite: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(enumeration = "DeterministicLevel", tag = "6")]
+    pub output_deterministic_level: i32,
+}
+/// A grouping of nodes representing higher level constructs (stage, job etc.).
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RddOperationCluster {
+    #[prost(string, optional, tag = "1")]
+    pub rdd_cluster_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "2")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag = "3")]
+    pub child_nodes: ::prost::alloc::vec::Vec<RddOperationNode>,
+    #[prost(message, repeated, tag = "4")]
+    pub child_clusters: ::prost::alloc::vec::Vec<RddOperationCluster>,
+}
+/// Graph representing RDD dependencies. Consists of edges and a root cluster.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RddOperationGraph {
+    #[prost(int64, tag = "1")]
+    pub stage_id: i64,
+    #[prost(message, repeated, tag = "2")]
+    pub edges: ::prost::alloc::vec::Vec<RddOperationEdge>,
+    #[prost(message, repeated, tag = "3")]
+    pub outgoing_edges: ::prost::alloc::vec::Vec<RddOperationEdge>,
+    #[prost(message, repeated, tag = "4")]
+    pub incoming_edges: ::prost::alloc::vec::Vec<RddOperationEdge>,
+    #[prost(message, optional, tag = "5")]
+    pub root_cluster: ::core::option::Option<RddOperationCluster>,
+}
+/// Metrics related to SQL execution.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SqlPlanMetric {
+    #[prost(string, optional, tag = "1")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(int64, tag = "2")]
+    pub accumulator_id: i64,
+    #[prost(string, optional, tag = "3")]
+    pub metric_type: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// SQL Execution Data
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SqlExecutionUiData {
+    #[prost(int64, tag = "1")]
+    pub execution_id: i64,
+    #[prost(int64, tag = "2")]
+    pub root_execution_id: i64,
+    #[prost(string, optional, tag = "3")]
+    pub description: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "4")]
+    pub details: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "5")]
+    pub physical_plan_description: ::core::option::Option<
+        ::prost::alloc::string::String,
+    >,
+    #[prost(map = "string, string", tag = "6")]
+    pub modified_configs: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, repeated, tag = "7")]
+    pub metrics: ::prost::alloc::vec::Vec<SqlPlanMetric>,
+    #[prost(message, optional, tag = "8")]
+    pub submission_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "9")]
+    pub completion_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(string, optional, tag = "10")]
+    pub error_message: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(map = "int64, enumeration(JobExecutionStatus)", tag = "11")]
+    pub jobs: ::std::collections::HashMap<i64, i32>,
+    #[prost(int64, repeated, tag = "12")]
+    pub stages: ::prost::alloc::vec::Vec<i64>,
+    #[prost(bool, tag = "13")]
+    pub metric_values_is_null: bool,
+    #[prost(map = "int64, string", tag = "14")]
+    pub metric_values: ::std::collections::HashMap<i64, ::prost::alloc::string::String>,
+}
+/// Represents a node in the spark plan tree.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SparkPlanGraphNode {
+    #[prost(int64, tag = "1")]
+    pub spark_plan_graph_node_id: i64,
+    #[prost(string, optional, tag = "2")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "3")]
+    pub desc: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag = "4")]
+    pub metrics: ::prost::alloc::vec::Vec<SqlPlanMetric>,
+    /// Optional. Additional metadata for the spark plan graph node.
+    #[prost(map = "string, string", tag = "5")]
+    pub metadata: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+}
+/// Represents a tree of spark plan.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SparkPlanGraphCluster {
+    #[prost(int64, tag = "1")]
+    pub spark_plan_graph_cluster_id: i64,
+    #[prost(string, optional, tag = "2")]
+    pub name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "3")]
+    pub desc: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag = "4")]
+    pub nodes: ::prost::alloc::vec::Vec<SparkPlanGraphNodeWrapper>,
+    #[prost(message, repeated, tag = "5")]
+    pub metrics: ::prost::alloc::vec::Vec<SqlPlanMetric>,
+    /// Optional. Additional metadata for the spark plan graph cluster.
+    #[prost(map = "string, string", tag = "6")]
+    pub metadata: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+}
+/// Wrapper used to represent either a node or a cluster.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SparkPlanGraphNodeWrapper {
+    #[prost(oneof = "spark_plan_graph_node_wrapper::Wrapper", tags = "1, 2")]
+    pub wrapper: ::core::option::Option<spark_plan_graph_node_wrapper::Wrapper>,
+}
+/// Nested message and enum types in `SparkPlanGraphNodeWrapper`.
+pub mod spark_plan_graph_node_wrapper {
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Wrapper {
+        #[prost(message, tag = "1")]
+        Node(super::SparkPlanGraphNode),
+        #[prost(message, tag = "2")]
+        Cluster(super::SparkPlanGraphCluster),
+    }
+}
+/// Represents a directed edge in the spark plan tree from child to parent.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SparkPlanGraphEdge {
+    #[prost(int64, tag = "1")]
+    pub from_id: i64,
+    #[prost(int64, tag = "2")]
+    pub to_id: i64,
+}
+/// A graph used for storing information of an executionPlan of DataFrame.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SparkPlanGraph {
+    #[prost(int64, tag = "1")]
+    pub execution_id: i64,
+    #[prost(message, repeated, tag = "2")]
+    pub nodes: ::prost::alloc::vec::Vec<SparkPlanGraphNodeWrapper>,
+    #[prost(message, repeated, tag = "3")]
+    pub edges: ::prost::alloc::vec::Vec<SparkPlanGraphEdge>,
+}
+/// Stage Level Aggregated Metrics
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StageMetrics {
+    #[prost(int64, tag = "1")]
+    pub executor_deserialize_time_millis: i64,
+    #[prost(int64, tag = "2")]
+    pub executor_deserialize_cpu_time_nanos: i64,
+    #[prost(int64, tag = "3")]
+    pub executor_run_time_millis: i64,
+    #[prost(int64, tag = "4")]
+    pub executor_cpu_time_nanos: i64,
+    #[prost(int64, tag = "5")]
+    pub result_size: i64,
+    #[prost(int64, tag = "6")]
+    pub jvm_gc_time_millis: i64,
+    #[prost(int64, tag = "7")]
+    pub result_serialization_time_millis: i64,
+    #[prost(int64, tag = "8")]
+    pub memory_bytes_spilled: i64,
+    #[prost(int64, tag = "9")]
+    pub disk_bytes_spilled: i64,
+    #[prost(int64, tag = "10")]
+    pub peak_execution_memory_bytes: i64,
+    #[prost(message, optional, tag = "11")]
+    pub stage_input_metrics: ::core::option::Option<StageInputMetrics>,
+    #[prost(message, optional, tag = "12")]
+    pub stage_output_metrics: ::core::option::Option<StageOutputMetrics>,
+    #[prost(message, optional, tag = "13")]
+    pub stage_shuffle_read_metrics: ::core::option::Option<StageShuffleReadMetrics>,
+    #[prost(message, optional, tag = "14")]
+    pub stage_shuffle_write_metrics: ::core::option::Option<StageShuffleWriteMetrics>,
+}
+/// Metrics about the input read by the stage.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StageInputMetrics {
+    #[prost(int64, tag = "1")]
+    pub bytes_read: i64,
+    #[prost(int64, tag = "2")]
+    pub records_read: i64,
+}
+/// Metrics about the output written by the stage.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StageOutputMetrics {
+    #[prost(int64, tag = "1")]
+    pub bytes_written: i64,
+    #[prost(int64, tag = "2")]
+    pub records_written: i64,
+}
+/// Shuffle data read for the stage.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StageShuffleReadMetrics {
+    #[prost(int64, tag = "1")]
+    pub remote_blocks_fetched: i64,
+    #[prost(int64, tag = "2")]
+    pub local_blocks_fetched: i64,
+    #[prost(int64, tag = "3")]
+    pub fetch_wait_time_millis: i64,
+    #[prost(int64, tag = "4")]
+    pub remote_bytes_read: i64,
+    #[prost(int64, tag = "5")]
+    pub remote_bytes_read_to_disk: i64,
+    #[prost(int64, tag = "6")]
+    pub local_bytes_read: i64,
+    #[prost(int64, tag = "7")]
+    pub records_read: i64,
+    #[prost(int64, tag = "8")]
+    pub bytes_read: i64,
+    #[prost(int64, tag = "9")]
+    pub remote_reqs_duration: i64,
+    #[prost(message, optional, tag = "10")]
+    pub stage_shuffle_push_read_metrics: ::core::option::Option<
+        StageShufflePushReadMetrics,
+    >,
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StageShufflePushReadMetrics {
+    #[prost(int64, tag = "1")]
+    pub corrupt_merged_block_chunks: i64,
+    #[prost(int64, tag = "2")]
+    pub merged_fetch_fallback_count: i64,
+    #[prost(int64, tag = "3")]
+    pub remote_merged_blocks_fetched: i64,
+    #[prost(int64, tag = "4")]
+    pub local_merged_blocks_fetched: i64,
+    #[prost(int64, tag = "5")]
+    pub remote_merged_chunks_fetched: i64,
+    #[prost(int64, tag = "6")]
+    pub local_merged_chunks_fetched: i64,
+    #[prost(int64, tag = "7")]
+    pub remote_merged_bytes_read: i64,
+    #[prost(int64, tag = "8")]
+    pub local_merged_bytes_read: i64,
+    #[prost(int64, tag = "9")]
+    pub remote_merged_reqs_duration: i64,
+}
+/// Shuffle data written for the stage.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StageShuffleWriteMetrics {
+    #[prost(int64, tag = "1")]
+    pub bytes_written: i64,
+    #[prost(int64, tag = "2")]
+    pub write_time_nanos: i64,
+    #[prost(int64, tag = "3")]
+    pub records_written: i64,
+}
+/// Executor Task Metrics
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TaskMetrics {
+    #[prost(int64, tag = "1")]
+    pub executor_deserialize_time_millis: i64,
+    #[prost(int64, tag = "2")]
+    pub executor_deserialize_cpu_time_nanos: i64,
+    #[prost(int64, tag = "3")]
+    pub executor_run_time_millis: i64,
+    #[prost(int64, tag = "4")]
+    pub executor_cpu_time_nanos: i64,
+    #[prost(int64, tag = "5")]
+    pub result_size: i64,
+    #[prost(int64, tag = "6")]
+    pub jvm_gc_time_millis: i64,
+    #[prost(int64, tag = "7")]
+    pub result_serialization_time_millis: i64,
+    #[prost(int64, tag = "8")]
+    pub memory_bytes_spilled: i64,
+    #[prost(int64, tag = "9")]
+    pub disk_bytes_spilled: i64,
+    #[prost(int64, tag = "10")]
+    pub peak_execution_memory_bytes: i64,
+    #[prost(message, optional, tag = "11")]
+    pub input_metrics: ::core::option::Option<InputMetrics>,
+    #[prost(message, optional, tag = "12")]
+    pub output_metrics: ::core::option::Option<OutputMetrics>,
+    #[prost(message, optional, tag = "13")]
+    pub shuffle_read_metrics: ::core::option::Option<ShuffleReadMetrics>,
+    #[prost(message, optional, tag = "14")]
+    pub shuffle_write_metrics: ::core::option::Option<ShuffleWriteMetrics>,
+}
+/// Metrics about the input data read by the task.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct InputMetrics {
+    #[prost(int64, tag = "1")]
+    pub bytes_read: i64,
+    #[prost(int64, tag = "2")]
+    pub records_read: i64,
+}
+/// Metrics about the data written by the task.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OutputMetrics {
+    #[prost(int64, tag = "1")]
+    pub bytes_written: i64,
+    #[prost(int64, tag = "2")]
+    pub records_written: i64,
+}
+/// Shuffle data read by the task.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ShuffleReadMetrics {
+    #[prost(int64, tag = "1")]
+    pub remote_blocks_fetched: i64,
+    #[prost(int64, tag = "2")]
+    pub local_blocks_fetched: i64,
+    #[prost(int64, tag = "3")]
+    pub fetch_wait_time_millis: i64,
+    #[prost(int64, tag = "4")]
+    pub remote_bytes_read: i64,
+    #[prost(int64, tag = "5")]
+    pub remote_bytes_read_to_disk: i64,
+    #[prost(int64, tag = "6")]
+    pub local_bytes_read: i64,
+    #[prost(int64, tag = "7")]
+    pub records_read: i64,
+    #[prost(int64, tag = "8")]
+    pub remote_reqs_duration: i64,
+    #[prost(message, optional, tag = "9")]
+    pub shuffle_push_read_metrics: ::core::option::Option<ShufflePushReadMetrics>,
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ShufflePushReadMetrics {
+    #[prost(int64, tag = "1")]
+    pub corrupt_merged_block_chunks: i64,
+    #[prost(int64, tag = "2")]
+    pub merged_fetch_fallback_count: i64,
+    #[prost(int64, tag = "3")]
+    pub remote_merged_blocks_fetched: i64,
+    #[prost(int64, tag = "4")]
+    pub local_merged_blocks_fetched: i64,
+    #[prost(int64, tag = "5")]
+    pub remote_merged_chunks_fetched: i64,
+    #[prost(int64, tag = "6")]
+    pub local_merged_chunks_fetched: i64,
+    #[prost(int64, tag = "7")]
+    pub remote_merged_bytes_read: i64,
+    #[prost(int64, tag = "8")]
+    pub local_merged_bytes_read: i64,
+    #[prost(int64, tag = "9")]
+    pub remote_merged_reqs_duration: i64,
+}
+/// Shuffle data written by task.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ShuffleWriteMetrics {
+    #[prost(int64, tag = "1")]
+    pub bytes_written: i64,
+    #[prost(int64, tag = "2")]
+    pub write_time_nanos: i64,
+    #[prost(int64, tag = "3")]
+    pub records_written: i64,
+}
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecutorMetricsDistributions {
+    #[prost(double, repeated, tag = "1")]
+    pub quantiles: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag = "2")]
+    pub task_time_millis: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag = "3")]
+    pub failed_tasks: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag = "4")]
+    pub succeeded_tasks: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag = "5")]
+    pub killed_tasks: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag = "6")]
+    pub input_bytes: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag = "7")]
+    pub input_records: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag = "8")]
+    pub output_bytes: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag = "9")]
+    pub output_records: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag = "10")]
+    pub shuffle_read: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag = "11")]
+    pub shuffle_read_records: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag = "12")]
+    pub shuffle_write: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag = "13")]
+    pub shuffle_write_records: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag = "14")]
+    pub memory_bytes_spilled: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag = "15")]
+    pub disk_bytes_spilled: ::prost::alloc::vec::Vec<f64>,
+    #[prost(message, optional, tag = "16")]
+    pub peak_memory_metrics: ::core::option::Option<ExecutorPeakMetricsDistributions>,
+}
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecutorPeakMetricsDistributions {
+    #[prost(double, repeated, tag = "1")]
+    pub quantiles: ::prost::alloc::vec::Vec<f64>,
+    #[prost(message, repeated, tag = "2")]
+    pub executor_metrics: ::prost::alloc::vec::Vec<ExecutorMetrics>,
+}
+/// Quantile metrics data related to Tasks. Units can be seconds, bytes,
+/// milliseconds, etc depending on the message type.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Quantiles {
+    #[prost(int64, tag = "1")]
+    pub minimum: i64,
+    #[prost(int64, tag = "2")]
+    pub percentile_25: i64,
+    #[prost(int64, tag = "3")]
+    pub percentile_50: i64,
+    #[prost(int64, tag = "4")]
+    pub percentile_75: i64,
+    #[prost(int64, tag = "5")]
+    pub maximum: i64,
+    #[prost(int64, tag = "6")]
+    pub sum: i64,
+    #[prost(int64, tag = "7")]
+    pub count: i64,
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TaskQuantileMetrics {
+    #[prost(message, optional, tag = "1")]
+    pub duration_millis: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "2")]
+    pub executor_deserialize_time_millis: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "3")]
+    pub executor_deserialize_cpu_time_nanos: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "4")]
+    pub executor_run_time_millis: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "5")]
+    pub executor_cpu_time_nanos: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "6")]
+    pub result_size: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "7")]
+    pub jvm_gc_time_millis: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "8")]
+    pub result_serialization_time_millis: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "9")]
+    pub getting_result_time_millis: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "10")]
+    pub scheduler_delay_millis: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "11")]
+    pub peak_execution_memory_bytes: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "12")]
+    pub memory_bytes_spilled: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "13")]
+    pub disk_bytes_spilled: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "14")]
+    pub input_metrics: ::core::option::Option<InputQuantileMetrics>,
+    #[prost(message, optional, tag = "15")]
+    pub output_metrics: ::core::option::Option<OutputQuantileMetrics>,
+    #[prost(message, optional, tag = "16")]
+    pub shuffle_read_metrics: ::core::option::Option<ShuffleReadQuantileMetrics>,
+    #[prost(message, optional, tag = "17")]
+    pub shuffle_write_metrics: ::core::option::Option<ShuffleWriteQuantileMetrics>,
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct InputQuantileMetrics {
+    #[prost(message, optional, tag = "1")]
+    pub bytes_read: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "2")]
+    pub records_read: ::core::option::Option<Quantiles>,
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OutputQuantileMetrics {
+    #[prost(message, optional, tag = "1")]
+    pub bytes_written: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "2")]
+    pub records_written: ::core::option::Option<Quantiles>,
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ShuffleReadQuantileMetrics {
+    #[prost(message, optional, tag = "1")]
+    pub read_bytes: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "2")]
+    pub read_records: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "3")]
+    pub remote_blocks_fetched: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "4")]
+    pub local_blocks_fetched: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "5")]
+    pub fetch_wait_time_millis: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "6")]
+    pub remote_bytes_read: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "7")]
+    pub remote_bytes_read_to_disk: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "8")]
+    pub total_blocks_fetched: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "9")]
+    pub remote_reqs_duration: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "10")]
+    pub shuffle_push_read_metrics: ::core::option::Option<
+        ShufflePushReadQuantileMetrics,
+    >,
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ShufflePushReadQuantileMetrics {
+    #[prost(message, optional, tag = "1")]
+    pub corrupt_merged_block_chunks: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "2")]
+    pub merged_fetch_fallback_count: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "3")]
+    pub remote_merged_blocks_fetched: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "4")]
+    pub local_merged_blocks_fetched: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "5")]
+    pub remote_merged_chunks_fetched: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "6")]
+    pub local_merged_chunks_fetched: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "7")]
+    pub remote_merged_bytes_read: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "8")]
+    pub local_merged_bytes_read: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "9")]
+    pub remote_merged_reqs_duration: ::core::option::Option<Quantiles>,
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ShuffleWriteQuantileMetrics {
+    #[prost(message, optional, tag = "1")]
+    pub write_bytes: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "2")]
+    pub write_records: ::core::option::Option<Quantiles>,
+    #[prost(message, optional, tag = "3")]
+    pub write_time_nanos: ::core::option::Option<Quantiles>,
+}
+/// Native Build Info
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BuildInfo {
+    /// Optional. Build key.
+    #[prost(string, tag = "1")]
+    pub build_key: ::prost::alloc::string::String,
+    /// Optional. Build value.
+    #[prost(string, tag = "2")]
+    pub build_value: ::prost::alloc::string::String,
+}
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NativeBuildInfoUiData {
+    /// Optional. Build related details.
+    #[prost(message, repeated, tag = "1")]
+    pub build_info: ::prost::alloc::vec::Vec<BuildInfo>,
+    /// Optional. Build class of Native.
+    #[prost(string, tag = "2")]
+    pub build_class: ::prost::alloc::string::String,
+}
+/// Native SQL Execution Data
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct FallbackReason {
+    /// Optional. Fallback node information.
+    #[prost(string, tag = "1")]
+    pub fallback_node: ::prost::alloc::string::String,
+    /// Optional. Fallback to Spark reason.
+    #[prost(string, tag = "2")]
+    pub fallback_reason: ::prost::alloc::string::String,
+}
+/// Native SQL Execution Data
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NativeSqlExecutionUiData {
+    /// Output only. Execution ID of the Native SQL Execution.
+    #[prost(int64, tag = "1")]
+    pub execution_id: i64,
+    /// Optional. Description of the execution.
+    #[prost(string, tag = "2")]
+    pub description: ::prost::alloc::string::String,
+    /// Optional. Number of nodes in Native.
+    #[prost(int32, tag = "3")]
+    pub num_native_nodes: i32,
+    /// Optional. Number of nodes fallen back to Spark.
+    #[prost(int32, tag = "4")]
+    pub num_fallback_nodes: i32,
+    /// Optional. Description of the fallback.
+    #[prost(string, tag = "5")]
+    pub fallback_description: ::prost::alloc::string::String,
+    /// Optional. Fallback node to reason.
+    #[prost(message, repeated, tag = "6")]
+    pub fallback_node_to_reason: ::prost::alloc::vec::Vec<FallbackReason>,
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ApplicationContextIngestionStatus {
+    Unspecified = 0,
+    Completed = 1,
+}
+impl ApplicationContextIngestionStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "APPLICATION_CONTEXT_INGESTION_STATUS_UNSPECIFIED",
+            Self::Completed => "APPLICATION_CONTEXT_INGESTION_STATUS_COMPLETED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "APPLICATION_CONTEXT_INGESTION_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "APPLICATION_CONTEXT_INGESTION_STATUS_COMPLETED" => Some(Self::Completed),
+            _ => None,
+        }
+    }
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum QuantileDataStatus {
+    Unspecified = 0,
+    Completed = 1,
+    Failed = 2,
+}
+impl QuantileDataStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "QUANTILE_DATA_STATUS_UNSPECIFIED",
+            Self::Completed => "QUANTILE_DATA_STATUS_COMPLETED",
+            Self::Failed => "QUANTILE_DATA_STATUS_FAILED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "QUANTILE_DATA_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "QUANTILE_DATA_STATUS_COMPLETED" => Some(Self::Completed),
+            "QUANTILE_DATA_STATUS_FAILED" => Some(Self::Failed),
+            _ => None,
+        }
+    }
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum JobExecutionStatus {
+    Unspecified = 0,
+    Running = 1,
+    Succeeded = 2,
+    Failed = 3,
+    Unknown = 4,
+}
+impl JobExecutionStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "JOB_EXECUTION_STATUS_UNSPECIFIED",
+            Self::Running => "JOB_EXECUTION_STATUS_RUNNING",
+            Self::Succeeded => "JOB_EXECUTION_STATUS_SUCCEEDED",
+            Self::Failed => "JOB_EXECUTION_STATUS_FAILED",
+            Self::Unknown => "JOB_EXECUTION_STATUS_UNKNOWN",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "JOB_EXECUTION_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "JOB_EXECUTION_STATUS_RUNNING" => Some(Self::Running),
+            "JOB_EXECUTION_STATUS_SUCCEEDED" => Some(Self::Succeeded),
+            "JOB_EXECUTION_STATUS_FAILED" => Some(Self::Failed),
+            "JOB_EXECUTION_STATUS_UNKNOWN" => Some(Self::Unknown),
+            _ => None,
+        }
+    }
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum StageStatus {
+    Unspecified = 0,
+    Active = 1,
+    Complete = 2,
+    Failed = 3,
+    Pending = 4,
+    Skipped = 5,
+}
+impl StageStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "STAGE_STATUS_UNSPECIFIED",
+            Self::Active => "STAGE_STATUS_ACTIVE",
+            Self::Complete => "STAGE_STATUS_COMPLETE",
+            Self::Failed => "STAGE_STATUS_FAILED",
+            Self::Pending => "STAGE_STATUS_PENDING",
+            Self::Skipped => "STAGE_STATUS_SKIPPED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "STAGE_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "STAGE_STATUS_ACTIVE" => Some(Self::Active),
+            "STAGE_STATUS_COMPLETE" => Some(Self::Complete),
+            "STAGE_STATUS_FAILED" => Some(Self::Failed),
+            "STAGE_STATUS_PENDING" => Some(Self::Pending),
+            "STAGE_STATUS_SKIPPED" => Some(Self::Skipped),
+            _ => None,
+        }
+    }
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ExecutorStatus {
+    Unspecified = 0,
+    Active = 1,
+    Dead = 2,
+}
+impl ExecutorStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EXECUTOR_STATUS_UNSPECIFIED",
+            Self::Active => "EXECUTOR_STATUS_ACTIVE",
+            Self::Dead => "EXECUTOR_STATUS_DEAD",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EXECUTOR_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "EXECUTOR_STATUS_ACTIVE" => Some(Self::Active),
+            "EXECUTOR_STATUS_DEAD" => Some(Self::Dead),
+            _ => None,
+        }
+    }
+}
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum DeterministicLevel {
+    Unspecified = 0,
+    Determinate = 1,
+    Unordered = 2,
+    Indeterminate = 3,
+}
+impl DeterministicLevel {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "DETERMINISTIC_LEVEL_UNSPECIFIED",
+            Self::Determinate => "DETERMINISTIC_LEVEL_DETERMINATE",
+            Self::Unordered => "DETERMINISTIC_LEVEL_UNORDERED",
+            Self::Indeterminate => "DETERMINISTIC_LEVEL_INDETERMINATE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "DETERMINISTIC_LEVEL_UNSPECIFIED" => Some(Self::Unspecified),
+            "DETERMINISTIC_LEVEL_DETERMINATE" => Some(Self::Determinate),
+            "DETERMINISTIC_LEVEL_UNORDERED" => Some(Self::Unordered),
+            "DETERMINISTIC_LEVEL_INDETERMINATE" => Some(Self::Indeterminate),
+            _ => None,
+        }
+    }
+}
 /// Runtime configuration for a workload.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -908,12 +2321,7 @@ pub struct GkeNodePoolTarget {
     #[prost(string, tag = "1")]
     pub node_pool: ::prost::alloc::string::String,
     /// Required. The roles associated with the GKE node pool.
-    #[prost(
-        enumeration = "gke_node_pool_target::Role",
-        repeated,
-        packed = "false",
-        tag = "2"
-    )]
+    #[prost(enumeration = "gke_node_pool_target::Role", repeated, tag = "2")]
     pub roles: ::prost::alloc::vec::Vec<i32>,
     /// Input only. The configuration for the GKE node pool.
     ///
@@ -1180,12 +2588,7 @@ pub mod authentication_config {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AutotuningConfig {
     /// Optional. Scenarios for which tunings are applied.
-    #[prost(
-        enumeration = "autotuning_config::Scenario",
-        repeated,
-        packed = "false",
-        tag = "2"
-    )]
+    #[prost(enumeration = "autotuning_config::Scenario", repeated, tag = "2")]
     pub scenarios: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `AutotuningConfig`.
@@ -1264,6 +2667,21 @@ pub struct PyPiRepositoryConfig {
     /// for batch workloads.**
     #[prost(string, tag = "1")]
     pub pypi_repository: ::prost::alloc::string::String,
+}
+/// A summary of Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SparkApplication {
+    /// Identifier. Name of the Spark application. Note: `SearchSparkApplications`
+    /// and `SearchSessionSparkApplications` populate this field with the
+    /// human-readable Spark application display name; construct the full resource
+    /// name for per-application RPCs as
+    /// `{parent}/sparkApplications/{application.application_id}`.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. High level information corresponding to an application.
+    #[prost(message, optional, tag = "2")]
+    pub application: ::core::option::Option<ApplicationInfo>,
 }
 /// Cluster components that can be activated.
 #[allow(clippy::all)]
@@ -1825,6 +3243,702 @@ pub struct PySparkNotebookBatch {
     #[prost(string, repeated, tag = "6")]
     pub archive_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+/// A request to get the summary of Spark Applications
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSparkApplicationsRequest {
+    /// Required. The fully qualified name of the batch to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID"
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Maximum number of applications to return in each response.
+    /// The service may return fewer than this.
+    /// The default page size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "7")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous `SearchSparkApplications`
+    /// call. Provide this token to retrieve the subsequent page.
+    #[prost(string, tag = "8")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// A list of summary of Spark Applications
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSparkApplicationsResponse {
+    /// Output only. High level information corresponding to an application.
+    #[prost(message, repeated, tag = "1")]
+    pub spark_applications: ::prost::alloc::vec::Vec<SparkApplication>,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// page_token in a subsequent SearchSparkApplicationsRequest.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// A request to get the summary of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSparkApplicationRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+}
+/// A summary of Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSparkApplicationResponse {
+    /// Output only. High level information corresponding to an application.
+    #[prost(message, optional, tag = "1")]
+    pub application: ::core::option::Option<ApplicationInfo>,
+}
+/// A request to get the Jobs of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSparkApplicationJobsRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. List only jobs in the specific state.
+    #[prost(enumeration = "JobExecutionStatus", optional, tag = "3")]
+    pub job_status: ::core::option::Option<i32>,
+    /// Optional. Maximum number of jobs to return in each response.
+    /// The service may return fewer than this.
+    /// The default page size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous SearchSparkApplicationJobs
+    /// call. Provide this token to retrieve the subsequent page.
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// A list of Jobs associated with a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSparkApplicationJobsResponse {
+    /// Output only. Data corresponding to a spark job.
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_jobs: ::prost::alloc::vec::Vec<JobData>,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// page_token in a subsequent SearchSparkApplicationJobsRequest.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// A request to get details of a particular job associated with a Spark
+/// Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSparkApplicationJobRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Job ID to fetch data for.
+    #[prost(int64, tag = "3")]
+    pub job_id: i64,
+}
+/// Details of a particular job associated with Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSparkApplicationJobResponse {
+    /// Output only. Data corresponding to a spark job.
+    #[prost(message, optional, tag = "1")]
+    pub job_data: ::core::option::Option<JobData>,
+}
+/// A request to get the Stages of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSparkApplicationStagesRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. List only stages in the given state.
+    #[prost(enumeration = "StageStatus", tag = "3")]
+    pub stage_status: i32,
+    /// Optional. Maximum number of stages (paging based on stage_id) to return in
+    /// each response. The service may return fewer than this. The default page
+    /// size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSparkApplicationStages` call. Provide this token to retrieve the
+    /// subsequent page.
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. The list of summary metrics fields to include. Empty list will
+    /// default to skip all summary metrics fields. Example, if the response should
+    /// include TaskQuantileMetrics, the request should have
+    /// `task_quantile_metrics` in summary_metrics_mask field
+    #[prost(message, optional, tag = "6")]
+    pub summary_metrics_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// A list of stages associated with a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSparkApplicationStagesResponse {
+    /// Output only. Data corresponding to a stage.
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_stages: ::prost::alloc::vec::Vec<StageData>,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// `page_token` in a subsequent `SearchSparkApplicationStagesRequest`.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// A request to get a list of Stage Attempts for a stage of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSparkApplicationStageAttemptsRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Stage ID for which attempts are to be fetched
+    #[prost(int64, tag = "3")]
+    pub stage_id: i64,
+    /// Optional. Maximum number of stage attempts (paging based on
+    /// stage_attempt_id) to return in each response. The service may return fewer
+    /// than this. The default page size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSparkApplicationStageAttempts` call. Provide this token to
+    /// retrieve the subsequent page.
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. The list of summary metrics fields to include. Empty list will
+    /// default to skip all summary metrics fields. Example, if the response should
+    /// include TaskQuantileMetrics, the request should have
+    /// `task_quantile_metrics` in summary_metrics_mask field
+    #[prost(message, optional, tag = "6")]
+    pub summary_metrics_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// A list of Stage Attempts for a Stage of a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSparkApplicationStageAttemptsResponse {
+    /// Output only. Data corresponding to a stage attempts
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_stage_attempts: ::prost::alloc::vec::Vec<StageData>,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// `page_token` in a subsequent
+    /// `SearchSparkApplicationStageAttemptsRequest`.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// A request to get a Stage Attempt for a stage of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSparkApplicationStageAttemptRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Stage ID
+    #[prost(int64, tag = "3")]
+    pub stage_id: i64,
+    /// Required. Stage Attempt ID
+    #[prost(int32, tag = "4")]
+    pub stage_attempt_id: i32,
+    /// Optional. The list of summary metrics fields to include. Empty list will
+    /// default to skip all summary metrics fields. Example, if the response should
+    /// include TaskQuantileMetrics, the request should have
+    /// `task_quantile_metrics` in summary_metrics_mask field
+    #[prost(message, optional, tag = "6")]
+    pub summary_metrics_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// Stage Attempt for a Stage of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSparkApplicationStageAttemptResponse {
+    /// Output only. Data corresponding to a stage.
+    #[prost(message, optional, tag = "1")]
+    pub stage_data: ::core::option::Option<StageData>,
+}
+/// Request to get tasks for a stage of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSparkApplicationStageAttemptTasksRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Stage ID
+    #[prost(int64, tag = "3")]
+    pub stage_id: i64,
+    /// Required. Stage Attempt ID
+    #[prost(int32, tag = "4")]
+    pub stage_attempt_id: i32,
+    /// Optional. Maximum number of tasks to return in each response.
+    /// The service may return fewer than this.
+    /// The default page size is 10; the maximum page size is 1000.
+    #[prost(int32, tag = "7")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSparkApplicationStageAttemptTasks` call. Provide this token to
+    /// retrieve the subsequent page.
+    #[prost(string, tag = "8")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// List of tasks for a stage of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSparkApplicationStageAttemptTasksResponse {
+    /// Output only. Data corresponding to tasks created by spark.
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_stage_attempt_tasks: ::prost::alloc::vec::Vec<TaskData>,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// `page_token` in a subsequent
+    /// `SearchSparkApplicationStageAttemptTasksRequest`.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request to get executors for a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSparkApplicationExecutorsRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Filter to select whether active/ dead or all executors should be
+    /// selected.
+    #[prost(enumeration = "ExecutorStatus", tag = "3")]
+    pub executor_status: i32,
+    /// Optional. Maximum number of executors to return in each response.
+    /// The service may return fewer than this.
+    /// The default page size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSparkApplicationExecutors` call. Provide this token to
+    /// retrieve the subsequent page.
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// List of Executors associated with a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSparkApplicationExecutorsResponse {
+    /// Details about executors used by the application.
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_executors: ::prost::alloc::vec::Vec<ExecutorSummary>,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// `page_token` in a subsequent `SearchSparkApplicationExecutorsRequest`.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request to get executor summary with respect to a spark stage attempt.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSparkApplicationExecutorStageSummaryRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Stage ID
+    #[prost(int64, tag = "3")]
+    pub stage_id: i64,
+    /// Required. Stage Attempt ID
+    #[prost(int32, tag = "4")]
+    pub stage_attempt_id: i32,
+    /// Optional. Maximum number of executors to return in each response.
+    /// The service may return fewer than this.
+    /// The default page size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "5")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSparkApplicationExecutorStageSummary` call. Provide this token to
+    /// retrieve the subsequent page.
+    #[prost(string, tag = "6")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// List of Executors associated with a Spark Application Stage.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSparkApplicationExecutorStageSummaryResponse {
+    /// Details about executors used by the application stage.
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_stage_executors: ::prost::alloc::vec::Vec<
+        ExecutorStageSummary,
+    >,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// `page_token` in a subsequent
+    /// `SearchSparkApplicationExecutorStageSummaryRequest`.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request to get all queries for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSparkApplicationSqlQueriesRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Lists/ hides details of Spark plan nodes. True is set to list and
+    /// false to hide.
+    #[prost(bool, tag = "3")]
+    pub details: bool,
+    /// Optional. Enables/ disables physical plan description on demand
+    #[prost(bool, tag = "4")]
+    pub plan_description: bool,
+    /// Optional. Maximum number of queries to return in each response.
+    /// The service may return fewer than this.
+    /// The default page size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "5")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSparkApplicationSqlQueries` call. Provide this token to
+    /// retrieve the subsequent page.
+    #[prost(string, tag = "6")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// List of all queries for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSparkApplicationSqlQueriesResponse {
+    /// Output only. SQL Execution Data
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_sql_queries: ::prost::alloc::vec::Vec<SqlExecutionUiData>,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// `page_token` in a subsequent `SearchSparkApplicationSqlQueriesRequest`.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request to get a specific query for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSparkApplicationSqlQueryRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Execution ID
+    #[prost(int64, tag = "3")]
+    pub execution_id: i64,
+    /// Optional. Lists/ hides details of Spark plan nodes. True is set to list and
+    /// false to hide.
+    #[prost(bool, tag = "4")]
+    pub details: bool,
+    /// Optional. Enables/ disables physical plan description on demand
+    #[prost(bool, tag = "5")]
+    pub plan_description: bool,
+}
+/// Details of a query for a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSparkApplicationSqlQueryResponse {
+    /// SQL Execution Data
+    #[prost(message, optional, tag = "1")]
+    pub execution_data: ::core::option::Option<SqlExecutionUiData>,
+}
+/// Request SparkPlanGraph for an execution
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSparkApplicationSqlSparkPlanGraphRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Execution ID
+    #[prost(int64, tag = "3")]
+    pub execution_id: i64,
+}
+/// SparkPlanGraph for a Spark Application execution limited to maximum 10000
+/// clusters.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSparkApplicationSqlSparkPlanGraphResponse {
+    /// SparkPlanGraph for a Spark Application execution.
+    #[prost(message, optional, tag = "1")]
+    pub spark_plan_graph: ::core::option::Option<SparkPlanGraph>,
+}
+/// Request to get RDD operation graph for a Spark Application Stage
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSparkApplicationStageRddOperationGraphRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Stage ID
+    #[prost(int64, tag = "3")]
+    pub stage_id: i64,
+}
+/// RDD operation graph for a Spark Application Stage limited to maximum 10000
+/// clusters.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSparkApplicationStageRddOperationGraphResponse {
+    /// RDD operation graph for a Spark Application Stage.
+    #[prost(message, optional, tag = "1")]
+    pub rdd_operation_graph: ::core::option::Option<RddOperationGraph>,
+}
+/// Request to get environment details of a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSparkApplicationEnvironmentInfoRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+}
+/// Environment details of a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSparkApplicationEnvironmentInfoResponse {
+    /// Details about the Environment that the application is running in.
+    #[prost(message, optional, tag = "1")]
+    pub application_environment_info: ::core::option::Option<ApplicationEnvironmentInfo>,
+}
+/// Request to get summary of a Spark Application Jobs.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SummarizeSparkApplicationJobsRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+}
+/// Summary of a Spark Application jobs.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SummarizeSparkApplicationJobsResponse {
+    /// Summary of a Spark Application Jobs
+    #[prost(message, optional, tag = "1")]
+    pub jobs_summary: ::core::option::Option<JobsSummary>,
+}
+/// Request to get summary of a Spark Application Stages.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SummarizeSparkApplicationStagesRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+}
+/// Summary of a Spark Application stages.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SummarizeSparkApplicationStagesResponse {
+    /// Summary of a Spark Application Stages
+    #[prost(message, optional, tag = "1")]
+    pub stages_summary: ::core::option::Option<StagesSummary>,
+}
+/// Request to get summary of tasks for a Spark Application Stage Attempt.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SummarizeSparkApplicationStageAttemptTasksRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Stage ID
+    #[prost(int64, tag = "3")]
+    pub stage_id: i64,
+    /// Required. Stage Attempt ID
+    #[prost(int32, tag = "4")]
+    pub stage_attempt_id: i32,
+}
+/// Summary of tasks for a Spark Application stage attempt.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SummarizeSparkApplicationStageAttemptTasksResponse {
+    /// Summary of tasks for a Spark Application Stage Attempt
+    #[prost(message, optional, tag = "1")]
+    pub stage_attempt_tasks_summary: ::core::option::Option<StageAttemptTasksSummary>,
+}
+/// Request to get consolidated summary of executors for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SummarizeSparkApplicationExecutorsRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+}
+/// Consolidated summary of executors for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SummarizeSparkApplicationExecutorsResponse {
+    /// Spark Application Id
+    #[prost(string, tag = "1")]
+    pub application_id: ::prost::alloc::string::String,
+    /// Consolidated summary for active executors.
+    #[prost(message, optional, tag = "2")]
+    pub active_executor_summary: ::core::option::Option<ConsolidatedExecutorSummary>,
+    /// Consolidated summary for dead executors.
+    #[prost(message, optional, tag = "3")]
+    pub dead_executor_summary: ::core::option::Option<ConsolidatedExecutorSummary>,
+    /// Overall consolidated summary for all executors.
+    #[prost(message, optional, tag = "4")]
+    pub total_executor_summary: ::core::option::Option<ConsolidatedExecutorSummary>,
+}
+/// Request to get all Native queries for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSparkApplicationNativeSqlQueriesRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Maximum number of queries to return in each response.
+    /// The service may return fewer than this.
+    /// The default page size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "3")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSparkApplicationNativeSqlQueries` call. Provide this token to
+    /// retrieve the subsequent page.
+    #[prost(string, tag = "4")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// List of all Native SQL queries details for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSparkApplicationNativeSqlQueriesResponse {
+    /// Output only. Native SQL Execution Data
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_native_sql_queries: ::prost::alloc::vec::Vec<
+        NativeSqlExecutionUiData,
+    >,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// `page_token` in a subsequent
+    /// `SearchSparkApplicationNativeSqlQueriesRequest`.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request to get a specific Native query for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSparkApplicationNativeSqlQueryRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Execution ID
+    #[prost(int64, tag = "3")]
+    pub execution_id: i64,
+}
+/// Details of a query for a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSparkApplicationNativeSqlQueryResponse {
+    /// Native SQL Execution Data
+    #[prost(message, optional, tag = "1")]
+    pub execution_data: ::core::option::Option<NativeSqlExecutionUiData>,
+}
+/// Request to get a Native build info for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSparkApplicationNativeBuildInfoRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/batches/BATCH_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Batch) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+}
+/// Details of Native Build Info for a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSparkApplicationNativeBuildInfoResponse {
+    /// Native Build Info Data
+    #[prost(message, optional, tag = "1")]
+    pub build_info: ::core::option::Option<NativeBuildInfoUiData>,
+}
 /// Generated client implementations.
 pub mod batch_controller_client {
     #![allow(
@@ -2030,6 +4144,705 @@ pub mod batch_controller_client {
                     GrpcMethod::new(
                         "google.cloud.dataproc.v1.BatchController",
                         "DeleteBatch",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain high level information and list of Spark Applications corresponding
+        /// to a batch
+        pub async fn search_spark_applications(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SearchSparkApplicationsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSparkApplicationsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/SearchSparkApplications",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "SearchSparkApplications",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain high level information corresponding to a single Spark Application.
+        pub async fn access_spark_application(
+            &mut self,
+            request: impl tonic::IntoRequest<super::AccessSparkApplicationRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSparkApplicationResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/AccessSparkApplication",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "AccessSparkApplication",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain list of spark jobs corresponding to a Spark Application.
+        pub async fn search_spark_application_jobs(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SearchSparkApplicationJobsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSparkApplicationJobsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationJobs",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "SearchSparkApplicationJobs",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to a spark job for a Spark Application.
+        pub async fn access_spark_application_job(
+            &mut self,
+            request: impl tonic::IntoRequest<super::AccessSparkApplicationJobRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSparkApplicationJobResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationJob",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "AccessSparkApplicationJob",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to stages for a Spark Application.
+        pub async fn search_spark_application_stages(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SearchSparkApplicationStagesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSparkApplicationStagesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationStages",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "SearchSparkApplicationStages",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to a spark stage attempts for a Spark
+        /// Application.
+        pub async fn search_spark_application_stage_attempts(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSparkApplicationStageAttemptsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSparkApplicationStageAttemptsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationStageAttempts",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "SearchSparkApplicationStageAttempts",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to a spark stage attempt for a Spark Application.
+        pub async fn access_spark_application_stage_attempt(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSparkApplicationStageAttemptRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSparkApplicationStageAttemptResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationStageAttempt",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "AccessSparkApplicationStageAttempt",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to tasks for a spark stage attempt for a Spark
+        /// Application.
+        pub async fn search_spark_application_stage_attempt_tasks(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSparkApplicationStageAttemptTasksRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSparkApplicationStageAttemptTasksResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationStageAttemptTasks",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "SearchSparkApplicationStageAttemptTasks",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to executors for a Spark Application.
+        pub async fn search_spark_application_executors(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSparkApplicationExecutorsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSparkApplicationExecutorsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationExecutors",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "SearchSparkApplicationExecutors",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain executor summary with respect to a spark stage attempt.
+        pub async fn search_spark_application_executor_stage_summary(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSparkApplicationExecutorStageSummaryRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSparkApplicationExecutorStageSummaryResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationExecutorStageSummary",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "SearchSparkApplicationExecutorStageSummary",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to SQL Queries for a Spark Application.
+        pub async fn search_spark_application_sql_queries(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSparkApplicationSqlQueriesRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSparkApplicationSqlQueriesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationSqlQueries",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "SearchSparkApplicationSqlQueries",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to a particular SQL Query for a Spark
+        /// Application.
+        pub async fn access_spark_application_sql_query(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSparkApplicationSqlQueryRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSparkApplicationSqlQueryResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationSqlQuery",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "AccessSparkApplicationSqlQuery",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain Spark Plan Graph for a Spark Application SQL execution. Limits
+        /// the number of clusters returned as part of the graph to 10000.
+        pub async fn access_spark_application_sql_spark_plan_graph(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSparkApplicationSqlSparkPlanGraphRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSparkApplicationSqlSparkPlanGraphResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationSqlSparkPlanGraph",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "AccessSparkApplicationSqlSparkPlanGraph",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain RDD operation graph for a Spark Application Stage. Limits
+        /// the number of clusters returned as part of the graph to 10000.
+        pub async fn access_spark_application_stage_rdd_operation_graph(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSparkApplicationStageRddOperationGraphRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSparkApplicationStageRddOperationGraphResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationStageRddOperationGraph",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "AccessSparkApplicationStageRddOperationGraph",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain environment details for a Spark Application
+        pub async fn access_spark_application_environment_info(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSparkApplicationEnvironmentInfoRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSparkApplicationEnvironmentInfoResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationEnvironmentInfo",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "AccessSparkApplicationEnvironmentInfo",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain summary of Jobs for a Spark Application
+        pub async fn summarize_spark_application_jobs(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SummarizeSparkApplicationJobsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::SummarizeSparkApplicationJobsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/SummarizeSparkApplicationJobs",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "SummarizeSparkApplicationJobs",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain summary of Stages for a Spark Application
+        pub async fn summarize_spark_application_stages(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SummarizeSparkApplicationStagesRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SummarizeSparkApplicationStagesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/SummarizeSparkApplicationStages",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "SummarizeSparkApplicationStages",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain summary of Tasks for a Spark Application Stage Attempt
+        pub async fn summarize_spark_application_stage_attempt_tasks(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SummarizeSparkApplicationStageAttemptTasksRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SummarizeSparkApplicationStageAttemptTasksResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/SummarizeSparkApplicationStageAttemptTasks",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "SummarizeSparkApplicationStageAttemptTasks",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain summary of Executor Summary for a Spark Application
+        pub async fn summarize_spark_application_executors(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SummarizeSparkApplicationExecutorsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SummarizeSparkApplicationExecutorsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/SummarizeSparkApplicationExecutors",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "SummarizeSparkApplicationExecutors",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to Native SQL Queries for a Spark Application.
+        pub async fn search_spark_application_native_sql_queries(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSparkApplicationNativeSqlQueriesRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSparkApplicationNativeSqlQueriesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/SearchSparkApplicationNativeSqlQueries",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "SearchSparkApplicationNativeSqlQueries",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to a particular Native SQL Query for a Spark
+        /// Application.
+        pub async fn access_spark_application_native_sql_query(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSparkApplicationNativeSqlQueryRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSparkApplicationNativeSqlQueryResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationNativeSqlQuery",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "AccessSparkApplicationNativeSqlQuery",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain build data for Native Job
+        pub async fn access_spark_application_native_build_info(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSparkApplicationNativeBuildInfoRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSparkApplicationNativeBuildInfoResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.BatchController/AccessSparkApplicationNativeBuildInfo",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.BatchController",
+                        "AccessSparkApplicationNativeBuildInfo",
                     ),
                 );
             self.inner.unary(req, path, codec).await
@@ -2604,6 +5417,9 @@ pub struct ClusterConfig {
     pub secondary_worker_flexible_config: ::core::option::Option<
         FlexibleInstanceGroupConfig,
     >,
+    /// Config for provisioning the Compute Engine resources.
+    #[prost(oneof = "cluster_config::ProvisioningConfig", tags = "26")]
+    pub provisioning_config: ::core::option::Option<cluster_config::ProvisioningConfig>,
 }
 /// Nested message and enum types in `ClusterConfig`.
 pub mod cluster_config {
@@ -2743,6 +5559,15 @@ pub mod cluster_config {
                 _ => None,
             }
         }
+    }
+    /// Config for provisioning the Compute Engine resources.
+    #[allow(clippy::all)]
+    #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum ProvisioningConfig {
+        /// Optional. Config for scheduling the resources to be allocated when
+        /// available.
+        #[prost(message, tag = "26")]
+        SchedulingConfig(super::SchedulingConfig),
     }
 }
 /// The Dataproc cluster config for a cluster that does not directly control the
@@ -3803,7 +6628,7 @@ pub struct NodeGroup {
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
     /// Required. Node group roles.
-    #[prost(enumeration = "node_group::Role", repeated, packed = "false", tag = "2")]
+    #[prost(enumeration = "node_group::Role", repeated, tag = "2")]
     pub roles: ::prost::alloc::vec::Vec<i32>,
     /// Optional. The node group instance group configuration.
     #[prost(message, optional, tag = "3")]
@@ -4170,7 +6995,7 @@ pub struct SoftwareConfig {
         ::prost::alloc::string::String,
     >,
     /// Optional. The set of components to activate on the cluster.
-    #[prost(enumeration = "Component", repeated, packed = "false", tag = "3")]
+    #[prost(enumeration = "Component", repeated, tag = "3")]
     pub optional_components: ::prost::alloc::vec::Vec<i32>,
 }
 /// Specifies the cluster auto-delete schedule configuration.
@@ -4395,6 +7220,23 @@ pub mod dataproc_metric_config {
             }
         }
     }
+}
+/// Config for scheduling the request to create Compute Engine resources for the
+/// cluster, when available.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SchedulingConfig {
+    /// Optional. How long to wait for worker resources to be allocated before
+    /// failing the cluster creation request. Max/Default value: 13 days.
+    #[prost(message, optional, tag = "1")]
+    pub scheduling_timeout: ::core::option::Option<::prost_types::Duration>,
+    /// Optional. Required lifetime of the resources, once provisioned.
+    /// Min 10 mins, Max/Default 7 days.
+    /// Note that the cluster can still be deleted before reaching this time.
+    /// This time is a maximum amount of time before the cluster is forcibly
+    /// deleted. Lower times are more likely to start running sooner.
+    #[prost(message, optional, tag = "2")]
+    pub requested_run_duration: ::core::option::Option<::prost_types::Duration>,
 }
 /// A request to create a cluster.
 #[allow(clippy::all)]
@@ -7430,6 +10272,721 @@ pub mod jupyter_config {
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SparkConnectConfig {}
+/// A request to get the summary of Spark Applications
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSessionSparkApplicationsRequest {
+    /// Required. The fully qualified name of the session to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID"
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Maximum number of applications to return in each response.
+    /// The service may return fewer than this.
+    /// The default page size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "7")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSessionSparkApplications` call. Provide this token to retrieve the
+    /// subsequent page.
+    #[prost(string, tag = "8")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// A list of summary of Spark Applications
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSessionSparkApplicationsResponse {
+    /// Output only. High level information corresponding to an application.
+    #[prost(message, repeated, tag = "1")]
+    pub spark_applications: ::prost::alloc::vec::Vec<SparkApplication>,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// page_token in a subsequent SearchSessionSparkApplicationsRequest.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// A request to get the summary of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSessionSparkApplicationRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+}
+/// A summary of Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSessionSparkApplicationResponse {
+    /// Output only. High level information corresponding to an application.
+    #[prost(message, optional, tag = "1")]
+    pub application: ::core::option::Option<ApplicationInfo>,
+}
+/// A request to get the Jobs of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSessionSparkApplicationJobsRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. List only jobs in the specific state.
+    #[prost(enumeration = "JobExecutionStatus", optional, tag = "3")]
+    pub job_status: ::core::option::Option<i32>,
+    /// Optional. Maximum number of jobs to return in each response.
+    /// The service may return fewer than this.
+    /// The default page size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// SearchSessionSparkApplicationJobs call. Provide this token to retrieve the
+    /// subsequent page.
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. List of Job IDs to filter by if provided.
+    #[prost(int64, repeated, tag = "6")]
+    pub job_ids: ::prost::alloc::vec::Vec<i64>,
+}
+/// A list of Jobs associated with a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSessionSparkApplicationJobsResponse {
+    /// Output only. Data corresponding to a spark job.
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_jobs: ::prost::alloc::vec::Vec<JobData>,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// page_token in a subsequent SearchSessionSparkApplicationJobsRequest.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// A request to get details of a particular job associated with a Spark
+/// Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSessionSparkApplicationJobRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Job ID to fetch data for.
+    #[prost(int64, tag = "3")]
+    pub job_id: i64,
+}
+/// Details of a particular job associated with Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSessionSparkApplicationJobResponse {
+    /// Output only. Data corresponding to a spark job.
+    #[prost(message, optional, tag = "1")]
+    pub job_data: ::core::option::Option<JobData>,
+}
+/// A request to get the Stages of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSessionSparkApplicationStagesRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. List only stages in the given state.
+    #[prost(enumeration = "StageStatus", tag = "3")]
+    pub stage_status: i32,
+    /// Optional. Maximum number of stages (paging based on stage_id) to return in
+    /// each response. The service may return fewer than this. The default page
+    /// size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSessionSparkApplicationStages` call. Provide this token to retrieve
+    /// the subsequent page.
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. The list of summary metrics fields to include. Empty list will
+    /// default to skip all summary metrics fields. Example, if the response should
+    /// include TaskQuantileMetrics, the request should have
+    /// `task_quantile_metrics` in summary_metrics_mask field
+    #[prost(message, optional, tag = "6")]
+    pub summary_metrics_mask: ::core::option::Option<::prost_types::FieldMask>,
+    /// Optional. List of Stage IDs to filter by if provided.
+    #[prost(int64, repeated, tag = "7")]
+    pub stage_ids: ::prost::alloc::vec::Vec<i64>,
+}
+/// A list of stages associated with a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSessionSparkApplicationStagesResponse {
+    /// Output only. Data corresponding to a stage.
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_stages: ::prost::alloc::vec::Vec<StageData>,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// `page_token` in a subsequent `SearchSessionSparkApplicationStagesRequest`.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// A request to get a list of Stage Attempts for a stage of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSessionSparkApplicationStageAttemptsRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Stage ID for which attempts are to be fetched
+    #[prost(int64, tag = "3")]
+    pub stage_id: i64,
+    /// Optional. Maximum number of stage attempts (paging based on
+    /// stage_attempt_id) to return in each response. The service may return fewer
+    /// than this. The default page size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSessionSparkApplicationStageAttempts` call. Provide this token to
+    /// retrieve the subsequent page.
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. The list of summary metrics fields to include. Empty list will
+    /// default to skip all summary metrics fields. Example, if the response should
+    /// include TaskQuantileMetrics, the request should have
+    /// `task_quantile_metrics` in summary_metrics_mask field
+    #[prost(message, optional, tag = "6")]
+    pub summary_metrics_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// A list of Stage Attempts for a Stage of a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSessionSparkApplicationStageAttemptsResponse {
+    /// Output only. Data corresponding to a stage attempts
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_stage_attempts: ::prost::alloc::vec::Vec<StageData>,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// `page_token` in a subsequent
+    /// `SearchSessionSparkApplicationStageAttemptsRequest`.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// A request to get a Stage Attempt for a stage of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSessionSparkApplicationStageAttemptRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Stage ID
+    #[prost(int64, tag = "3")]
+    pub stage_id: i64,
+    /// Required. Stage Attempt ID
+    #[prost(int32, tag = "4")]
+    pub stage_attempt_id: i32,
+    /// Optional. The list of summary metrics fields to include. Empty list will
+    /// default to skip all summary metrics fields. Example, if the response should
+    /// include TaskQuantileMetrics, the request should have
+    /// `task_quantile_metrics` in summary_metrics_mask field
+    #[prost(message, optional, tag = "6")]
+    pub summary_metrics_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// Stage Attempt for a Stage of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSessionSparkApplicationStageAttemptResponse {
+    /// Output only. Data corresponding to a stage.
+    #[prost(message, optional, tag = "1")]
+    pub stage_data: ::core::option::Option<StageData>,
+}
+/// Request to get tasks for a stage of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSessionSparkApplicationStageAttemptTasksRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Stage ID
+    #[prost(int64, tag = "3")]
+    pub stage_id: i64,
+    /// Required. Stage Attempt ID
+    #[prost(int32, tag = "4")]
+    pub stage_attempt_id: i32,
+    /// Optional. Maximum number of tasks to return in each response.
+    /// The service may return fewer than this.
+    /// The default page size is 10; the maximum page size is 1000.
+    #[prost(int32, tag = "7")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSessionSparkApplicationStageAttemptTasks` call. Provide this token
+    /// to retrieve the subsequent page.
+    #[prost(string, tag = "8")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// List of tasks for a stage of a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSessionSparkApplicationStageAttemptTasksResponse {
+    /// Output only. Data corresponding to tasks created by spark.
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_stage_attempt_tasks: ::prost::alloc::vec::Vec<TaskData>,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// `page_token` in a subsequent
+    /// `SearchSessionSparkApplicationStageAttemptTasksRequest`.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request to get executors for a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSessionSparkApplicationExecutorsRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Filter to select whether active/ dead or all executors should be
+    /// selected.
+    #[prost(enumeration = "ExecutorStatus", tag = "3")]
+    pub executor_status: i32,
+    /// Optional. Maximum number of executors to return in each response.
+    /// The service may return fewer than this.
+    /// The default page size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSessionSparkApplicationExecutors` call. Provide this token to
+    /// retrieve the subsequent page.
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// List of Executors associated with a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSessionSparkApplicationExecutorsResponse {
+    /// Details about executors used by the application.
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_executors: ::prost::alloc::vec::Vec<ExecutorSummary>,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// `page_token` in a subsequent
+    /// `SearchSessionSparkApplicationExecutorsRequest`.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request to get executor summary with respect to a spark stage attempt.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSessionSparkApplicationExecutorStageSummaryRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Stage ID
+    #[prost(int64, tag = "3")]
+    pub stage_id: i64,
+    /// Required. Stage Attempt ID
+    #[prost(int32, tag = "4")]
+    pub stage_attempt_id: i32,
+    /// Optional. Maximum number of executors to return in each response.
+    /// The service may return fewer than this.
+    /// The default page size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "5")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSessionSparkApplicationExecutorStageSummary` call. Provide this
+    /// token to retrieve the subsequent page.
+    #[prost(string, tag = "6")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// List of Executors associated with a Spark Application Stage.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSessionSparkApplicationExecutorStageSummaryResponse {
+    /// Details about executors used by the application stage.
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_stage_executors: ::prost::alloc::vec::Vec<
+        ExecutorStageSummary,
+    >,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// `page_token` in a subsequent
+    /// `SearchSessionSparkApplicationExecutorStageSummaryRequest`.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request to get all queries for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSessionSparkApplicationSqlQueriesRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Lists/ hides details of Spark plan nodes. True is set to list and
+    /// false to hide.
+    #[prost(bool, tag = "3")]
+    pub details: bool,
+    /// Optional. Enables/ disables physical plan description on demand
+    #[prost(bool, tag = "4")]
+    pub plan_description: bool,
+    /// Optional. Maximum number of queries to return in each response.
+    /// The service may return fewer than this.
+    /// The default page size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "5")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSessionSparkApplicationSqlQueries` call. Provide this token to
+    /// retrieve the subsequent page.
+    #[prost(string, tag = "6")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. List of Spark Connect operation IDs to filter by if provided.
+    #[prost(string, repeated, tag = "7")]
+    pub operation_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// List of all queries for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSessionSparkApplicationSqlQueriesResponse {
+    /// Output only. SQL Execution Data
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_sql_queries: ::prost::alloc::vec::Vec<SqlExecutionUiData>,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// `page_token` in a subsequent
+    /// `SearchSessionSparkApplicationSqlQueriesRequest`.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request to get a specific query for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSessionSparkApplicationSqlQueryRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Execution ID
+    #[prost(int64, tag = "3")]
+    pub execution_id: i64,
+    /// Optional. Lists/ hides details of Spark plan nodes. True is set to list and
+    /// false to hide.
+    #[prost(bool, tag = "4")]
+    pub details: bool,
+    /// Optional. Enables/ disables physical plan description on demand
+    #[prost(bool, tag = "5")]
+    pub plan_description: bool,
+}
+/// Details of a query for a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSessionSparkApplicationSqlQueryResponse {
+    /// SQL Execution Data
+    #[prost(message, optional, tag = "1")]
+    pub execution_data: ::core::option::Option<SqlExecutionUiData>,
+}
+/// Request SparkPlanGraph for an execution
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSessionSparkApplicationSqlSparkPlanGraphRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Execution ID
+    #[prost(int64, tag = "3")]
+    pub execution_id: i64,
+}
+/// SparkPlanGraph for a Spark Application execution limited to maximum 10000
+/// clusters.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSessionSparkApplicationSqlSparkPlanGraphResponse {
+    /// SparkPlanGraph for a Spark Application execution.
+    #[prost(message, optional, tag = "1")]
+    pub spark_plan_graph: ::core::option::Option<SparkPlanGraph>,
+}
+/// Request to get RDD operation graph for a Spark Application Stage
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSessionSparkApplicationStageRddOperationGraphRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Stage ID
+    #[prost(int64, tag = "3")]
+    pub stage_id: i64,
+}
+/// RDD operation graph for a Spark Application Stage limited to maximum 10000
+/// clusters.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSessionSparkApplicationStageRddOperationGraphResponse {
+    /// RDD operation graph for a Spark Application Stage.
+    #[prost(message, optional, tag = "1")]
+    pub rdd_operation_graph: ::core::option::Option<RddOperationGraph>,
+}
+/// Request to get environment details of a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSessionSparkApplicationEnvironmentInfoRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+}
+/// Environment details of a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSessionSparkApplicationEnvironmentInfoResponse {
+    /// Details about the Environment that the application is running in.
+    #[prost(message, optional, tag = "1")]
+    pub application_environment_info: ::core::option::Option<ApplicationEnvironmentInfo>,
+}
+/// Request to get summary of a Spark Application Jobs.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SummarizeSessionSparkApplicationJobsRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. List of Job IDs to filter by if provided.
+    #[prost(int64, repeated, tag = "3")]
+    pub job_ids: ::prost::alloc::vec::Vec<i64>,
+}
+/// Summary of a Spark Application jobs.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SummarizeSessionSparkApplicationJobsResponse {
+    /// Summary of a Spark Application Jobs
+    #[prost(message, optional, tag = "1")]
+    pub jobs_summary: ::core::option::Option<JobsSummary>,
+}
+/// Request to get summary of a Spark Application Stages.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SummarizeSessionSparkApplicationStagesRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. List of Stage IDs to filter by if provided.
+    #[prost(int64, repeated, tag = "3")]
+    pub stage_ids: ::prost::alloc::vec::Vec<i64>,
+}
+/// Summary of a Spark Application stages.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SummarizeSessionSparkApplicationStagesResponse {
+    /// Summary of a Spark Application Stages
+    #[prost(message, optional, tag = "1")]
+    pub stages_summary: ::core::option::Option<StagesSummary>,
+}
+/// Request to get summary of tasks for a Spark Application Stage Attempt.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SummarizeSessionSparkApplicationStageAttemptTasksRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Stage ID
+    #[prost(int64, tag = "3")]
+    pub stage_id: i64,
+    /// Required. Stage Attempt ID
+    #[prost(int32, tag = "4")]
+    pub stage_attempt_id: i32,
+}
+/// Summary of tasks for a Spark Application stage attempt.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SummarizeSessionSparkApplicationStageAttemptTasksResponse {
+    /// Summary of tasks for a Spark Application Stage Attempt
+    #[prost(message, optional, tag = "1")]
+    pub stage_attempt_tasks_summary: ::core::option::Option<StageAttemptTasksSummary>,
+}
+/// Request to get consolidated summary of executors for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SummarizeSessionSparkApplicationExecutorsRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+}
+/// Consolidated summary of executors for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SummarizeSessionSparkApplicationExecutorsResponse {
+    /// Spark Application Id
+    #[prost(string, tag = "1")]
+    pub application_id: ::prost::alloc::string::String,
+    /// Consolidated summary for active executors.
+    #[prost(message, optional, tag = "2")]
+    pub active_executor_summary: ::core::option::Option<ConsolidatedExecutorSummary>,
+    /// Consolidated summary for dead executors.
+    #[prost(message, optional, tag = "3")]
+    pub dead_executor_summary: ::core::option::Option<ConsolidatedExecutorSummary>,
+    /// Overall consolidated summary for all executors.
+    #[prost(message, optional, tag = "4")]
+    pub total_executor_summary: ::core::option::Option<ConsolidatedExecutorSummary>,
+}
+/// Request to get all Native queries for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSessionSparkApplicationNativeSqlQueriesRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Maximum number of queries to return in each response.
+    /// The service may return fewer than this.
+    /// The default page size is 10; the maximum page size is 100.
+    #[prost(int32, tag = "3")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous
+    /// `SearchSessionSparkApplicationNativeSqlQueries` call. Provide this token to
+    /// retrieve the subsequent page.
+    #[prost(string, tag = "4")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// List of all Native queries for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSessionSparkApplicationNativeSqlQueriesResponse {
+    /// Output only. Native SQL Execution Data
+    #[prost(message, repeated, tag = "1")]
+    pub spark_application_native_sql_queries: ::prost::alloc::vec::Vec<
+        NativeSqlExecutionUiData,
+    >,
+    /// This token is included in the response if there are more
+    /// results to fetch. To fetch additional results, provide this value as the
+    /// `page_token` in a subsequent
+    /// `SearchSessionSparkApplicationNativeSqlQueriesRequest`.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request to get a specific native query for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSessionSparkApplicationNativeSqlQueryRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Execution ID
+    #[prost(int64, tag = "3")]
+    pub execution_id: i64,
+}
+/// Details of a native query for a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSessionSparkApplicationNativeSqlQueryResponse {
+    /// Native SQL Execution Data
+    #[prost(message, optional, tag = "1")]
+    pub execution_data: ::core::option::Option<NativeSqlExecutionUiData>,
+}
+/// Request to get a specific native build information for a Spark Application.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AccessSessionSparkApplicationNativeBuildInfoRequest {
+    /// Required. The fully qualified name of the spark application to retrieve
+    /// in the format
+    /// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent (Session) resource reference.
+    #[prost(string, tag = "2")]
+    pub parent: ::prost::alloc::string::String,
+}
+/// Details of a native build info for a Spark Application
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccessSessionSparkApplicationNativeBuildInfoResponse {
+    /// Native Build Info Data
+    #[prost(message, optional, tag = "1")]
+    pub execution_data: ::core::option::Option<NativeBuildInfoUiData>,
+}
 /// Generated client implementations.
 pub mod session_controller_client {
     #![allow(
@@ -7666,6 +11223,728 @@ pub mod session_controller_client {
                     GrpcMethod::new(
                         "google.cloud.dataproc.v1.SessionController",
                         "DeleteSession",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain high level information and list of Spark Applications corresponding
+        /// to a session
+        pub async fn search_session_spark_applications(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSessionSparkApplicationsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSessionSparkApplicationsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplications",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "SearchSessionSparkApplications",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain high level information corresponding to a single Spark Application.
+        pub async fn access_session_spark_application(
+            &mut self,
+            request: impl tonic::IntoRequest<super::AccessSessionSparkApplicationRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSessionSparkApplicationResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplication",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "AccessSessionSparkApplication",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain list of spark jobs corresponding to a Spark Application.
+        pub async fn search_session_spark_application_jobs(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSessionSparkApplicationJobsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSessionSparkApplicationJobsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationJobs",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "SearchSessionSparkApplicationJobs",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to a spark job for a Spark Application.
+        pub async fn access_session_spark_application_job(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSessionSparkApplicationJobRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSessionSparkApplicationJobResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationJob",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "AccessSessionSparkApplicationJob",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to stages for a Spark Application.
+        pub async fn search_session_spark_application_stages(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSessionSparkApplicationStagesRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSessionSparkApplicationStagesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationStages",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "SearchSessionSparkApplicationStages",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to a spark stage attempts for a Spark
+        /// Application.
+        pub async fn search_session_spark_application_stage_attempts(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSessionSparkApplicationStageAttemptsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSessionSparkApplicationStageAttemptsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationStageAttempts",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "SearchSessionSparkApplicationStageAttempts",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to a spark stage attempt for a Spark Application.
+        pub async fn access_session_spark_application_stage_attempt(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSessionSparkApplicationStageAttemptRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSessionSparkApplicationStageAttemptResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationStageAttempt",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "AccessSessionSparkApplicationStageAttempt",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to tasks for a spark stage attempt for a Spark
+        /// Application.
+        pub async fn search_session_spark_application_stage_attempt_tasks(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSessionSparkApplicationStageAttemptTasksRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<
+                super::SearchSessionSparkApplicationStageAttemptTasksResponse,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationStageAttemptTasks",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "SearchSessionSparkApplicationStageAttemptTasks",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to executors for a Spark Application.
+        pub async fn search_session_spark_application_executors(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSessionSparkApplicationExecutorsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSessionSparkApplicationExecutorsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationExecutors",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "SearchSessionSparkApplicationExecutors",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain executor summary with respect to a spark stage attempt.
+        pub async fn search_session_spark_application_executor_stage_summary(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSessionSparkApplicationExecutorStageSummaryRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<
+                super::SearchSessionSparkApplicationExecutorStageSummaryResponse,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationExecutorStageSummary",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "SearchSessionSparkApplicationExecutorStageSummary",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to SQL Queries for a Spark Application.
+        pub async fn search_session_spark_application_sql_queries(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSessionSparkApplicationSqlQueriesRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SearchSessionSparkApplicationSqlQueriesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationSqlQueries",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "SearchSessionSparkApplicationSqlQueries",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to a particular SQL Query for a Spark
+        /// Application.
+        pub async fn access_session_spark_application_sql_query(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSessionSparkApplicationSqlQueryRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSessionSparkApplicationSqlQueryResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationSqlQuery",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "AccessSessionSparkApplicationSqlQuery",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain Spark Plan Graph for a Spark Application SQL execution. Limits
+        /// the number of clusters returned as part of the graph to 10000.
+        pub async fn access_session_spark_application_sql_spark_plan_graph(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSessionSparkApplicationSqlSparkPlanGraphRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<
+                super::AccessSessionSparkApplicationSqlSparkPlanGraphResponse,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationSqlSparkPlanGraph",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "AccessSessionSparkApplicationSqlSparkPlanGraph",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain RDD operation graph for a Spark Application Stage. Limits
+        /// the number of clusters returned as part of the graph to 10000.
+        pub async fn access_session_spark_application_stage_rdd_operation_graph(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSessionSparkApplicationStageRddOperationGraphRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<
+                super::AccessSessionSparkApplicationStageRddOperationGraphResponse,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationStageRddOperationGraph",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "AccessSessionSparkApplicationStageRddOperationGraph",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain environment details for a Spark Application
+        pub async fn access_session_spark_application_environment_info(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSessionSparkApplicationEnvironmentInfoRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSessionSparkApplicationEnvironmentInfoResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationEnvironmentInfo",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "AccessSessionSparkApplicationEnvironmentInfo",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain summary of Jobs for a Spark Application
+        pub async fn summarize_session_spark_application_jobs(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SummarizeSessionSparkApplicationJobsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SummarizeSessionSparkApplicationJobsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationJobs",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "SummarizeSessionSparkApplicationJobs",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain summary of Stages for a Spark Application
+        pub async fn summarize_session_spark_application_stages(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SummarizeSessionSparkApplicationStagesRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SummarizeSessionSparkApplicationStagesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationStages",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "SummarizeSessionSparkApplicationStages",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain summary of Tasks for a Spark Application Stage Attempt
+        pub async fn summarize_session_spark_application_stage_attempt_tasks(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SummarizeSessionSparkApplicationStageAttemptTasksRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<
+                super::SummarizeSessionSparkApplicationStageAttemptTasksResponse,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationStageAttemptTasks",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "SummarizeSessionSparkApplicationStageAttemptTasks",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain summary of Executor Summary for a Spark Application
+        pub async fn summarize_session_spark_application_executors(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SummarizeSessionSparkApplicationExecutorsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SummarizeSessionSparkApplicationExecutorsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/SummarizeSessionSparkApplicationExecutors",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "SummarizeSessionSparkApplicationExecutors",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to Native SQL Queries for a Spark Application.
+        pub async fn search_session_spark_application_native_sql_queries(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SearchSessionSparkApplicationNativeSqlQueriesRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<
+                super::SearchSessionSparkApplicationNativeSqlQueriesResponse,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/SearchSessionSparkApplicationNativeSqlQueries",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "SearchSessionSparkApplicationNativeSqlQueries",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to a particular Native SQL Query for a Spark
+        /// Application.
+        pub async fn access_session_spark_application_native_sql_query(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSessionSparkApplicationNativeSqlQueryRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSessionSparkApplicationNativeSqlQueryResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationNativeSqlQuery",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "AccessSessionSparkApplicationNativeSqlQuery",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Obtain data corresponding to Native Build Information for a Spark
+        /// Application.
+        pub async fn access_session_spark_application_native_build_info(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::AccessSessionSparkApplicationNativeBuildInfoRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::AccessSessionSparkApplicationNativeBuildInfoResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.dataproc.v1.SessionController/AccessSessionSparkApplicationNativeBuildInfo",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.dataproc.v1.SessionController",
+                        "AccessSessionSparkApplicationNativeBuildInfo",
                     ),
                 );
             self.inner.unary(req, path, codec).await

@@ -106,7 +106,7 @@ pub mod trip {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct TripConfig {
-    /// Optional. Whether to enable high frequency trip updates.
+    /// Optional. Whether to enable high-frequency trip updates.
     ///
     /// NOTE: Enabling this feature logs the trip under Enterprise Tier usage, and
     /// is subject to Enterprise Tier rates.
@@ -131,6 +131,18 @@ pub struct TripConfig {
     /// NOTE: This field is ignored if `enable_pubsub` is false.
     #[prost(message, optional, tag = "3")]
     pub pubsub_field_mask: ::core::option::Option<::prost_types::FieldMask>,
+    /// Optional. Whether to enable remaining route reporting for the trip.
+    ///
+    /// NOTE: Enabling this feature logs the trip under Enterprise Tier usage, and
+    /// is subject to Enterprise Tier rates.
+    #[prost(bool, tag = "4")]
+    pub enable_remaining_route_reporting: bool,
+    /// Optional. Whether to enable route deviation reporting for the trip.
+    ///
+    /// NOTE: Enabling this feature logs the trip under Enterprise Tier usage, and
+    /// is subject to Enterprise Tier rates.
+    #[prost(bool, tag = "5")]
+    pub enable_route_deviation_reporting: bool,
 }
 /// An authentication token.
 #[allow(clippy::all)]
@@ -146,7 +158,7 @@ pub struct AuthToken {
 }
 /// Data about the execution of the trip.
 #[allow(clippy::all)]
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct TripExecution {
     /// Output only. Origin of the trip which is generally the transporter's
     /// location at start of the NavConnect trip.
@@ -160,6 +172,13 @@ pub struct TripExecution {
     /// the transporter. This will be the road snapped location if available.
     #[prost(message, optional, tag = "3")]
     pub location: ::core::option::Option<Location>,
+    /// Output only. Provides the polyline for the remaining portion of the route.
+    #[prost(message, optional, tag = "9")]
+    pub remaining_route: ::core::option::Option<Route>,
+    /// Output only. The most recent route deviation event captured during the
+    /// trip.
+    #[prost(message, optional, tag = "10")]
+    pub last_route_deviation: ::core::option::Option<RouteDeviation>,
     /// Output only. Time traveled thus far.
     #[prost(message, optional, tag = "4")]
     pub traveled_duration: ::core::option::Option<::prost_types::Duration>,
@@ -175,6 +194,64 @@ pub struct TripExecution {
     /// Output only. Indicates whether a stop was added along the route.
     #[prost(bool, optional, tag = "8")]
     pub stop_added_in_route: ::core::option::Option<bool>,
+}
+/// Route deviation information.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct RouteDeviation {
+    /// Output only. Location where the deviation occurred.
+    #[prost(message, optional, tag = "1")]
+    pub location: ::core::option::Option<Location>,
+    /// Output only. Source for the deviation trigger.
+    #[prost(enumeration = "route_deviation::TriggerSource", tag = "2")]
+    pub source: i32,
+}
+/// Nested message and enum types in `RouteDeviation`.
+pub mod route_deviation {
+    /// The source that triggered the route deviation.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum TriggerSource {
+        /// The trigger source is unspecified.
+        Unspecified = 0,
+        /// The route deviation was triggered by the driver (e.g. wrong turn).
+        DriverInitiatedReroute = 1,
+        /// The route deviation was triggered by the system (e.g. traffic closure).
+        SystemInitiatedReroute = 2,
+    }
+    impl TriggerSource {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "TRIGGER_SOURCE_UNSPECIFIED",
+                Self::DriverInitiatedReroute => "DRIVER_INITIATED_REROUTE",
+                Self::SystemInitiatedReroute => "SYSTEM_INITIATED_REROUTE",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "TRIGGER_SOURCE_UNSPECIFIED" => Some(Self::Unspecified),
+                "DRIVER_INITIATED_REROUTE" => Some(Self::DriverInitiatedReroute),
+                "SYSTEM_INITIATED_REROUTE" => Some(Self::SystemInitiatedReroute),
+                _ => None,
+            }
+        }
+    }
 }
 /// A stop in the trip where some task is to be performed.
 #[allow(clippy::all)]
@@ -198,6 +275,131 @@ pub struct Location {
     /// Output only. The time at which the server received this location update.
     #[prost(message, optional, tag = "3")]
     pub server_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Represents a polyline using a simple list of points.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SimplePolyline {
+    /// Output only. Ordered list of points representing the polyline.
+    #[prost(message, repeated, tag = "1")]
+    pub points: ::prost::alloc::vec::Vec<super::super::super::r#type::LatLng>,
+}
+/// Traffic density indicator on a contiguous segment of a path. Given a path
+/// with points P_0, P_1, ... , P_N (zero-based index), the SpeedReadingInterval
+/// defines an interval and describes its traffic using the `Speed` categories.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SpeedReadingInterval {
+    /// Output only. The starting index of this interval in the path.
+    #[prost(int32, optional, tag = "1")]
+    pub start_polyline_point_index: ::core::option::Option<i32>,
+    /// Output only. The ending index of this interval in the path.
+    #[prost(int32, optional, tag = "2")]
+    pub end_polyline_point_index: ::core::option::Option<i32>,
+    /// Output only. Traffic speed in this interval.
+    #[prost(enumeration = "speed_reading_interval::Speed", tag = "3")]
+    pub speed: i32,
+}
+/// Nested message and enum types in `SpeedReadingInterval`.
+pub mod speed_reading_interval {
+    /// The classification of polyline speed based on traffic data.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum Speed {
+        /// The speed is unspecified.
+        Unspecified = 0,
+        /// Normal speed, no traffic delays.
+        Normal = 1,
+        /// Slowdown detected, light to medium amount of traffic.
+        Slow = 2,
+        /// Traffic delays, including standstill traffic.
+        TrafficJam = 3,
+    }
+    impl Speed {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "SPEED_UNSPECIFIED",
+                Self::Normal => "NORMAL",
+                Self::Slow => "SLOW",
+                Self::TrafficJam => "TRAFFIC_JAM",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "SPEED_UNSPECIFIED" => Some(Self::Unspecified),
+                "NORMAL" => Some(Self::Normal),
+                "SLOW" => Some(Self::Slow),
+                "TRAFFIC_JAM" => Some(Self::TrafficJam),
+                _ => None,
+            }
+        }
+    }
+}
+/// A route polyline.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Route {
+    /// Output only. Traffic information on the polyline described as speed reading
+    /// intervals.
+    ///
+    /// NOTES:
+    ///
+    /// * The intervals are non-overlapping.
+    /// * The intervals are contiguous.
+    /// * The intervals cover the entire polyline.
+    /// * The intervals are sorted by increasing index.
+    /// * Speed is specified for each interval.
+    #[prost(message, repeated, tag = "4")]
+    pub traffic_information: ::prost::alloc::vec::Vec<SpeedReadingInterval>,
+    /// The route format.
+    ///
+    /// The format populated is controlled by the `route_polyline_format`
+    /// parameter. If not set, it defaults to a simple polyline.
+    #[prost(oneof = "route::Format", tags = "1, 5, 2, 3")]
+    pub format: ::core::option::Option<route::Format>,
+}
+/// Nested message and enum types in `Route`.
+pub mod route {
+    /// The route format.
+    ///
+    /// The format populated is controlled by the `route_polyline_format`
+    /// parameter. If not set, it defaults to a simple polyline.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Format {
+        /// Output only. The route as a simple list of latlngs.
+        #[prost(message, tag = "1")]
+        SimplePolyline(super::SimplePolyline),
+        /// Output only. The route as an encoded polyline.
+        /// See
+        /// <https://developers.google.com/maps/documentation/utilities/polylinealgorithm.>
+        #[prost(string, tag = "5")]
+        EncodedPolyline(::prost::alloc::string::String),
+        /// Output only. The route as an encoded S2Polyline.
+        /// See <https://s2geometry.io/devguide/basic_types.html.>
+        #[prost(bytes, tag = "2")]
+        S2Polyline(::prost::alloc::vec::Vec<u8>),
+        /// Output only. The route as a GeoJSON LineString.
+        /// See <https://tools.ietf.org/html/rfc7946#section-3.1.4.>
+        #[prost(message, tag = "3")]
+        GeoJson(::prost_types::Struct),
+    }
 }
 /// Request message for NavConnectService.CreateTrip.
 #[allow(clippy::all)]
@@ -225,6 +427,70 @@ pub struct GetTripRequest {
     /// Format: projects/{project}/trips/{trip_id}
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
+    /// Optional. The format of the route polyline to return.
+    /// If not set, `SIMPLE` route polyline will be returned.
+    #[prost(enumeration = "get_trip_request::RoutePolylineFormat", tag = "2")]
+    pub route_polyline_format: i32,
+}
+/// Nested message and enum types in `GetTripRequest`.
+pub mod get_trip_request {
+    /// Specifies the format of the route polyline.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum RoutePolylineFormat {
+        /// The route polyline format is unspecified.
+        Unspecified = 0,
+        /// The route polyline is returned as a simple array of points represented as
+        /// `google.type.LatLng`.
+        Simple = 1,
+        /// The route polyline is returned as an encoded string.
+        /// See
+        /// <https://developers.google.com/maps/documentation/utilities/polylinealgorithm.>
+        Encoded = 4,
+        /// The route polyline is encoded as a S2Polyline.
+        /// See <https://s2geometry.io/devguide/basic_types.html.>
+        S2encoded = 2,
+        /// The route polyline is returned as a GeoJSON LineString.
+        /// See <https://tools.ietf.org/html/rfc7946#section-3.1.4.>
+        GeoJson = 3,
+    }
+    impl RoutePolylineFormat {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "ROUTE_POLYLINE_FORMAT_UNSPECIFIED",
+                Self::Simple => "SIMPLE",
+                Self::Encoded => "ENCODED",
+                Self::S2encoded => "S2ENCODED",
+                Self::GeoJson => "GEO_JSON",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "ROUTE_POLYLINE_FORMAT_UNSPECIFIED" => Some(Self::Unspecified),
+                "SIMPLE" => Some(Self::Simple),
+                "ENCODED" => Some(Self::Encoded),
+                "S2ENCODED" => Some(Self::S2encoded),
+                "GEO_JSON" => Some(Self::GeoJson),
+                _ => None,
+            }
+        }
+    }
 }
 /// Generated client implementations.
 pub mod nav_connect_service_client {

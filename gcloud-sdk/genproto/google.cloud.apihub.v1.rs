@@ -99,7 +99,7 @@ pub struct Api {
     #[prost(string, tag = "15")]
     pub selected_version: ::prost::alloc::string::String,
     /// Optional. The api requirement doc associated with the API resource.
-    /// Carinality is 1 for this attribute. This maps to the following system
+    /// Cardinality is 1 for this attribute. This maps to the following system
     /// defined attribute:
     /// `projects/{project}/locations/{location}/attributes/system-api-requirements`
     /// attribute. The value of the attribute should be a proper URI, and in case
@@ -107,7 +107,9 @@ pub struct Api {
     /// not a directory.
     #[prost(message, optional, tag = "16")]
     pub api_requirements: ::core::option::Option<AttributeValues>,
-    /// Optional. Fingerprint of the API resource.
+    /// Optional. Fingerprint of the API resource. This must be unique for each API
+    /// resource. It can neither be unset nor be updated to an existing fingerprint
+    /// of another API resource.
     #[prost(string, tag = "17")]
     pub fingerprint: ::prost::alloc::string::String,
     /// Output only. The list of sources and metadata from the sources of the API
@@ -115,7 +117,7 @@ pub struct Api {
     #[prost(message, repeated, tag = "18")]
     pub source_metadata: ::prost::alloc::vec::Vec<SourceMetadata>,
     /// Optional. The api functional requirements associated with the API resource.
-    /// Carinality is 1 for this attribute.
+    /// Cardinality is 1 for this attribute.
     /// This maps to the following system defined attribute:
     /// `projects/{project}/locations/{location}/attributes/system-api-functional-requirements`
     /// attribute. The value of the attribute should be a proper URI, and in case
@@ -124,7 +126,7 @@ pub struct Api {
     #[prost(message, optional, tag = "19")]
     pub api_functional_requirements: ::core::option::Option<AttributeValues>,
     /// Optional. The api technical requirements associated with the API resource.
-    /// Carinality is 1 for this attribute. This maps to the following system
+    /// Cardinality is 1 for this attribute. This maps to the following system
     /// defined attribute:
     /// `projects/{project}/locations/{location}/attributes/system-api-technical-requirements`
     /// attribute. The value of the attribute should be a proper URI, and in case
@@ -132,6 +134,14 @@ pub struct Api {
     /// not a directory.
     #[prost(message, optional, tag = "20")]
     pub api_technical_requirements: ::core::option::Option<AttributeValues>,
+    /// Optional. The type of the service.
+    /// This maps to the following system defined attribute:
+    /// `projects/{project}/locations/{location}/attributes/system-service-type`
+    /// attribute.
+    /// The cardinality of this attribute is 1. All values should be from the list
+    /// of allowed values defined for the attribute.
+    #[prost(message, optional, tag = "21")]
+    pub service_type: ::core::option::Option<AttributeValues>,
 }
 /// Represents a version of the API resource in API hub. This is also referred
 /// to as the API version.
@@ -171,10 +181,11 @@ pub struct Version {
     /// `projects/{project}/locations/{location}/apis/{api}/versions/{version}/definitions/{definition}`
     #[prost(string, repeated, tag = "7")]
     pub definitions: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Optional. The deployments linked to this API version.
-    /// Note: A particular API version could be deployed to multiple deployments
-    /// (for dev deployment, UAT deployment, etc)
-    /// Format is
+    /// Optional. The deployments linked directly to this API version. Only
+    /// directly-linked deployments are returned; deployments linked to this
+    /// version's specs or operations are not included. Note: A particular API
+    /// version could be deployed to multiple deployments (for dev deployment, UAT
+    /// deployment, etc) Format is
     /// `projects/{project}/locations/{location}/deployments/{deployment}`
     #[prost(string, repeated, tag = "8")]
     pub deployments: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
@@ -302,6 +313,14 @@ pub struct Spec {
     /// Output only. The list of sources and metadata from the sources of the spec.
     #[prost(message, repeated, tag = "13")]
     pub source_metadata: ::prost::alloc::vec::Vec<SourceMetadata>,
+    /// Output only. The additional spec contents for the spec.
+    #[prost(message, repeated, tag = "14")]
+    pub additional_spec_contents: ::prost::alloc::vec::Vec<AdditionalSpecContent>,
+    /// Optional. The deployments linked directly to this spec.
+    /// Format is
+    /// `projects/{project}/locations/{location}/deployments/{deployment}`
+    #[prost(string, repeated, tag = "15")]
+    pub deployments: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// Nested message and enum types in `Spec`.
 pub mod spec {
@@ -358,6 +377,31 @@ pub mod spec {
             }
         }
     }
+}
+/// The additional spec content for the spec.
+/// This contains the metadata and the last update time for the additional spec
+/// content.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AdditionalSpecContent {
+    /// Required. The type of the spec content.
+    #[prost(enumeration = "SpecContentType", tag = "1")]
+    pub spec_content_type: i32,
+    /// Optional. The additional spec contents.
+    #[prost(message, optional, tag = "2")]
+    pub spec_contents: ::core::option::Option<SpecContents>,
+    /// Output only. The time at which the spec content was created.
+    #[prost(message, optional, tag = "3")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The time at which the spec content was last updated.
+    #[prost(message, optional, tag = "4")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Optional. The labels of the spec content e.g. specboost addon version.
+    #[prost(map = "string, string", tag = "5")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
 }
 /// Details of the deployment where APIs are hosted.
 /// A deployment could represent an Apigee proxy, API gateway, other Google Cloud
@@ -468,7 +512,7 @@ pub struct Deployment {
     #[prost(message, optional, tag = "16")]
     pub source_uri: ::core::option::Option<AttributeValues>,
     /// Optional. The project to which the deployment belongs.
-    /// For GCP gateways, this will refer to the project identifier.
+    /// For Google Cloud gateways, this will refer to the project identifier.
     /// For others like Edge/OPDK, this will refer to the org identifier.
     #[prost(string, tag = "17")]
     pub source_project: ::prost::alloc::string::String,
@@ -476,6 +520,20 @@ pub struct Deployment {
     /// For example: prod, dev, staging, etc.
     #[prost(string, tag = "18")]
     pub source_environment: ::prost::alloc::string::String,
+    /// Output only. The specs linked directly to this deployment.
+    /// Note: a deployment could serve multiple specs (e.g., across different
+    /// revisions of the same underlying gateway configuration).
+    #[prost(string, repeated, tag = "19")]
+    pub specs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The API operations linked directly to this deployment.
+    #[prost(string, repeated, tag = "20")]
+    pub api_operations: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Optional. A revision identifier for the underlying gateway configuration
+    /// that this deployment serves. For Apigee gateway variants, this is typically
+    /// the proxy revision number populated automatically when the deployment is
+    /// discovered.
+    #[prost(string, tag = "21")]
+    pub source_revision: ::prost::alloc::string::String,
 }
 /// Represents an operation contained in an API version in the API Hub.
 /// An operation is added/updated/deleted in an API version when a new spec is
@@ -526,6 +584,13 @@ pub struct ApiOperation {
     /// operation.
     #[prost(message, repeated, tag = "7")]
     pub source_metadata: ::prost::alloc::vec::Vec<SourceMetadata>,
+    /// Optional. The deployments linked directly to this API operation. For
+    /// operations parsed from a spec, `UpdateApiOperation` returns
+    /// `FAILED_PRECONDITION`; link the parent spec to the deployment via
+    /// `Spec.deployments` instead. Format is
+    /// `projects/{project}/locations/{location}/deployments/{deployment}`
+    #[prost(string, repeated, tag = "8")]
+    pub deployments: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// Represents a definition for example schema, request, response definitions
 /// contained in an API version.
@@ -688,8 +753,8 @@ pub mod attribute {
         ///   will be used. In this case, the service will handle conflict resolution
         ///   by adding a system generated suffix in case of duplicates.
         ///
-        /// This value should be 4-63 characters, and valid characters
-        /// are /\[a-z\]\[0-9\]-/.
+        /// This value should be 3-500 characters, and valid characters
+        /// are /\[a-z\]\[A-Z\]\[0-9\]-\_/.
         #[prost(string, tag = "1")]
         pub id: ::prost::alloc::string::String,
         /// Required. The display name of the allowed value.
@@ -878,7 +943,8 @@ pub mod attribute {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SpecContents {
-    /// Required. The contents of the spec.
+    /// Required. The contents of the spec. The contents should be base64 encoded
+    /// when calling methods such as CreateSpec, UpdateSpec and CollectApiData.
     #[prost(bytes = "vec", tag = "1")]
     pub contents: ::prost::alloc::vec::Vec<u8>,
     /// Required. The mime type of the content for example application/json,
@@ -982,7 +1048,7 @@ pub mod open_api_spec_details {
 }
 /// The operation details parsed from the spec.
 #[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct OperationDetails {
     /// Optional. Description of the operation behavior.
     /// For OpenAPI spec, this will map to `operation.description` in the
@@ -997,18 +1063,95 @@ pub struct OperationDetails {
     /// marked as `true` in the spec.
     #[prost(bool, tag = "3")]
     pub deprecated: bool,
-    #[prost(oneof = "operation_details::Operation", tags = "4")]
+    #[prost(oneof = "operation_details::Operation", tags = "4, 5")]
     pub operation: ::core::option::Option<operation_details::Operation>,
 }
 /// Nested message and enum types in `OperationDetails`.
 pub mod operation_details {
     #[allow(clippy::all)]
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Operation {
         /// The HTTP Operation.
         #[prost(message, tag = "4")]
         HttpOperation(super::HttpOperation),
+        /// The MCP Tool Operation.
+        #[prost(message, tag = "5")]
+        McpTool(super::McpTool),
     }
+}
+/// The operation schema needed for an operation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct OperationSchema {
+    /// The value of the schema.
+    #[prost(oneof = "operation_schema::Value", tags = "1")]
+    pub value: ::core::option::Option<operation_schema::Value>,
+}
+/// Nested message and enum types in `OperationSchema`.
+pub mod operation_schema {
+    /// The value of the schema.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Value {
+        /// The JSON schema. Only valid JSON is accepted but semantic validation of
+        /// schema is not supported right now.
+        #[prost(message, tag = "1")]
+        JsonSchema(::prost_types::Struct),
+    }
+}
+/// Details describing an MCP Tool.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct McpTool {
+    /// Required. The name of the tool, unique within its parent scope (version).
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. Optional title for the tool.
+    #[prost(string, tag = "2")]
+    pub title: ::prost::alloc::string::String,
+    /// Optional. Description of what the tool does.
+    #[prost(string, tag = "3")]
+    pub description: ::prost::alloc::string::String,
+    /// Optional. Optional annotations for the tool.
+    #[prost(message, optional, tag = "4")]
+    pub annotations: ::core::option::Option<ToolAnnotations>,
+    /// Optional. Input schema for the operation. This can be parsed only from MCP
+    /// schema type.
+    #[prost(message, optional, tag = "5")]
+    pub input_schema: ::core::option::Option<OperationSchema>,
+    /// Optional. Output schema for the operation. This can be parsed only from MCP
+    /// schema type.
+    #[prost(message, optional, tag = "6")]
+    pub output_schema: ::core::option::Option<OperationSchema>,
+}
+/// Annotations for a Tool.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ToolAnnotations {
+    /// Optional. A human-readable title for the tool (if different from
+    /// Tool.title).
+    #[prost(string, tag = "1")]
+    pub title: ::prost::alloc::string::String,
+    /// Optional. Hint indicating if the tool is read-only.
+    #[prost(bool, optional, tag = "2")]
+    pub read_only_hint: ::core::option::Option<bool>,
+    /// Optional. Hint indicating if the tool may have destructive side effects.
+    #[prost(bool, optional, tag = "3")]
+    pub destructive_hint: ::core::option::Option<bool>,
+    /// Optional. Hint indicating if the tool is idempotent.
+    #[prost(bool, optional, tag = "4")]
+    pub idempotent_hint: ::core::option::Option<bool>,
+    /// Optional. Hint indicating if the tool interacts with the open world (e.g.,
+    /// internet).
+    #[prost(bool, optional, tag = "5")]
+    pub open_world_hint: ::core::option::Option<bool>,
+    /// Optional. Additional hints which may help tools and not covered in
+    /// defaults.
+    #[prost(map = "string, string", tag = "6")]
+    pub additional_hints: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
 }
 /// The HTTP Operation.
 #[allow(clippy::all)]
@@ -1600,9 +1743,24 @@ pub mod api_hub_instance {
         /// GMEK will be used.
         #[prost(enumeration = "config::EncryptionType", tag = "4")]
         pub encryption_type: i32,
+        /// Optional. The configuration for syncing MCP data in the API Hub instance
+        /// to the Agent Registry.
+        #[prost(message, optional, tag = "5")]
+        pub agent_registry_sync_config: ::core::option::Option<
+            config::AgentRegistrySyncConfig,
+        >,
     }
     /// Nested message and enum types in `Config`.
     pub mod config {
+        /// The configuration for Agent Registry sync.
+        #[allow(clippy::all)]
+        #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+        pub struct AgentRegistrySyncConfig {
+            /// Optional. If true, the MCP data sync to the Agent Registry will be
+            /// disabled. The default value is false.
+            #[prost(bool, tag = "1")]
+            pub disabled: bool,
+        }
         /// Types of data encryption.
         #[allow(clippy::all)]
         #[derive(
@@ -1718,11 +1876,11 @@ pub struct ExternalApi {
     /// `projects/{project}/locations/{location}/externalApi/{externalApi}`.
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
-    /// Required. Display name of the external API. Max length is 63 characters
+    /// Required. Display name of the external API. Max length is 500 characters
     /// (Unicode Code Points).
     #[prost(string, tag = "2")]
     pub display_name: ::prost::alloc::string::String,
-    /// Optional. Description of the external API. Max length is 2000 characters
+    /// Optional. Description of the external API. Max length is 500000 characters
     /// (Unicode Code Points).
     #[prost(string, tag = "3")]
     pub description: ::prost::alloc::string::String,
@@ -1914,7 +2072,7 @@ pub mod config_variable {
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct MultiIntValues {
         /// Optional. The config variable value of data type multi int.
-        #[prost(int32, repeated, packed = "false", tag = "1")]
+        #[prost(int32, repeated, tag = "1")]
         pub values: ::prost::alloc::vec::Vec<i32>,
     }
     /// The values associated with the config variable.
@@ -2218,17 +2376,12 @@ pub struct DiscoveredApiObservation {
     /// Optional. The number of observed API Operations.
     #[prost(int64, tag = "7")]
     pub api_operation_count: i64,
-    /// Optional. For an observation pushed from a gcp resource, this would be the
-    /// gcp project id.
+    /// Optional. For an observation pushed from a Google Cloud resource, this
+    /// would be the Google Cloud project id.
     #[prost(string, tag = "8")]
     pub origin: ::prost::alloc::string::String,
     /// Optional. The type of the source from which the observation was collected.
-    #[prost(
-        enumeration = "discovered_api_observation::SourceType",
-        repeated,
-        packed = "false",
-        tag = "9"
-    )]
+    #[prost(enumeration = "discovered_api_observation::SourceType", repeated, tag = "9")]
     pub source_types: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The number of known API Operations.
     #[prost(int64, tag = "10")]
@@ -2314,9 +2467,9 @@ pub mod discovered_api_observation {
     pub enum SourceType {
         /// Source type not specified.
         Unspecified = 0,
-        /// GCP external load balancer.
+        /// Google Cloud external load balancer.
         GcpXlb = 1,
-        /// GCP internal load balancer.
+        /// Google Cloud internal load balancer.
         GcpIlb = 2,
     }
     impl SourceType {
@@ -2749,6 +2902,82 @@ impl AuthType {
         }
     }
 }
+/// The data source on which the addon operates.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum DataSource {
+    /// The data source of the addon is not specified.
+    Unspecified = 0,
+    /// Addon operates on data collected from specific plugin instances.
+    PluginInstance = 1,
+    /// Addon operates on all data in the API hub.
+    AllData = 2,
+}
+impl DataSource {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "DATA_SOURCE_UNSPECIFIED",
+            Self::PluginInstance => "PLUGIN_INSTANCE",
+            Self::AllData => "ALL_DATA",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "DATA_SOURCE_UNSPECIFIED" => Some(Self::Unspecified),
+            "PLUGIN_INSTANCE" => Some(Self::PluginInstance),
+            "ALL_DATA" => Some(Self::AllData),
+            _ => None,
+        }
+    }
+}
+/// The state of the addon.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum AddonState {
+    /// The addon state is not specified.
+    Unspecified = 0,
+    /// The addon is active.
+    Active = 1,
+    /// The addon is being updated.
+    Updating = 2,
+    /// The addon is in error state.
+    Error = 3,
+    /// The addon is inactive.
+    Inactive = 4,
+}
+impl AddonState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ADDON_STATE_UNSPECIFIED",
+            Self::Active => "ACTIVE",
+            Self::Updating => "UPDATING",
+            Self::Error => "ERROR",
+            Self::Inactive => "INACTIVE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ADDON_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "ACTIVE" => Some(Self::Active),
+            "UPDATING" => Some(Self::Updating),
+            "ERROR" => Some(Self::Error),
+            "INACTIVE" => Some(Self::Inactive),
+            _ => None,
+        }
+    }
+}
 /// Enum for the plugin category.
 #[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -2781,6 +3010,468 @@ impl PluginCategory {
             "API_GATEWAY" => Some(Self::ApiGateway),
             "API_PRODUCER" => Some(Self::ApiProducer),
             _ => None,
+        }
+    }
+}
+/// Enumerations of the spec content types.
+/// More values may be added in the future.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SpecContentType {
+    /// Unspecified spec content type.
+    /// Defaults to spec content uploaded by the user.
+    Unspecified = 0,
+    /// The spec content type for boosted spec.
+    BoostedSpecContent = 1,
+    /// The spec content type for OpenAPI spec. This enum is used for OpenAPI specs
+    /// ingested via APIGEE X Gateway.
+    GatewayOpenApiSpec = 2,
+}
+impl SpecContentType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SPEC_CONTENT_TYPE_UNSPECIFIED",
+            Self::BoostedSpecContent => "BOOSTED_SPEC_CONTENT",
+            Self::GatewayOpenApiSpec => "GATEWAY_OPEN_API_SPEC",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SPEC_CONTENT_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "BOOSTED_SPEC_CONTENT" => Some(Self::BoostedSpecContent),
+            "GATEWAY_OPEN_API_SPEC" => Some(Self::GatewayOpenApiSpec),
+            _ => None,
+        }
+    }
+}
+/// Addon resource.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Addon {
+    /// Identifier. The name of the addon to enable.
+    /// Format: `projects/{project}/locations/{location}/addons/{addon}`.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. The display name of the addon.
+    #[prost(string, tag = "2")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Optional. The description of the addon.
+    #[prost(string, tag = "3")]
+    pub description: ::prost::alloc::string::String,
+    /// Required. The data source on which the addon operates. This determines
+    /// which field in the `config` oneof is used.
+    #[prost(enumeration = "DataSource", tag = "4")]
+    pub data_source: i32,
+    /// Output only. The time at which the addon was created.
+    #[prost(message, optional, tag = "5")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The time at which the addon was last updated.
+    #[prost(message, optional, tag = "6")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Required. The configuration of the addon.
+    #[prost(message, optional, tag = "7")]
+    pub config: ::core::option::Option<AddonConfig>,
+    /// Output only. The state of the addon.
+    #[prost(enumeration = "AddonState", tag = "8")]
+    pub state: i32,
+    /// Output only. The Vertex AI region where the BoostSpec Gemini model calls
+    /// run for this API Hub instance. Populated only for the SpecGen addon
+    /// (`system-spec-generation`); other addons leave this field empty.
+    ///
+    /// `gemini-2.5-flash` is not available in every API Hub region, so the
+    /// effective region may differ from the API Hub instance's own region.
+    /// The value follows these semantics:
+    ///
+    /// * `""`: BoostSpec is disabled in this region (the addon is not
+    ///   SpecGen, or the API Hub instance region has no configured
+    ///   Gemini endpoint or fallback).
+    /// * Equal to the API Hub instance region: BoostSpec calls run
+    ///   in-region.
+    /// * Differs from the API Hub instance region: BoostSpec calls run
+    ///   in the specified fallback region.
+    ///
+    /// Callers rendering this field can derive the three display states
+    /// from this single field combined with the API Hub instance region.
+    #[prost(string, tag = "9")]
+    pub boost_spec_gemini_region_id: ::prost::alloc::string::String,
+}
+/// Filter for environments.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EnvironmentFilter {
+    /// Optional. Indicates if this filter should match all environments or only
+    /// a subset of environments.
+    /// If set to true, all environments are matched.
+    #[prost(bool, tag = "2")]
+    pub all_environments: bool,
+    /// Optional. If provided, only environments in this list are matched. This
+    /// field is ignored if `all_environments` is true.
+    #[prost(string, repeated, tag = "3")]
+    pub environments: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// Configuration for a gateway plugin.
+/// This is used to specify configs for different gateways.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GatewayPluginConfig {
+    /// Required. The name of the gateway plugin instance for which the config is
+    /// to be specified. Format:
+    /// projects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}
+    #[prost(string, tag = "1")]
+    pub plugin_instance: ::prost::alloc::string::String,
+    /// The config of the gateway plugin.
+    #[prost(oneof = "gateway_plugin_config::Config", tags = "2, 3, 4")]
+    pub config: ::core::option::Option<gateway_plugin_config::Config>,
+}
+/// Nested message and enum types in `GatewayPluginConfig`.
+pub mod gateway_plugin_config {
+    /// The config of the gateway plugin.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Config {
+        /// Configuration for Apigee X and Apigee Hybrid gateways.
+        #[prost(message, tag = "2")]
+        ApigeeXHybridConfig(super::ApigeeXHybridConfig),
+        /// Configuration for Apigee Edge gateways.
+        #[prost(message, tag = "3")]
+        ApigeeEdgeConfig(super::ApigeeEdgeConfig),
+        /// Configuration for Apigee OPDK gateways.
+        #[prost(message, tag = "4")]
+        ApigeeOpdkConfig(super::ApigeeOpdkConfig),
+    }
+}
+/// Configuration for Apigee X and Apigee Hybrid gateways. Applicability of a
+/// filter is determined by the filter being provided. If none of the filters are
+/// provided the addon will be enabled for all data brought in by the gateway
+/// plugin instance.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ApigeeXHybridConfig {
+    /// Optional. The filter to apply on the resources managed by the gateway
+    /// plugin instance. If provided this filter applies environment specific
+    /// filtering.
+    #[prost(message, optional, tag = "1")]
+    pub environment_filter: ::core::option::Option<EnvironmentFilter>,
+}
+/// Configuration for Apigee Edge gateways. Applicability of a
+/// filter is determined by the filter being provided. If none of the filters are
+/// provided the addon will be enabled for all data brought in by the gateway
+/// plugin instance.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ApigeeEdgeConfig {
+    /// Optional. The filter to apply on the resources managed by the gateway
+    /// plugin instance. If provided this filter applies environment specific
+    /// filtering.
+    #[prost(message, optional, tag = "1")]
+    pub environment_filter: ::core::option::Option<EnvironmentFilter>,
+}
+/// Configuration for Apigee OPDK gateways. Applicability of a
+/// filter is determined by the filter being provided. If none of the filters are
+/// provided the addon will be enabled for all data brought in by the gateway
+/// plugin instance.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ApigeeOpdkConfig {
+    /// Optional. The filter to apply on the resources managed by the gateway
+    /// plugin instance. If provided this filter applies environment specific
+    /// filtering.
+    #[prost(message, optional, tag = "1")]
+    pub environment_filter: ::core::option::Option<EnvironmentFilter>,
+}
+/// Configuration for gateway plugin addons.
+/// This is used to specify the list of gateway plugin configs for which the
+/// addon is enabled.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GatewayPluginAddonConfig {
+    /// Required. The list of gateway plugin configs for which the addon is
+    /// enabled. Each gateway plugin config should have a unique plugin instance.
+    #[prost(message, repeated, tag = "1")]
+    pub gateway_plugin_configs: ::prost::alloc::vec::Vec<GatewayPluginConfig>,
+}
+/// Configuration for addons which act on all data in the API hub.
+/// This is used to specify if the addon is enabled for all data in the API hub.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AllDataAddonConfig {
+    /// Required. If true, the addon is enabled for all data in the API hub.
+    #[prost(bool, tag = "1")]
+    pub enabled: bool,
+}
+/// Configuration for the addon.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AddonConfig {
+    /// Addon configuration, which varies based on the data_source. Keeping this as
+    /// a oneof in case we want to add configuration for other data sources in the
+    /// future.
+    #[prost(oneof = "addon_config::Config", tags = "1, 2")]
+    pub config: ::core::option::Option<addon_config::Config>,
+}
+/// Nested message and enum types in `AddonConfig`.
+pub mod addon_config {
+    /// Addon configuration, which varies based on the data_source. Keeping this as
+    /// a oneof in case we want to add configuration for other data sources in the
+    /// future.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Config {
+        /// Configuration for gateway plugin addons.
+        #[prost(message, tag = "1")]
+        GatewayPluginAddonConfig(super::GatewayPluginAddonConfig),
+        /// Configuration for addons which act on all data in the API hub.
+        #[prost(message, tag = "2")]
+        AllDataAddonConfig(super::AllDataAddonConfig),
+    }
+}
+/// The \[GetAddon\]\[google.cloud.apihub.v1.ApiHubAddon.GetAddon\] method's request.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetAddonRequest {
+    /// Required. The name of the addon to get.
+    /// Format: `projects/{project}/locations/{location}/addons/{addon}`.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// The \[ManageAddonConfig\]\[google.cloud.apihub.v1.ApiHubAddon.ManageAddonConfig\]
+/// method's request.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ManageAddonConfigRequest {
+    /// Required. The name of the addon for which the config is to be managed.
+    /// Format: `projects/{project}/locations/{location}/addons/{addon}`.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. The config of the addon to be managed. This config will replace
+    /// the config present in the addon. The type of the config should match the
+    /// config type already present in the addon.
+    #[prost(message, optional, tag = "2")]
+    pub config: ::core::option::Option<AddonConfig>,
+}
+/// The \[ListAddons\]\[google.cloud.apihub.v1.ApiHubAddon.ListAddons\] method's
+/// request.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListAddonsRequest {
+    /// Required. The parent resource where this addon will be created.
+    /// Format: `projects/{project}/locations/{location}`.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. An expression that filters the list of addons.
+    /// The only supported filter is `plugin_instance_name`. It can be used to
+    /// filter addons that are enabled for a given plugin instance.
+    /// The format of the filter is `plugin_instance_name =  "projects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}"`.
+    #[prost(string, tag = "2")]
+    pub filter: ::prost::alloc::string::String,
+    /// Optional. The maximum number of hub addons to return. The service may
+    /// return fewer than this value. If unspecified, at most 50 hub addons will be
+    /// returned. The maximum value is 1000; values above 1000 will be coerced to
+    /// 1000.
+    #[prost(int32, tag = "3")]
+    pub page_size: i32,
+    /// Optional. A page token, received from a previous `ListAddons` call.
+    /// Provide this to retrieve the subsequent page.
+    ///
+    /// When paginating, all other parameters (except page_size) provided to
+    /// `ListAddons` must match the call that provided the page token.
+    #[prost(string, tag = "4")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// The \[ListAddons\]\[google.cloud.apihub.v1.ApiHubAddon.ListAddons\] method's
+/// response.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAddonsResponse {
+    /// The list of addons.
+    #[prost(message, repeated, tag = "1")]
+    pub addons: ::prost::alloc::vec::Vec<Addon>,
+    /// A token to retrieve the next page of results, or empty if there are no
+    /// more results in the list.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Generated client implementations.
+pub mod api_hub_addon_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// This service is used for managing addons inside the API Hub.
+    #[derive(Debug, Clone)]
+    pub struct ApiHubAddonClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl ApiHubAddonClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> ApiHubAddonClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::Body>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> ApiHubAddonClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::Body>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            ApiHubAddonClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        /// Get an addon.
+        pub async fn get_addon(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetAddonRequest>,
+        ) -> std::result::Result<tonic::Response<super::Addon>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.apihub.v1.ApiHubAddon/GetAddon",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.cloud.apihub.v1.ApiHubAddon", "GetAddon"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Manage addon config.
+        /// This RPC is used for managing the config of the addon. Calling this RPC
+        /// moves the addon into an updating state until the long-running operation
+        /// succeeds.
+        pub async fn manage_addon_config(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ManageAddonConfigRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.apihub.v1.ApiHubAddon/ManageAddonConfig",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.apihub.v1.ApiHubAddon",
+                        "ManageAddonConfig",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// List addons.
+        pub async fn list_addons(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListAddonsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListAddonsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.apihub.v1.ApiHubAddon/ListAddons",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.cloud.apihub.v1.ApiHubAddon", "ListAddons"),
+                );
+            self.inner.unary(req, path, codec).await
         }
     }
 }
@@ -2927,6 +3618,11 @@ pub struct ListApisRequest {
     /// `name = \"projects/test-project-id/locations/test-location-id/apis/api-1\"`
     /// provided the parent is
     /// `projects/test-project-id/locations/test-location-id`.
+    ///
+    /// Another supported filter function is `plugins(source_metadata)`. This
+    /// function filters for resources that are associated with a specific plugin.
+    /// For example, `plugins(source_metadata) :  "projects/test-project-id/locations/test-location-id/plugins/test-plugin-id"`
+    /// will return resources sourced from the given plugin.
     ///
     /// Expressions are combined with either `AND` logic operator or `OR` logical
     /// operator but not both of them together i.e. only one of the `AND` or `OR`
@@ -3358,6 +4054,31 @@ pub struct GetSpecContentsRequest {
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
 }
+/// The
+/// \[FetchAdditionalSpecContent\]\[google.cloud.apihub.v1.ApiHub.FetchAdditionalSpecContent\]
+/// method's request.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct FetchAdditionalSpecContentRequest {
+    /// Required. The name of the spec whose contents need to be retrieved.
+    /// Format:
+    /// `projects/{project}/locations/{location}/apis/{api}/versions/{version}/specs/{spec}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. The type of the spec contents to be retrieved.
+    #[prost(enumeration = "SpecContentType", tag = "2")]
+    pub spec_content_type: i32,
+}
+/// The
+/// \[FetchAdditionalSpecContent\]\[google.cloud.apihub.v1.ApiHub.FetchAdditionalSpecContent\]
+/// method's response.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FetchAdditionalSpecContentResponse {
+    /// The additional spec content.
+    #[prost(message, optional, tag = "1")]
+    pub additional_spec_content: ::core::option::Option<AdditionalSpecContent>,
+}
 /// The \[CreateApiOperation\]\[google.cloud.apihub.v1.ApiHub.CreateApiOperation\]
 /// method's request.
 #[allow(clippy::all)]
@@ -3379,7 +4100,7 @@ pub struct CreateApiOperationRequest {
     /// This value should be 4-500 characters, overall resource name which
     /// will be of format
     /// `projects/{project}/locations/{location}/apis/{api}/versions/{version}/operations/{operation}`,
-    /// its length is limited to 700 characters, and valid characters are
+    /// its length is limited to 1000 characters, and valid characters are
     /// /\[a-z\]\[A-Z\]\[0-9\]-\_/.
     #[prost(string, tag = "2")]
     pub api_operation_id: ::prost::alloc::string::String,
@@ -4229,6 +4950,330 @@ pub struct ListExternalApisResponse {
     #[prost(string, tag = "2")]
     pub next_page_token: ::prost::alloc::string::String,
 }
+/// The
+/// \[RetrieveApiViews\]\[google.cloud.apihub.v1.ApiHub.RetrieveApiViews\]
+/// method's request.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RetrieveApiViewsRequest {
+    /// Required. The parent resource name.
+    /// Format: `projects/{project}/locations/{location}`.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The filter expression.
+    #[prost(string, tag = "2")]
+    pub filter: ::prost::alloc::string::String,
+    /// Optional. The maximum number of results to return. Default to 100.
+    #[prost(int32, tag = "3")]
+    pub page_size: i32,
+    /// Optional. A page token, received from a previous `RetrieveApiViews`
+    /// call. Provide this to retrieve the subsequent page.
+    #[prost(string, tag = "4")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Required. The view type to return.
+    #[prost(enumeration = "ApiViewType", tag = "5")]
+    pub view: i32,
+}
+/// The view of an API.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApiView {
+    /// API view.
+    #[prost(oneof = "api_view::View", tags = "1, 2")]
+    pub view: ::core::option::Option<api_view::View>,
+}
+/// Nested message and enum types in `ApiView`.
+pub mod api_view {
+    /// API view.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum View {
+        /// MCP server view.
+        #[prost(message, tag = "1")]
+        McpServerView(super::FlattenedApiVersionDeploymentView),
+        /// MCP tools view.
+        #[prost(message, tag = "2")]
+        McpToolView(super::FlattenedApiVersionOperationDeploymentView),
+    }
+}
+/// A flattened view of an API, its version and one of the linked deployments.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FlattenedApiVersionDeploymentView {
+    /// Optional. The API.
+    #[prost(message, optional, tag = "1")]
+    pub api: ::core::option::Option<Api>,
+    /// Optional. The version.
+    #[prost(message, optional, tag = "2")]
+    pub version: ::core::option::Option<Version>,
+    /// Optional. The deployment.
+    #[prost(message, optional, tag = "3")]
+    pub deployment: ::core::option::Option<Deployment>,
+}
+/// A flattened view of an API, its version, one of its operations and one of the
+/// linked deployments. If there are no deployments linked to the operation then
+/// the result will be empty.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FlattenedApiVersionOperationDeploymentView {
+    /// Optional. The API.
+    #[prost(message, optional, tag = "1")]
+    pub api: ::core::option::Option<Api>,
+    /// Optional. The version.
+    #[prost(message, optional, tag = "2")]
+    pub version: ::core::option::Option<Version>,
+    /// Optional. The API operation.
+    #[prost(message, optional, tag = "3")]
+    pub api_operation: ::core::option::Option<ApiOperation>,
+    /// Optional. The deployment.
+    #[prost(message, optional, tag = "4")]
+    pub deployment: ::core::option::Option<Deployment>,
+}
+/// The
+/// \[RetrieveApiViews\]\[google.cloud.apihub.v1.ApiHub.RetrieveApiViews\]
+/// method's response.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrieveApiViewsResponse {
+    /// Output only. The list of API views.
+    #[prost(message, repeated, tag = "1")]
+    pub api_views: ::prost::alloc::vec::Vec<ApiView>,
+    /// Next page token.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request message for
+/// \[ApiHub.ConfigureAndDeployServer\]\[google.cloud.apihub.v1.ApiHub.ConfigureAndDeployServer\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ConfigureAndDeployServerRequest {
+    /// Required. Format: `projects/{project}/locations/{location}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Protocol-specific server configuration.
+    #[prost(oneof = "configure_and_deploy_server_request::ServerConfig", tags = "2")]
+    pub server_config: ::core::option::Option<
+        configure_and_deploy_server_request::ServerConfig,
+    >,
+}
+/// Nested message and enum types in `ConfigureAndDeployServerRequest`.
+pub mod configure_and_deploy_server_request {
+    /// Protocol-specific server configuration.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum ServerConfig {
+        /// MCP (Model Context Protocol) server configuration.
+        #[prost(message, tag = "2")]
+        McpServerConfig(super::McpServerConfig),
+    }
+}
+/// MCP-specific server configuration.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct McpServerConfig {
+    /// Required. The tools to expose on the MCP server.
+    #[prost(message, repeated, tag = "1")]
+    pub tools: ::prost::alloc::vec::Vec<mcp_server_config::McpToolConfig>,
+    /// The target runtime where the MCP server will be deployed.
+    /// Currently only Apigee X is supported.
+    #[prost(oneof = "mcp_server_config::Target", tags = "2")]
+    pub target: ::core::option::Option<mcp_server_config::Target>,
+}
+/// Nested message and enum types in `McpServerConfig`.
+pub mod mcp_server_config {
+    /// A tool exposed by the MCP server. Each tool wraps exactly one API
+    /// Hub operation under a caller-supplied identifier.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct McpToolConfig {
+        /// Required. Caller-supplied identifier for the tool; each tool must have a
+        /// unique identifier. This will be by used by agents to invoke the tool.
+        /// Tool ID must be unique across all tools in the given MCP server
+        /// configuration.
+        #[prost(string, tag = "1")]
+        pub tool_id: ::prost::alloc::string::String,
+        /// Required. Description of what the tool does and how it is used.
+        /// Description serves as key reference for the agent to know about the tool
+        /// capabilities.
+        #[prost(string, tag = "2")]
+        pub description: ::prost::alloc::string::String,
+        /// Required. The API Hub operation this tool exposes. Each tool
+        /// wraps exactly one operation; callers that want to expose multiple
+        /// operations should declare multiple tools.
+        #[prost(message, optional, tag = "3")]
+        pub operation: ::core::option::Option<super::OperationConfig>,
+    }
+    /// The target runtime where the MCP server will be deployed.
+    /// Currently only Apigee X is supported.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Target {
+        /// Optional. The target Apigee X configuration.
+        #[prost(message, tag = "2")]
+        ApigeeXTargetDetails(super::ApigeeXTargetDetails),
+    }
+}
+/// The target configuration for Apigee X.
+/// Note: If this API is called while an earlier deployment is still in
+/// progress, the earlier deployment will be aborted and a new deployment will
+/// be triggered.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ApigeeXTargetDetails {
+    /// Required. The specific Apigee environment where the server will be
+    /// deployed.
+    #[prost(string, tag = "2")]
+    pub environment: ::prost::alloc::string::String,
+    /// Required. This name identifies the proxy resource in Apigee. It typically
+    /// follows a standard alphanumeric format (e.g., "mcp-discovery-server").
+    #[prost(string, tag = "3")]
+    pub proxy: ::prost::alloc::string::String,
+    /// Required. The runtime project that hosts the Apigee X organization. This
+    /// must be one of the runtime projects attached to the API Hub host project.
+    #[prost(string, tag = "4")]
+    pub target_project: ::prost::alloc::string::String,
+    /// Optional. Metadata for the proxy configuration in Apigee X.
+    #[prost(message, optional, tag = "5")]
+    pub metadata: ::core::option::Option<apigee_x_target_details::MetaData>,
+    /// Output only. The revision number of the Apigee proxy that was deployed.
+    #[prost(string, tag = "6")]
+    pub deployed_revision: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `ApigeeXTargetDetails`.
+pub mod apigee_x_target_details {
+    /// Metadata for the server configuration in Apigee X.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct MetaData {
+        /// Optional. Display name for the server. For apigee target, this will be
+        /// used as revision display name.
+        #[prost(string, tag = "1")]
+        pub display_name: ::prost::alloc::string::String,
+        /// Optional. Description for the server. For apigee target, this will be
+        /// used as revision description.
+        #[prost(string, tag = "2")]
+        pub description: ::prost::alloc::string::String,
+    }
+}
+/// API hub Operation config.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OperationConfig {
+    /// The operation identifier.
+    #[prost(oneof = "operation_config::Identifier", tags = "1, 2")]
+    pub identifier: ::core::option::Option<operation_config::Identifier>,
+}
+/// Nested message and enum types in `OperationConfig`.
+pub mod operation_config {
+    /// Identifies a single API Hub operation by spec resource name + HTTP
+    /// path + HTTP method.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct HttpOperationConfig {
+        /// Required. Spec resource name:
+        /// `projects/{project}/locations/{location}/apis/{api}/versions/{version}/specs/{spec}`
+        #[prost(string, tag = "1")]
+        pub spec: ::prost::alloc::string::String,
+        /// Required. HTTP path of the operation within the referenced spec.
+        /// Match is exact (no template substitution): the path here must
+        /// appear verbatim on an APIOperationRevision belonging to the spec.
+        #[prost(string, tag = "2")]
+        pub path: ::prost::alloc::string::String,
+        /// Required. HTTP method of the operation within the referenced spec.
+        /// (GET / PUT / POST / DELETE / OPTIONS / HEAD / PATCH / TRACE).
+        #[prost(enumeration = "super::http_operation::Method", tag = "3")]
+        pub method: i32,
+    }
+    /// The operation identifier.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Identifier {
+        /// Full API Hub operation resource name:
+        /// `projects/{project}/locations/{location}/apis/{api}/versions/{version}/operations/{operation}`
+        #[prost(string, tag = "1")]
+        Operation(::prost::alloc::string::String),
+        /// The HTTP operation config.
+        #[prost(message, tag = "2")]
+        HttpOperation(HttpOperationConfig),
+    }
+}
+/// Response message for
+/// \[ApiHub.ConfigureAndDeployServer\]\[google.cloud.apihub.v1.ApiHub.ConfigureAndDeployServer\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConfigureAndDeployServerResponse {
+    /// The result of the server configuration and deployment.
+    #[prost(oneof = "configure_and_deploy_server_response::ServerDetails", tags = "1")]
+    pub server_details: ::core::option::Option<
+        configure_and_deploy_server_response::ServerDetails,
+    >,
+}
+/// Nested message and enum types in `ConfigureAndDeployServerResponse`.
+pub mod configure_and_deploy_server_response {
+    /// The result of the server configuration and deployment.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum ServerDetails {
+        /// MCP server result.
+        #[prost(message, tag = "1")]
+        McpServerDetails(super::McpServerDetails),
+    }
+}
+/// Result of the
+/// \[ApiHub.ConfigureAndDeployServer\]\[google.cloud.apihub.v1.ApiHub.ConfigureAndDeployServer\]
+/// method for MCP servers.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct McpServerDetails {
+    /// Runtime-deployment details.
+    #[prost(oneof = "mcp_server_details::Details", tags = "1")]
+    pub details: ::core::option::Option<mcp_server_details::Details>,
+}
+/// Nested message and enum types in `McpServerDetails`.
+pub mod mcp_server_details {
+    /// Runtime-deployment details.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Details {
+        /// Details of the Apigee X deployment.
+        #[prost(message, tag = "1")]
+        ApigeeXDetails(super::ApigeeXTargetDetails),
+    }
+}
+/// The view type of API.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ApiViewType {
+    /// The default view type.
+    Unspecified = 0,
+    /// The MCP server view in API hub.
+    McpServer = 1,
+    /// The MCP tool view in API hub.
+    McpTool = 2,
+}
+impl ApiViewType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "API_VIEW_TYPE_UNSPECIFIED",
+            Self::McpServer => "MCP_SERVER",
+            Self::McpTool => "MCP_TOOL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "API_VIEW_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "MCP_SERVER" => Some(Self::McpServer),
+            "MCP_TOOL" => Some(Self::McpTool),
+            _ => None,
+        }
+    }
+}
 /// Generated client implementations.
 pub mod api_hub_client {
     #![allow(
@@ -4404,6 +5449,7 @@ pub mod api_hub_client {
         /// * \[maturity_level\]\[google.cloud.apihub.v1.Api.maturity_level\]
         /// * \[api_style\]\[google.cloud.apihub.v1.Api.api_style\]
         /// * \[attributes\]\[google.cloud.apihub.v1.Api.attributes\]
+        /// * \[fingerprint\]\[google.cloud.apihub.v1.Api.fingerprint\]
         ///
         /// The
         /// \[update_mask\]\[google.cloud.apihub.v1.UpdateApiRequest.update_mask\]
@@ -4684,6 +5730,36 @@ pub mod api_hub_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// Fetch additional spec content.
+        pub async fn fetch_additional_spec_content(
+            &mut self,
+            request: impl tonic::IntoRequest<super::FetchAdditionalSpecContentRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::FetchAdditionalSpecContentResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.apihub.v1.ApiHub/FetchAdditionalSpecContent",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.apihub.v1.ApiHub",
+                        "FetchAdditionalSpecContent",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         /// List specs corresponding to a particular API resource.
         pub async fn list_specs(
             &mut self,
@@ -4755,7 +5831,7 @@ pub mod api_hub_client {
         }
         /// Delete a spec.
         /// Deleting a spec will also delete the associated operations from the
-        /// version.
+        /// version and remove any links between the spec and deployments.
         pub async fn delete_spec(
             &mut self,
             request: impl tonic::IntoRequest<super::DeleteSpecRequest>,
@@ -4867,6 +5943,18 @@ pub mod api_hub_client {
         /// * \[details.http_operation.method\]\[ApiOperation.details.http_operation.method\]
         /// * \[details.deprecated\]\[ApiOperation.details.deprecated\]
         /// * \[attributes\]\[google.cloud.apihub.v1.ApiOperation.attributes\]
+        /// * \[details.mcp_tool.title\]\[ApiOperation.details.mcp_tool.title\]
+        /// * \[details.mcp_tool.description\]\[ApiOperation.details.mcp_tool.description\]
+        /// * \[details.mcp_tool.input_schema\]\[ApiOperation.details.mcp_tool.input_schema\]
+        /// * \[details.mcp_tool.output_schema\]\[ApiOperation.details.mcp_tool.output_schema\]
+        /// * \[details.input_schema\]\[ApiOperation.details.input_schema\]
+        /// * \[details.output_schema\]\[ApiOperation.details.output_schema\]
+        /// * \[details.mcp_tool.annotations.title\]\[ApiOperation.details.mcp_tool.annotations.title\]
+        /// * \[details.mcp_tool.annotations.read_only_hint\]\[ApiOperation.details.mcp_tool.annotations.read_only_hint\]
+        /// * \[details.mcp_tool.annotations.destructive_hint\]\[ApiOperation.details.mcp_tool.annotations.destructive_hint\]
+        /// * \[details.mcp_tool.annotations.idempotent_hint\]\[ApiOperation.details.mcp_tool.annotations.idempotent_hint\]
+        /// * \[details.mcp_tool.annotations.open_world_hint\]\[ApiOperation.details.mcp_tool.annotations.open_world_hint\]
+        /// * \[details.mcp_tool.annotations.additional_hints\]\[ApiOperation.details.mcp_tool.annotations.additional_hints\]
         ///
         /// The
         /// \[update_mask\]\[google.cloud.apihub.v1.UpdateApiOperationRequest.update_mask\]
@@ -4905,6 +5993,8 @@ pub mod api_hub_client {
         /// Delete an operation in an API version and we can delete only the
         /// operations created via create API. If the operation was created by parsing
         /// the spec, then it can be deleted by editing or deleting the spec.
+        /// Deleting an operation will also remove any links between the operation and
+        /// deployments.
         pub async fn delete_api_operation(
             &mut self,
             request: impl tonic::IntoRequest<super::DeleteApiOperationRequest>,
@@ -5076,7 +6166,9 @@ pub mod api_hub_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Delete a deployment resource in the API hub.
+        /// Deletes a deployment resource in the API hub. A deployment can only be
+        /// deleted after its links to any versions, specs, and API operations have
+        /// been removed.
         pub async fn delete_deployment(
             &mut self,
             request: impl tonic::IntoRequest<super::DeleteDeploymentRequest>,
@@ -5413,6 +6505,67 @@ pub mod api_hub_client {
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new("google.cloud.apihub.v1.ApiHub", "ListExternalApis"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Retrieve API views.
+        pub async fn retrieve_api_views(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RetrieveApiViewsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RetrieveApiViewsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.apihub.v1.ApiHub/RetrieveApiViews",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.cloud.apihub.v1.ApiHub", "RetrieveApiViews"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Configures and deploys a given server config for given target. Currently
+        /// this API supports only deploying MCP server in Apigee X. For mcp server
+        /// deployment in apigee X, if there is already a mcp proxy deployed, then this
+        /// method will try to overwrite it by creating new revision i.e. all existing
+        /// tools will be removed and new set of tools will be deployed.
+        pub async fn configure_and_deploy_server(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ConfigureAndDeployServerRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.apihub.v1.ApiHub/ConfigureAndDeployServer",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.apihub.v1.ApiHub",
+                        "ConfigureAndDeployServer",
+                    ),
                 );
             self.inner.unary(req, path, codec).await
         }
@@ -5782,6 +6935,16 @@ pub struct SpecMetadata {
     /// source.
     #[prost(message, optional, tag = "4")]
     pub original_update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Optional. The gateway-side URIs of deployments that serve this spec. If
+    /// provided, the API Hub service creates links between this spec and the
+    /// deployments identified by these URIs. URIs that don't match any known
+    /// deployment are ignored; a subsequent ingestion cycle that includes the
+    /// missing deployment will re-establish the link. The maximum number of URIs
+    /// allowed is 100.
+    #[prost(string, repeated, tag = "5")]
+    pub deployment_resource_uris: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
 }
 /// The metadata associated with a deployment.
 #[allow(clippy::all)]
@@ -7045,8 +8208,9 @@ pub mod host_project_registration_service_client {
         /// Create a host project registration.
         /// A Google cloud project can be registered as a host project if it is not
         /// attached as a runtime project to another host project.
-        /// A project can be registered as a host project only once. Subsequent
-        /// register calls for the same project will fail.
+        /// A project can have only one host project registration at a time.
+        /// Subsequent register calls for the same project will fail until the
+        /// existing registration is deleted.
         pub async fn create_host_project_registration(
             &mut self,
             request: impl tonic::IntoRequest<super::CreateHostProjectRegistrationRequest>,
@@ -7427,7 +8591,7 @@ pub struct Plugin {
     /// Format: `projects/{project}/locations/{location}/plugins/{plugin}`
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
-    /// Required. The display name of the plugin. Max length is 50 characters
+    /// Required. The display name of the plugin. Max length is 500 characters
     /// (Unicode code points).
     #[prost(string, tag = "2")]
     pub display_name: ::prost::alloc::string::String,
@@ -7442,7 +8606,7 @@ pub struct Plugin {
     /// Note this field is not required for plugins developed via plugin framework.
     #[prost(message, optional, tag = "3")]
     pub r#type: ::core::option::Option<AttributeValues>,
-    /// Optional. The plugin description. Max length is 2000 characters (Unicode
+    /// Optional. The plugin description. Max length is 500000 characters (Unicode
     /// code points).
     #[prost(string, tag = "4")]
     pub description: ::prost::alloc::string::String,
@@ -7533,12 +8697,7 @@ pub mod plugin {
         #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
         pub struct AuthConfigTemplate {
             /// Required. The list of authentication types supported by the plugin.
-            #[prost(
-                enumeration = "super::super::AuthType",
-                repeated,
-                packed = "false",
-                tag = "1"
-            )]
+            #[prost(enumeration = "super::super::AuthType", repeated, tag = "1")]
             pub supported_auth_types: ::prost::alloc::vec::Vec<i32>,
             /// Optional. The service account of the plugin hosting service.
             /// This service account should be granted the required permissions on the
@@ -7791,12 +8950,12 @@ pub struct PluginInstanceAction {
     #[prost(string, tag = "7")]
     pub schedule_time_zone: ::prost::alloc::string::String,
     /// Optional. The service account used to publish data. Note, the service
-    /// account will only be accepted for non GCP plugins like OPDK.
+    /// account will only be accepted for non-Google Cloud plugins like OPDK.
     #[prost(string, tag = "8")]
     pub service_account: ::prost::alloc::string::String,
     /// Output only. The configuration of resources created for a given plugin
-    /// instance action. Note these will be returned only in case of Non-GCP
-    /// plugins like OPDK.
+    /// instance action. Note these will be returned only in case of non-Google
+    /// Cloud plugins like OPDK.
     #[prost(message, optional, tag = "9")]
     pub resource_config: ::core::option::Option<plugin_instance_action::ResourceConfig>,
     /// The status of the plugin action.
@@ -7904,7 +9063,7 @@ pub struct PluginInstance {
     /// `projects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}`
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
-    /// Required. The display name for this plugin instance. Max length is 255
+    /// Required. The display name for this plugin instance. Max length is 500
     /// characters.
     #[prost(string, tag = "2")]
     pub display_name: ::prost::alloc::string::String,
@@ -7942,11 +9101,19 @@ pub struct PluginInstance {
     #[prost(message, optional, tag = "10")]
     pub update_time: ::core::option::Option<::prost_types::Timestamp>,
     /// Optional. The source project id of the plugin instance. This will be the id
-    /// of runtime project in case of gcp based plugins and org id in case of non
-    /// gcp based plugins. This field will be a required field for Google provided
-    /// on-ramp plugins.
+    /// of runtime project in case of Google Cloud based plugins and org id in case
+    /// of non-Google Cloud based plugins. This field will be a required field for
+    /// Google provided on-ramp plugins.
     #[prost(string, tag = "11")]
     pub source_project_id: ::prost::alloc::string::String,
+    /// Optional. The source environment's config present in the gateway instance
+    /// linked to the plugin instance. The key is the `source_environment` name
+    /// from the SourceEnvironment message.
+    #[prost(map = "string, message", tag = "12")]
+    pub source_environments_config: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        SourceEnvironment,
+    >,
 }
 /// Nested message and enum types in `PluginInstance`.
 pub mod plugin_instance {
@@ -8026,6 +9193,26 @@ pub mod plugin_instance {
         }
     }
 }
+/// Message representing the source environment details.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SourceEnvironment {
+    /// Required. The name of the environment at the source. This should map to
+    /// \[Deployment\]\[google.cloud.apihub.v1.SourceEnvironment.source_environment\].
+    #[prost(string, tag = "1")]
+    pub source_environment: ::prost::alloc::string::String,
+    /// The location where additional information about source environments can be
+    /// found. The location should be relative path of the environment manifest
+    /// with respect to a plugin instance.
+    #[prost(string, tag = "3")]
+    pub source_environment_uri: ::prost::alloc::string::String,
+    /// Optional. The time at which the environment was created at the source.
+    #[prost(message, optional, tag = "4")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Optional. The time at which the environment was last updated at the source.
+    #[prost(message, optional, tag = "5")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
 /// The curation information for this plugin instance.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -8088,6 +9275,11 @@ pub mod execution_status {
         /// Output only. The last execution end time of the plugin instance.
         #[prost(message, optional, tag = "4")]
         pub end_time: ::core::option::Option<::prost_types::Timestamp>,
+        /// Output only. The result metadata of the last execution of the plugin
+        /// instance. This will be a string representation of a JSON object and will
+        /// be available on successful execution.
+        #[prost(string, tag = "5")]
+        pub result_metadata: ::prost::alloc::string::String,
     }
     /// Nested message and enum types in `LastExecution`.
     pub mod last_execution {
@@ -8370,6 +9562,8 @@ pub struct ListPluginInstancesRequest {
     ///
     /// * `state` - The state of the Plugin Instance. Allowed
     ///   comparison operators: `=`.
+    /// * `source_project_id` - The source project id of the Plugin Instance.
+    ///   Allowed comparison operators: `=`.
     ///
     /// A filter function is also supported in the filter string. The filter
     /// function is `id(name)`. The `id(name)` function returns the id of the
@@ -8485,6 +9679,141 @@ pub struct DeletePluginInstanceRequest {
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
 }
+/// The
+/// \[ManagePluginInstanceSourceData\]\[google.cloud.apihub.v1.ApiHubPlugin.ManagePluginInstanceSourceData\]
+/// method's request.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ManagePluginInstanceSourceDataRequest {
+    /// Required. The name of the plugin instance for which data needs to be
+    /// managed. Format:
+    /// `projects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Type of data to be managed.
+    #[prost(
+        enumeration = "manage_plugin_instance_source_data_request::DataType",
+        tag = "2"
+    )]
+    pub data_type: i32,
+    /// Required. Action to be performed.
+    #[prost(
+        enumeration = "manage_plugin_instance_source_data_request::Action",
+        tag = "3"
+    )]
+    pub action: i32,
+    /// Required. Relative path of data being managed for a given plugin instance.
+    #[prost(string, tag = "4")]
+    pub relative_path: ::prost::alloc::string::String,
+    /// Required. Data to be managed.
+    #[prost(bytes = "vec", tag = "5")]
+    pub data: ::prost::alloc::vec::Vec<u8>,
+}
+/// Nested message and enum types in `ManagePluginInstanceSourceDataRequest`.
+pub mod manage_plugin_instance_source_data_request {
+    /// Type of data to be managed.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum DataType {
+        /// Default unspecified type.
+        Unspecified = 0,
+        /// Proxy deployment manifest.
+        ProxyDeploymentManifest = 1,
+        /// Environment manifest.
+        EnvironmentManifest = 2,
+        /// Proxy bundle.
+        ProxyBundle = 3,
+        /// Shared flow bundle.
+        SharedFlowBundle = 4,
+    }
+    impl DataType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "DATA_TYPE_UNSPECIFIED",
+                Self::ProxyDeploymentManifest => "PROXY_DEPLOYMENT_MANIFEST",
+                Self::EnvironmentManifest => "ENVIRONMENT_MANIFEST",
+                Self::ProxyBundle => "PROXY_BUNDLE",
+                Self::SharedFlowBundle => "SHARED_FLOW_BUNDLE",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "DATA_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "PROXY_DEPLOYMENT_MANIFEST" => Some(Self::ProxyDeploymentManifest),
+                "ENVIRONMENT_MANIFEST" => Some(Self::EnvironmentManifest),
+                "PROXY_BUNDLE" => Some(Self::ProxyBundle),
+                "SHARED_FLOW_BUNDLE" => Some(Self::SharedFlowBundle),
+                _ => None,
+            }
+        }
+    }
+    /// Action to be performed.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum Action {
+        /// Default unspecified action.
+        Unspecified = 0,
+        /// Upload or upsert data.
+        Upload = 1,
+        /// Delete data.
+        Delete = 2,
+    }
+    impl Action {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "ACTION_UNSPECIFIED",
+                Self::Upload => "UPLOAD",
+                Self::Delete => "DELETE",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "ACTION_UNSPECIFIED" => Some(Self::Unspecified),
+                "UPLOAD" => Some(Self::Upload),
+                "DELETE" => Some(Self::Delete),
+                _ => None,
+            }
+        }
+    }
+}
+/// The
+/// \[ManagePluginInstanceSourceData\]\[google.cloud.apihub.v1.ApiHubPlugin.ManagePluginInstanceSourceData\]
+/// method's response.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ManagePluginInstanceSourceDataResponse {}
 /// Enum for the action type.
 #[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -8540,6 +9869,10 @@ pub enum GatewayType {
     ApiDiscovery = 6,
     /// The gateway type for any other types of gateways.
     Others = 7,
+    /// The gateway type is AWS API Gateway.
+    AwsApiGateway = 8,
+    /// The gateway type is Azure API Management.
+    AzureApiManagement = 9,
 }
 impl GatewayType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -8556,6 +9889,8 @@ impl GatewayType {
             Self::CloudEndpoints => "CLOUD_ENDPOINTS",
             Self::ApiDiscovery => "API_DISCOVERY",
             Self::Others => "OTHERS",
+            Self::AwsApiGateway => "AWS_API_GATEWAY",
+            Self::AzureApiManagement => "AZURE_API_MANAGEMENT",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -8569,6 +9904,8 @@ impl GatewayType {
             "CLOUD_ENDPOINTS" => Some(Self::CloudEndpoints),
             "API_DISCOVERY" => Some(Self::ApiDiscovery),
             "OTHERS" => Some(Self::Others),
+            "AWS_API_GATEWAY" => Some(Self::AwsApiGateway),
+            "AZURE_API_MANAGEMENT" => Some(Self::AzureApiManagement),
             _ => None,
         }
     }
@@ -9121,6 +10458,38 @@ pub mod api_hub_plugin_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// Manages data for a given plugin instance.
+        pub async fn manage_plugin_instance_source_data(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ManagePluginInstanceSourceDataRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ManagePluginInstanceSourceDataResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.apihub.v1.ApiHubPlugin/ManagePluginInstanceSourceData",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.apihub.v1.ApiHubPlugin",
+                        "ManagePluginInstanceSourceData",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// The
@@ -9175,10 +10544,9 @@ pub struct GetApiHubInstanceRequest {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LookupApiHubInstanceRequest {
-    /// Required. There will always be only one Api Hub instance for a GCP project
-    /// across all locations.
-    /// The parent resource for the Api Hub instance resource.
-    /// Format: `projects/{project}/locations/{location}`
+    /// Required. There will always be only one Api Hub instance for a Google Cloud
+    /// project across all locations. The parent resource for the Api Hub instance
+    /// resource. Format: `projects/{project}/locations/{location}`
     #[prost(string, tag = "1")]
     pub parent: ::prost::alloc::string::String,
 }
@@ -9191,6 +10559,24 @@ pub struct LookupApiHubInstanceResponse {
     /// API Hub instance for a project if it exists, empty otherwise.
     #[prost(message, optional, tag = "1")]
     pub api_hub_instance: ::core::option::Option<ApiHubInstance>,
+}
+/// The
+/// \[UpdateApiHubInstance\]\[google.cloud.apihub.v1.Provisioning.UpdateApiHubInstance\]
+/// method's request.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateApiHubInstanceRequest {
+    /// Required. The ApiHub instance to update.
+    ///
+    /// The ApiHub instance's `name` field is used to identify the ApiHub instance
+    /// to update.
+    /// Format:
+    /// `projects/{project}/locations/{location}/apiHubInstances/{apiHubInstance}`.
+    #[prost(message, optional, tag = "1")]
+    pub api_hub_instance: ::core::option::Option<ApiHubInstance>,
+    /// Required. The list of fields to update.
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
 }
 /// Generated client implementations.
 pub mod provisioning_client {
@@ -9315,6 +10701,8 @@ pub mod provisioning_client {
             self.inner.unary(req, path, codec).await
         }
         /// Deletes the API hub instance.
+        /// Deleting the API hub instance will also result in the removal of all
+        /// associated runtime project attachments and the host project registration.
         pub async fn delete_api_hub_instance(
             &mut self,
             request: impl tonic::IntoRequest<super::DeleteApiHubInstanceRequest>,
@@ -9371,8 +10759,48 @@ pub mod provisioning_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Looks up an Api Hub instance in a given GCP project. There will always be
-        /// only one Api Hub instance for a GCP project across all locations.
+        /// Update an Api Hub instance. The following fields in the
+        /// \[ApiHubInstance\]\[google.cloud.apihub.v1.ApiHubInstance\] can be updated:
+        ///
+        /// * \[disable_search\]\[ApiHubInstance.config.disable_search\]
+        /// * \[vertex_location\]\[ApiHubInstance.config.vertex_location\]
+        /// * \[agent_registry_sync_config\]\[ApiHubInstance.config.agent_registry_sync_config\]
+        ///
+        /// The
+        /// \[update_mask\]\[google.cloud.apihub.v1.UpdateApiHubInstanceRequest.update_mask\]
+        /// should be used to specify the fields being updated.
+        pub async fn update_api_hub_instance(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateApiHubInstanceRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.apihub.v1.Provisioning/UpdateApiHubInstance",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.apihub.v1.Provisioning",
+                        "UpdateApiHubInstance",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Looks up an Api Hub instance in a given Google Cloud project. There will
+        /// always be only one Api Hub instance for a Google Cloud project across all
+        /// locations.
         pub async fn lookup_api_hub_instance(
             &mut self,
             request: impl tonic::IntoRequest<super::LookupApiHubInstanceRequest>,

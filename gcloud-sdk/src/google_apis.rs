@@ -144,6 +144,7 @@ pub mod google {
                 feature = "google-cloud-agentidentity-v1",
                 feature = "google-cloud-agentidentitycredentials-v1",
                 feature = "google-cloud-agentregistry-v1",
+                feature = "google-cloud-agentregistryendpoint-v1",
                 feature = "google-cloud-aiplatform-v1",
                 feature = "google-cloud-aiplatform-v1beta1",
                 feature = "google-cloud-aiplatform-v1beta1-schema",
@@ -164,11 +165,6 @@ pub mod google {
                 feature = "google-cloud-backupdr-v1",
                 feature = "google-cloud-baremetalsolution-v2",
                 feature = "google-cloud-batch-v1",
-                feature = "google-cloud-beyondcorp-appconnections-v1",
-                feature = "google-cloud-beyondcorp-appconnectors-v1",
-                feature = "google-cloud-beyondcorp-appgateways-v1",
-                feature = "google-cloud-beyondcorp-clientconnectorservices-v1",
-                feature = "google-cloud-beyondcorp-clientgateways-v1",
                 feature = "google-cloud-biglake-hive-v1",
                 feature = "google-cloud-biglake-v1",
                 feature = "google-cloud-bigquery-analyticshub-v1",
@@ -239,6 +235,7 @@ pub mod google {
                 feature = "google-cloud-faulttesting-v1alpha",
                 feature = "google-cloud-filestore-v1",
                 feature = "google-cloud-financialservices-v1",
+                feature = "google-cloud-ftp-logging-v1",
                 feature = "google-cloud-ftp-v1",
                 feature = "google-cloud-functions-v1",
                 feature = "google-cloud-functions-v2",
@@ -316,6 +313,7 @@ pub mod google {
                 feature = "google-cloud-run-v2",
                 feature = "google-cloud-runtimeconfig-v1beta1",
                 feature = "google-cloud-saasplatform-saasservicemgmt-logging-v1",
+                feature = "google-cloud-saasplatform-saasservicemgmt-v1",
                 feature = "google-cloud-saasplatform-saasservicemgmt-v1beta1",
                 feature = "google-cloud-scheduler-v1",
                 feature = "google-cloud-secretmanager-v1",
@@ -569,6 +567,7 @@ pub mod google {
                         feature = "google-apps-script-type-docs",
                         feature = "google-apps-script-type-drive",
                         feature = "google-apps-script-type-gmail",
+                        feature = "google-apps-script-type-meet",
                         feature = "google-apps-script-type-sheets",
                         feature = "google-apps-script-type-slides",
                         feature = "google-cloud-gsuiteaddons-v1",
@@ -611,6 +610,10 @@ pub mod google {
                     )]
                     include_proto!("google.apps.script.r#type.gmail");
                 }
+                pub mod meet {
+                    #[cfg(any(feature = "google-apps-script-type-meet"))]
+                    include_proto!("google.apps.script.r#type.meet");
+                }
                 pub mod sheets {
                     #[cfg(
                         any(
@@ -645,7 +648,7 @@ pub mod google {
         }
     }
     pub mod backstory {
-        #[cfg(any(feature = "google-backstory"))]
+        #[cfg(any(feature = "google-backstory", feature = "google-cloud-chronicle-v1"))]
         include_proto!("google.backstory");
     }
     pub mod bigtable {
@@ -733,8 +736,19 @@ pub mod google {
         }
         pub mod agentregistry {
             pub mod v1 {
-                #[cfg(any(feature = "google-cloud-agentregistry-v1"))]
+                #[cfg(
+                    any(
+                        feature = "google-cloud-agentregistry-v1",
+                        feature = "google-cloud-agentregistryendpoint-v1",
+                    )
+                )]
                 include_proto!("google.cloud.agentregistry.v1");
+            }
+        }
+        pub mod agentregistryendpoint {
+            pub mod v1 {
+                #[cfg(any(feature = "google-cloud-agentregistryendpoint-v1"))]
+                include_proto!("google.cloud.agentregistryendpoint.v1");
             }
         }
         pub mod aiplatform {
@@ -886,6 +900,8 @@ pub mod google {
             pub mod v1 {
                 #[cfg(
                     any(
+                        feature = "google-cloud-agentregistry-v1",
+                        feature = "google-cloud-agentregistryendpoint-v1",
                         feature = "google-cloud-apphub-v1",
                         feature = "google-cloud-designcenter-v1",
                     )
@@ -969,42 +985,6 @@ pub mod google {
             pub mod v1 {
                 #[cfg(any(feature = "google-cloud-batch-v1"))]
                 include_proto!("google.cloud.batch.v1");
-            }
-        }
-        pub mod beyondcorp {
-            pub mod appconnections {
-                pub mod v1 {
-                    #[cfg(any(feature = "google-cloud-beyondcorp-appconnections-v1"))]
-                    include_proto!("google.cloud.beyondcorp.appconnections.v1");
-                }
-            }
-            pub mod appconnectors {
-                pub mod v1 {
-                    #[cfg(any(feature = "google-cloud-beyondcorp-appconnectors-v1"))]
-                    include_proto!("google.cloud.beyondcorp.appconnectors.v1");
-                }
-            }
-            pub mod appgateways {
-                pub mod v1 {
-                    #[cfg(any(feature = "google-cloud-beyondcorp-appgateways-v1"))]
-                    include_proto!("google.cloud.beyondcorp.appgateways.v1");
-                }
-            }
-            pub mod clientconnectorservices {
-                pub mod v1 {
-                    #[cfg(
-                        any(
-                            feature = "google-cloud-beyondcorp-clientconnectorservices-v1",
-                        )
-                    )]
-                    include_proto!("google.cloud.beyondcorp.clientconnectorservices.v1");
-                }
-            }
-            pub mod clientgateways {
-                pub mod v1 {
-                    #[cfg(any(feature = "google-cloud-beyondcorp-clientgateways-v1"))]
-                    include_proto!("google.cloud.beyondcorp.clientgateways.v1");
-                }
             }
         }
         pub mod biglake {
@@ -1476,6 +1456,12 @@ pub mod google {
             }
         }
         pub mod ftp {
+            pub mod logging {
+                pub mod v1 {
+                    #[cfg(any(feature = "google-cloud-ftp-logging-v1"))]
+                    include_proto!("google.cloud.ftp.logging.v1");
+                }
+            }
             pub mod v1 {
                 #[cfg(any(feature = "google-cloud-ftp-v1"))]
                 include_proto!("google.cloud.ftp.v1");
@@ -2038,6 +2024,10 @@ pub mod google {
                             "google.cloud.saasplatform.saasservicemgmt.logging.v1"
                         );
                     }
+                }
+                pub mod v1 {
+                    #[cfg(any(feature = "google-cloud-saasplatform-saasservicemgmt-v1"))]
+                    include_proto!("google.cloud.saasplatform.saasservicemgmt.v1");
                 }
                 pub mod v1beta1 {
                     #[cfg(
@@ -2619,6 +2609,7 @@ pub mod google {
             #[cfg(
                 any(
                     feature = "google-bigtable-admin-v2",
+                    feature = "google-cloud-agentidentity-v1",
                     feature = "google-cloud-asset-v1",
                     feature = "google-cloud-audit",
                     feature = "google-cloud-bigquery-analyticshub-v1",
@@ -2742,6 +2733,7 @@ pub mod google {
                 feature = "google-bigtable-admin-v2",
                 feature = "google-chromeos-moblab-v1beta1",
                 feature = "google-cloud-agentregistry-v1",
+                feature = "google-cloud-agentregistryendpoint-v1",
                 feature = "google-cloud-aiplatform-v1",
                 feature = "google-cloud-aiplatform-v1beta1",
                 feature = "google-cloud-alloydb-v1",
@@ -2756,11 +2748,6 @@ pub mod google {
                 feature = "google-cloud-backupdr-v1",
                 feature = "google-cloud-baremetalsolution-v2",
                 feature = "google-cloud-batch-v1",
-                feature = "google-cloud-beyondcorp-appconnections-v1",
-                feature = "google-cloud-beyondcorp-appconnectors-v1",
-                feature = "google-cloud-beyondcorp-appgateways-v1",
-                feature = "google-cloud-beyondcorp-clientconnectorservices-v1",
-                feature = "google-cloud-beyondcorp-clientgateways-v1",
                 feature = "google-cloud-bigquery-analyticshub-v1",
                 feature = "google-cloud-blockchainnodeengine-v1",
                 feature = "google-cloud-capacityplanner-v1beta",
@@ -2844,6 +2831,7 @@ pub mod google {
                 feature = "google-cloud-resourcemanager-v3",
                 feature = "google-cloud-run-v2",
                 feature = "google-cloud-runtimeconfig-v1beta1",
+                feature = "google-cloud-secretmanager-v1",
                 feature = "google-cloud-securesourcemanager-v1",
                 feature = "google-cloud-security-privateca-v1",
                 feature = "google-cloud-securitycenter-v1",
@@ -3103,6 +3091,7 @@ pub mod google {
                 feature = "google-bigtable-admin-v2",
                 feature = "google-bigtable-v2",
                 feature = "google-chat-v1",
+                feature = "google-cloud-agentidentity-v1",
                 feature = "google-cloud-aiplatform-v1",
                 feature = "google-cloud-aiplatform-v1beta1",
                 feature = "google-cloud-aiplatform-v1beta1-schema",
@@ -3169,6 +3158,7 @@ pub mod google {
                 feature = "google-cloud-resourcemanager-v2",
                 feature = "google-cloud-resourcemanager-v3",
                 feature = "google-cloud-run-v2",
+                feature = "google-cloud-saasplatform-saasservicemgmt-v1",
                 feature = "google-cloud-secretmanager-v1",
                 feature = "google-cloud-secrets-v1beta1",
                 feature = "google-cloud-securesourcemanager-v1",
@@ -3266,6 +3256,7 @@ pub mod google {
                 feature = "google-chat-v1",
                 feature = "google-chromeos-moblab-v1beta1",
                 feature = "google-cloud-agentregistry-v1",
+                feature = "google-cloud-agentregistryendpoint-v1",
                 feature = "google-cloud-aiplatform-logging",
                 feature = "google-cloud-aiplatform-v1",
                 feature = "google-cloud-aiplatform-v1beta1",
@@ -3284,11 +3275,6 @@ pub mod google {
                 feature = "google-cloud-backupdr-v1",
                 feature = "google-cloud-baremetalsolution-v2",
                 feature = "google-cloud-batch-v1",
-                feature = "google-cloud-beyondcorp-appconnections-v1",
-                feature = "google-cloud-beyondcorp-appconnectors-v1",
-                feature = "google-cloud-beyondcorp-appgateways-v1",
-                feature = "google-cloud-beyondcorp-clientconnectorservices-v1",
-                feature = "google-cloud-beyondcorp-clientgateways-v1",
                 feature = "google-cloud-biglake-v1",
                 feature = "google-cloud-bigquery-analyticshub-v1",
                 feature = "google-cloud-bigquery-datatransfer-v1",
@@ -3339,6 +3325,7 @@ pub mod google {
                 feature = "google-cloud-eventarc-v1",
                 feature = "google-cloud-filestore-v1",
                 feature = "google-cloud-financialservices-v1",
+                feature = "google-cloud-ftp-logging-v1",
                 feature = "google-cloud-ftp-v1",
                 feature = "google-cloud-functions-v1",
                 feature = "google-cloud-functions-v2",
@@ -3397,6 +3384,7 @@ pub mod google {
                 feature = "google-cloud-run-v2",
                 feature = "google-cloud-runtimeconfig-v1beta1",
                 feature = "google-cloud-saasplatform-saasservicemgmt-logging-v1",
+                feature = "google-cloud-saasplatform-saasservicemgmt-v1",
                 feature = "google-cloud-saasplatform-saasservicemgmt-v1beta1",
                 feature = "google-cloud-scheduler-v1",
                 feature = "google-cloud-secretmanager-v1",

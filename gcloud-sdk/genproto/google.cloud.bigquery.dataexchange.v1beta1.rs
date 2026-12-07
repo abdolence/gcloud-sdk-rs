@@ -153,7 +153,7 @@ pub struct Listing {
     #[prost(message, optional, tag = "9")]
     pub data_provider: ::core::option::Option<DataProvider>,
     /// Optional. Categories of the listing. Up to two categories are allowed.
-    #[prost(enumeration = "listing::Category", repeated, packed = "false", tag = "10")]
+    #[prost(enumeration = "listing::Category", repeated, tag = "10")]
     pub categories: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Details of the publisher who owns the listing and who can share
     /// the source data.

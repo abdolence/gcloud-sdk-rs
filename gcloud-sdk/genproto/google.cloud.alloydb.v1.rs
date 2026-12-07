@@ -456,12 +456,7 @@ pub struct ContinuousBackupInfo {
     #[prost(message, optional, tag = "2")]
     pub enabled_time: ::core::option::Option<::prost_types::Timestamp>,
     /// Output only. Days of the week on which a continuous backup is taken.
-    #[prost(
-        enumeration = "super::super::super::r#type::DayOfWeek",
-        repeated,
-        packed = "false",
-        tag = "3"
-    )]
+    #[prost(enumeration = "super::super::super::r#type::DayOfWeek", repeated, tag = "3")]
     pub schedule: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The earliest restorable time that can be restored to. If
     /// continuous backups and recovery was recently enabled, the earliest

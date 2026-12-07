@@ -107,7 +107,7 @@ pub mod template {
         >,
         /// Optional. Specifies the modalities to scan.
         /// If not specified or empty, only text modality will be scanned.
-        #[prost(enumeration = "super::Modality", repeated, packed = "false", tag = "11")]
+        #[prost(enumeration = "super::Modality", repeated, tag = "11")]
         pub modalities: ::prost::alloc::vec::Vec<i32>,
         /// Optional. Indicates whether the template is subject to data residency
         /// compliance. If true (default for new templates), the template is subject
@@ -195,12 +195,7 @@ pub struct FloorSetting {
     pub enable_floor_setting_enforcement: ::core::option::Option<bool>,
     /// Optional. List of integrated services for which the floor setting is
     /// applicable.
-    #[prost(
-        enumeration = "floor_setting::IntegratedService",
-        repeated,
-        packed = "false",
-        tag = "6"
-    )]
+    #[prost(enumeration = "floor_setting::IntegratedService", repeated, tag = "6")]
     pub integrated_services: ::prost::alloc::vec::Vec<i32>,
     /// Optional. AI Platform floor setting.
     #[prost(message, optional, tag = "7")]
@@ -512,10 +507,77 @@ pub struct FilterConfig {
         MaliciousUriFilterSettings,
     >,
     /// Optional. Settings for customizing filter rules.
-    /// Note: This field is not supported in FloorSetting and Streaming
-    /// Sanitization APIs.
+    /// Note: This field is not supported in FloorSetting.
     #[prost(message, optional, tag = "7")]
     pub filter_rule_settings: ::core::option::Option<FilterRuleSettings>,
+    /// Optional. Child sexual abuse material (CSAM) filter settings.
+    #[prost(message, optional, tag = "9")]
+    pub csam_filter_settings: ::core::option::Option<CsamFilterSettings>,
+}
+/// Child sexual abuse material (CSAM) filter settings.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CsamFilterSettings {
+    /// Optional. Specifies whether the CSAM filter is enabled or disabled.
+    #[prost(enumeration = "csam_filter_settings::CsamFilterEnforcement", tag = "1")]
+    pub filter_enforcement: i32,
+    /// Optional. Confidence level for this CSAM filter.
+    /// This field is used to determine the threshold for the filter. If
+    /// detection confidence is greater than or equal to the specified level, a
+    /// positive match is reported. Confidence level will only be used if the
+    /// filter is enabled.
+    #[prost(enumeration = "DetectionConfidenceLevel", tag = "2")]
+    pub confidence_level: i32,
+}
+/// Nested message and enum types in `CsamFilterSettings`.
+pub mod csam_filter_settings {
+    /// Option to specify the enforcement state for the CSAM filter.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum CsamFilterEnforcement {
+        /// Unused. Default value. If unspecified, defaults to ENABLED (with HIGH
+        /// confidence), except for Data Residency (DRZ) compliant resources in
+        /// regions where CSAM detection is unsupported, where it defaults to
+        /// DISABLED.
+        Unspecified = 0,
+        /// Enables CSAM detection filtering for user prompts and model responses.
+        Enabled = 1,
+        /// Disables CSAM detection filtering for user prompts and model responses.
+        Disabled = 2,
+    }
+    impl CsamFilterEnforcement {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "CSAM_FILTER_ENFORCEMENT_UNSPECIFIED",
+                Self::Enabled => "ENABLED",
+                Self::Disabled => "DISABLED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "CSAM_FILTER_ENFORCEMENT_UNSPECIFIED" => Some(Self::Unspecified),
+                "ENABLED" => Some(Self::Enabled),
+                "DISABLED" => Some(Self::Disabled),
+                _ => None,
+            }
+        }
+    }
 }
 /// Prompt injection and Jailbreak Filter settings.
 #[allow(clippy::all)]
@@ -1473,7 +1535,7 @@ pub mod filter_rule {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct FilterRuleSet {
     /// Required. List of filters this rule set is applied to.
-    #[prost(enumeration = "RuleFilterType", repeated, packed = "false", tag = "1")]
+    #[prost(enumeration = "RuleFilterType", repeated, tag = "1")]
     pub filter_types: ::prost::alloc::vec::Vec<i32>,
     /// Required. Set of rules to be applied to filterTypes.
     #[prost(message, repeated, tag = "2")]

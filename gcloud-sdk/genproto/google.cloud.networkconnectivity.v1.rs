@@ -3148,7 +3148,7 @@ pub struct Hub {
     /// Output only. The current lifecycle state of this hub.
     #[prost(enumeration = "State", tag = "9")]
     pub state: i32,
-    /// The VPC networks associated with this hub's spokes.
+    /// Output only. The VPC networks associated with this hub's spokes.
     ///
     /// This field is read-only. Network Connectivity Center automatically
     /// populates it based on the set of spokes attached to the hub.
@@ -3187,6 +3187,30 @@ pub struct Hub {
     /// hub. The default value is false.
     #[prost(bool, optional, tag = "15")]
     pub export_psc: ::core::option::Option<bool>,
+    /// Optional. Config for more granular control of Private Service Connect
+    /// transitivity.
+    #[prost(message, optional, tag = "17")]
+    pub export_psc_config: ::core::option::Option<hub::ExportPscConfig>,
+}
+/// Nested message and enum types in `Hub`.
+pub mod hub {
+    /// Configuration for more granular control of Private Service Connect
+    /// connection propagation.
+    /// This allows enabling or disabling connection propagation for specific types
+    /// of Private Service Connect endpoints.
+    #[allow(clippy::all)]
+    #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct ExportPscConfig {
+        /// Optional. Controls whether Private Service Connect endpoints for regional
+        /// ILBs and regional Google APIs should be propagated. Default value is true
+        /// if export_psc is true. Otherwise, the default value is false.
+        #[prost(bool, optional, tag = "1")]
+        pub published_services_and_regional_google_apis: ::core::option::Option<bool>,
+        /// Optional. Controls whether Private Service Connect endpoints for global
+        /// Google APIs should be propagated. The default value is false.
+        #[prost(bool, optional, tag = "2")]
+        pub global_google_apis: ::core::option::Option<bool>,
+    }
 }
 /// RoutingVPC contains information about the VPC networks associated
 /// with the spokes of a Network Connectivity Center hub.
@@ -3261,6 +3285,10 @@ pub struct Spoke {
     /// Optional. VPC network that is associated with the spoke.
     #[prost(message, optional, tag = "20")]
     pub linked_vpc_network: ::core::option::Option<LinkedVpcNetwork>,
+    /// Optional. This is a gateway that can apply specialized processing to
+    /// traffic going through it.
+    #[prost(message, optional, tag = "24")]
+    pub gateway: ::core::option::Option<Gateway>,
     /// Optional. The linked producer VPC that is associated with the spoke.
     #[prost(message, optional, tag = "26")]
     pub linked_producer_vpc_network: ::core::option::Option<LinkedProducerVpcNetwork>,
@@ -3283,7 +3311,7 @@ pub struct Spoke {
     /// client has an up-to-date value before proceeding.
     #[prost(string, tag = "27")]
     pub etag: ::prost::alloc::string::String,
-    /// Optional. The list of fields waiting for hub administration's approval.
+    /// Output only. The list of fields waiting for hub administrator's approval.
     #[prost(string, repeated, tag = "28")]
     pub field_paths_pending_update: ::prost::alloc::vec::Vec<
         ::prost::alloc::string::String,
@@ -3291,7 +3319,7 @@ pub struct Spoke {
 }
 /// Nested message and enum types in `Spoke`.
 pub mod spoke {
-    /// The reason a spoke is inactive.
+    /// The reason for the current state of the spoke.
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct StateReason {
@@ -3307,7 +3335,7 @@ pub mod spoke {
     }
     /// Nested message and enum types in `StateReason`.
     pub mod state_reason {
-        /// The Code enum represents the various reasons a state can be `INACTIVE`.
+        /// The Code enum represents the various reasons for the state of the spoke.
         #[allow(clippy::all)]
         #[derive(
             Clone,
@@ -3484,6 +3512,9 @@ pub struct Route {
     pub next_hop_interconnect_attachment: ::core::option::Option<
         NextHopInterconnectAttachment,
     >,
+    /// Immutable. The next-hop spoke for packets on this route.
+    #[prost(message, optional, tag = "18")]
+    pub next_hop_spoke: ::core::option::Option<NextHopSpoke>,
 }
 /// A group represents a subset of spokes attached to a hub.
 #[allow(clippy::all)]
@@ -4435,11 +4466,46 @@ pub struct LinkedVpnTunnels {
     /// Output only. The VPC network where these VPN tunnels are located.
     #[prost(string, tag = "3")]
     pub vpc_network: ::prost::alloc::string::String,
-    /// Optional. IP ranges allowed to be included during import from hub (does not
-    /// control transit connectivity). The only allowed value for now is
-    /// "ALL_IPV4_RANGES".
+    /// Optional. Hub routes fully encompassed by include import ranges are
+    /// included during import from hub.
     #[prost(string, repeated, tag = "5")]
     pub include_import_ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The proposed include import IP ranges waiting for hub
+    /// administrator's approval.
+    #[prost(string, repeated, tag = "11")]
+    pub proposed_include_import_ranges: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    /// Optional. Hub routes overlapped/encompassed by exclude import ranges are
+    /// excluded during import from hub.
+    #[prost(string, repeated, tag = "6")]
+    pub exclude_import_ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The proposed exclude import IP ranges waiting for hub
+    /// administrator's approval.
+    #[prost(string, repeated, tag = "12")]
+    pub proposed_exclude_import_ranges: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    /// Optional. Dynamic routes fully encompassed by include export ranges are
+    /// included during export to hub.
+    #[prost(string, repeated, tag = "7")]
+    pub include_export_ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The proposed include export IP ranges waiting for hub
+    /// administrator's approval.
+    #[prost(string, repeated, tag = "9")]
+    pub proposed_include_export_ranges: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    /// Optional. Dynamic routes overlapped/encompassed by exclude export ranges
+    /// are excluded during export to hub.
+    #[prost(string, repeated, tag = "8")]
+    pub exclude_export_ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The proposed exclude export IP ranges waiting for hub
+    /// administrator's approval.
+    #[prost(string, repeated, tag = "10")]
+    pub proposed_exclude_export_ranges: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
 }
 /// A collection of VLAN attachment resources. These resources should
 /// be redundant attachments that all advertise the same prefixes to Google
@@ -4459,11 +4525,46 @@ pub struct LinkedInterconnectAttachments {
     /// Output only. The VPC network where these VLAN attachments are located.
     #[prost(string, tag = "3")]
     pub vpc_network: ::prost::alloc::string::String,
-    /// Optional. IP ranges allowed to be included during import from hub (does not
-    /// control transit connectivity). The only allowed value for now is
-    /// "ALL_IPV4_RANGES".
+    /// Optional. Hub routes fully encompassed by include import ranges are
+    /// included during import from hub.
     #[prost(string, repeated, tag = "5")]
     pub include_import_ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The proposed include import IP ranges waiting for hub
+    /// administrator's approval.
+    #[prost(string, repeated, tag = "11")]
+    pub proposed_include_import_ranges: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    /// Optional. Hub routes overlapped/encompassed by exclude import ranges are
+    /// excluded during import from hub.
+    #[prost(string, repeated, tag = "6")]
+    pub exclude_import_ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The proposed exclude import IP ranges waiting for hub
+    /// administrator's approval.
+    #[prost(string, repeated, tag = "12")]
+    pub proposed_exclude_import_ranges: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    /// Optional. Dynamic routes fully encompassed by include export ranges are
+    /// included during export to hub.
+    #[prost(string, repeated, tag = "7")]
+    pub include_export_ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The proposed include export IP ranges waiting for hub
+    /// administrator's approval.
+    #[prost(string, repeated, tag = "9")]
+    pub proposed_include_export_ranges: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    /// Optional. Dynamic routes overlapped/encompassed by exclude export ranges
+    /// are excluded during export to hub.
+    #[prost(string, repeated, tag = "8")]
+    pub exclude_export_ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The proposed exclude export IP ranges waiting for hub
+    /// administrator's approval.
+    #[prost(string, repeated, tag = "10")]
+    pub proposed_exclude_export_ranges: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
 }
 /// A collection of router appliance instances. If you configure multiple router
 /// appliance instances to receive data from the same set of sites outside of
@@ -4484,11 +4585,46 @@ pub struct LinkedRouterApplianceInstances {
     /// located.
     #[prost(string, tag = "3")]
     pub vpc_network: ::prost::alloc::string::String,
-    /// Optional. IP ranges allowed to be included during import from hub (does not
-    /// control transit connectivity). The only allowed value for now is
-    /// "ALL_IPV4_RANGES".
+    /// Optional. Hub routes fully encompassed by include import ranges are
+    /// included during import from hub.
     #[prost(string, repeated, tag = "5")]
     pub include_import_ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The proposed include import IP ranges waiting for hub
+    /// administrator's approval.
+    #[prost(string, repeated, tag = "11")]
+    pub proposed_include_import_ranges: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    /// Optional. Hub routes overlapped/encompassed by exclude import ranges are
+    /// excluded during import from hub.
+    #[prost(string, repeated, tag = "6")]
+    pub exclude_import_ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The proposed exclude import IP ranges waiting for hub
+    /// administrator's approval.
+    #[prost(string, repeated, tag = "12")]
+    pub proposed_exclude_import_ranges: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    /// Optional. Dynamic routes fully encompassed by include export ranges are
+    /// included during export to hub.
+    #[prost(string, repeated, tag = "7")]
+    pub include_export_ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The proposed include export IP ranges waiting for hub
+    /// administrator's approval.
+    #[prost(string, repeated, tag = "9")]
+    pub proposed_include_export_ranges: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    /// Optional. Dynamic routes overlapped/encompassed by exclude export ranges
+    /// are excluded during export to hub.
+    #[prost(string, repeated, tag = "8")]
+    pub exclude_export_ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The proposed exclude export IP ranges waiting for hub
+    /// administrator's approval.
+    #[prost(string, repeated, tag = "10")]
+    pub proposed_exclude_export_ranges: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
 }
 /// An existing VPC network.
 #[allow(clippy::all)]
@@ -4503,14 +4639,14 @@ pub struct LinkedVpcNetwork {
     /// Optional. IP ranges allowed to be included from peering.
     #[prost(string, repeated, tag = "3")]
     pub include_export_ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Optional. The proposed include export IP ranges waiting for hub
-    /// administration's approval.
+    /// Output only. The proposed include export IP ranges waiting for hub
+    /// administrator's approval.
     #[prost(string, repeated, tag = "5")]
     pub proposed_include_export_ranges: ::prost::alloc::vec::Vec<
         ::prost::alloc::string::String,
     >,
     /// Output only. The proposed exclude export IP ranges waiting for hub
-    /// administration's approval.
+    /// administrator's approval.
     #[prost(string, repeated, tag = "6")]
     pub proposed_exclude_export_ranges: ::prost::alloc::vec::Vec<
         ::prost::alloc::string::String,
@@ -4518,12 +4654,336 @@ pub struct LinkedVpcNetwork {
     /// Output only. The list of Producer VPC spokes that this VPC spoke is a
     /// service consumer VPC spoke for. These producer VPCs are connected through
     /// VPC peering to this spoke's backing VPC network. Because they are directly
-    /// connected throuh VPC peering, NCC export filters do not apply between the
+    /// connected through VPC peering, NCC export filters do not apply between the
     /// service consumer VPC spoke and any of its producer VPC spokes. This VPC
     /// spoke cannot be deleted as long as any of these producer VPC spokes are
     /// connected to the NCC Hub.
     #[prost(string, repeated, tag = "4")]
     pub producer_vpc_spokes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// A gateway that can apply specialized traffic processing.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Gateway {
+    /// Optional. A list of IP ranges that are reserved for this gateway's internal
+    /// intfrastructure.
+    #[prost(message, repeated, tag = "7")]
+    pub ip_range_reservations: ::prost::alloc::vec::Vec<gateway::IpRangeReservation>,
+    /// Optional. The aggregate processing capacity of this gateway.
+    #[prost(enumeration = "gateway::GatewayCapacity", tag = "10")]
+    pub capacity: i32,
+    /// Output only. The list of Cloud Routers that are connected to this gateway.
+    /// Should be in the form:
+    /// <https://www.googleapis.com/compute/v1/projects/{project}/regions/{region}/routers/{router}>
+    #[prost(string, repeated, tag = "13")]
+    pub cloud_routers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The URI of the connected SACAttachment.
+    /// Should be in the form:
+    /// projects/{project}/locations/{location}/sacAttachments/{sac_attachment}
+    #[prost(string, tag = "14")]
+    pub sac_attachment: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `Gateway`.
+pub mod gateway {
+    /// A list of IP ranges that are reserved for this gateway's internal
+    /// intfrastructure.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct IpRangeReservation {
+        /// Required. A block of IP addresses used to allocate supporting
+        /// infrastructure for this gateway. This block must not overlap with subnets
+        /// in any spokes or peer VPC networks that the gateway can communicate with.
+        /// Example: "10.1.2.0/24"
+        #[prost(string, tag = "1")]
+        pub ip_range: ::prost::alloc::string::String,
+    }
+    /// The aggregate processing capacity of this gateway.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum GatewayCapacity {
+        /// The gateway capacity is unspecified.
+        Unspecified = 0,
+        /// The gateway has 1 Gbps of aggregate processing capacity
+        Capacity1Gbps = 5,
+        /// The gateway has 10 Gbps of aggregate processing capacity
+        Capacity10Gbps = 1,
+    }
+    impl GatewayCapacity {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "GATEWAY_CAPACITY_UNSPECIFIED",
+                Self::Capacity1Gbps => "CAPACITY_1_GBPS",
+                Self::Capacity10Gbps => "CAPACITY_10_GBPS",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "GATEWAY_CAPACITY_UNSPECIFIED" => Some(Self::Unspecified),
+                "CAPACITY_1_GBPS" => Some(Self::Capacity1Gbps),
+                "CAPACITY_10_GBPS" => Some(Self::Capacity10Gbps),
+                _ => None,
+            }
+        }
+    }
+}
+/// A gateway advertised route is a route that a gateway spoke advertises
+/// somewhere.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GatewayAdvertisedRoute {
+    /// Identifier. The name of the gateway advertised route. Route names must be
+    /// unique and use the following form:
+    /// `projects/{project_number}/locations/{region}/spokes/{spoke}/gatewayAdvertisedRoutes/{gateway_advertised_route_id}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. The time the gateway advertised route was created.
+    #[prost(message, optional, tag = "2")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The time the gateway advertised route was last updated.
+    #[prost(message, optional, tag = "3")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Optional labels in key-value pair format. For more information about
+    /// labels, see [Requirements for
+    /// labels](<https://cloud.google.com/resource-manager/docs/creating-managing-labels#requirements>).
+    #[prost(map = "string, string", tag = "4")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    /// An optional description of the gateway advertised route.
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    /// Output only. The Google-generated UUID for the gateway advertised route.
+    /// This value is unique across all gateway advertised route resources. If a
+    /// gateway advertised route is deleted and another with the same name is
+    /// created, the new route is assigned a different `unique_id`.
+    #[prost(string, tag = "6")]
+    pub unique_id: ::prost::alloc::string::String,
+    /// Output only. The current lifecycle state of this gateway advertised route.
+    #[prost(enumeration = "State", tag = "7")]
+    pub state: i32,
+    /// Immutable. This route's advertised IP address range. Must be a valid
+    /// CIDR-formatted prefix. If an IP address is provided without a subnet mask,
+    /// it is interpreted as, for IPv4, a `/32` singular IP address range, and, for
+    /// IPv6,
+    /// `/128`.
+    #[prost(string, tag = "8")]
+    pub ip_range: ::prost::alloc::string::String,
+    /// Optional. The priority of this advertised route. You can choose a value
+    /// from `0` to `65335`. If you don't provide a value, Google Cloud assigns a
+    /// priority of `100` to the ranges.
+    #[prost(int32, optional, tag = "9")]
+    pub priority: ::core::option::Option<i32>,
+    /// Optional. The recipient of this advertised route.
+    #[prost(enumeration = "gateway_advertised_route::Recipient", tag = "10")]
+    pub recipient: i32,
+}
+/// Nested message and enum types in `GatewayAdvertisedRoute`.
+pub mod gateway_advertised_route {
+    /// The recipient of an advertised route.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum Recipient {
+        /// No recipient specified. By default routes are advertised to the hub.
+        Unspecified = 0,
+        /// Advertises a route toward the hub. Other spokes reachable from this spoke
+        /// will receive the route.
+        AdvertiseToHub = 1,
+    }
+    impl Recipient {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "RECIPIENT_UNSPECIFIED",
+                Self::AdvertiseToHub => "ADVERTISE_TO_HUB",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "RECIPIENT_UNSPECIFIED" => Some(Self::Unspecified),
+                "ADVERTISE_TO_HUB" => Some(Self::AdvertiseToHub),
+                _ => None,
+            }
+        }
+    }
+}
+/// The request for
+/// \[HubService.CreateGatewayAdvertisedRoute\]\[google.cloud.networkconnectivity.v1.HubService.CreateGatewayAdvertisedRoute\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateGatewayAdvertisedRouteRequest {
+    /// Required. The parent resource.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Unique id for the route to create.
+    #[prost(string, tag = "2")]
+    pub gateway_advertised_route_id: ::prost::alloc::string::String,
+    /// Required. Initial values for the new gateway advertised route.
+    #[prost(message, optional, tag = "3")]
+    pub gateway_advertised_route: ::core::option::Option<GatewayAdvertisedRoute>,
+    /// Optional. A request ID to identify requests. Specify a unique request ID so
+    /// that if you must retry your request, the server knows to ignore the request
+    /// if it has already been completed. The server guarantees that a request
+    /// doesn't result in creation of duplicate commitments for at least 60
+    /// minutes.
+    ///
+    /// For example, consider a situation where you make an initial request and
+    /// the request times out. If you make the request again with the same request
+    /// ID, the server can check to see whether the original operation
+    /// was received. If it was, the server ignores the second request. This
+    /// behavior prevents clients from mistakenly creating duplicate commitments.
+    ///
+    /// The request ID must be a valid UUID, with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    #[prost(string, tag = "4")]
+    pub request_id: ::prost::alloc::string::String,
+}
+/// The request for
+/// \[HubService.GetGatewayAdvertisedRoute\]\[google.cloud.networkconnectivity.v1.HubService.GetGatewayAdvertisedRoute\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetGatewayAdvertisedRouteRequest {
+    /// Required. The name of the gateway advertised route to get.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// The request for
+/// \[HubService.ListGatewayAdvertisedRoutes\]\[google.cloud.networkconnectivity.v1.HubService.ListGatewayAdvertisedRoutes\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListGatewayAdvertisedRoutesRequest {
+    /// Required. The parent resource's name.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The maximum number of results per page that should be returned.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A page token, received from a previous
+    /// `ListGatewayAdvertisedRoutes` call. Provide this to retrieve the subsequent
+    /// page.
+    ///
+    /// When paginating, all other parameters provided to
+    /// `ListGatewayAdvertisedRoutes` must match the call that provided the page
+    /// token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// An expression that filters the list of results.
+    #[prost(string, tag = "4")]
+    pub filter: ::prost::alloc::string::String,
+    /// Sort the results by a certain order.
+    #[prost(string, tag = "5")]
+    pub order_by: ::prost::alloc::string::String,
+}
+/// Response for
+/// \[HubService.ListGatewayAdvertisedRoutes\]\[google.cloud.networkconnectivity.v1.HubService.ListGatewayAdvertisedRoutes\]
+/// method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListGatewayAdvertisedRoutesResponse {
+    /// The requested gateway advertised routes.
+    #[prost(message, repeated, tag = "1")]
+    pub gateway_advertised_routes: ::prost::alloc::vec::Vec<GatewayAdvertisedRoute>,
+    /// The token for the next page of the response. To see more results,
+    /// use this value as the page_token for your next request. If this value
+    /// is empty, there are no more results.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    /// Hubs that could not be reached.
+    #[prost(string, repeated, tag = "3")]
+    pub unreachable: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// The request for
+/// \[HubService.UpdateGatewayAdvertisedRoute\]\[google.cloud.networkconnectivity.v1.HubService.UpdateGatewayAdvertisedRoute\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateGatewayAdvertisedRouteRequest {
+    /// Optional. In the case of an update to an existing group, field mask is used
+    /// to specify the fields to be overwritten. The fields specified in the
+    /// update_mask are relative to the resource, not the full request. A field is
+    /// overwritten if it is in the mask. If the user does not provide a mask, then
+    /// all fields are overwritten.
+    #[prost(message, optional, tag = "1")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+    /// Required. The gateway advertised route to update.
+    ///
+    /// The gateway advertised route's `name` field is used to identify the gateway
+    /// advertised route to update. Format:
+    /// `projects/{project}/locations/{location}/spokes/{spoke}/gatewayAdvertisedRoutes/{gatewayAdvertisedRoute}`
+    #[prost(message, optional, tag = "2")]
+    pub gateway_advertised_route: ::core::option::Option<GatewayAdvertisedRoute>,
+    /// Optional. A request ID to identify requests. Specify a unique request ID so
+    /// that if you must retry your request, the server knows to ignore the request
+    /// if it has already been completed. The server guarantees that a request
+    /// doesn't result in creation of duplicate commitments for at least 60
+    /// minutes.
+    ///
+    /// For example, consider a situation where you make an initial request and
+    /// the request times out. If you make the request again with the same request
+    /// ID, the server can check to see whether the original operation
+    /// was received. If it was, the server ignores the second request. This
+    /// behavior prevents clients from mistakenly creating duplicate commitments.
+    ///
+    /// The request ID must be a valid UUID, with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    #[prost(string, tag = "3")]
+    pub request_id: ::prost::alloc::string::String,
+}
+/// Request for
+/// \[HubService.DeleteGatewayAdvertisedRoute\]\[google.cloud.networkconnectivity.v1.HubService.DeleteGatewayAdvertisedRoute\]
+/// method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteGatewayAdvertisedRouteRequest {
+    /// Required. The name of the gateway advertised route to delete.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. A request ID to identify requests. Specify a unique request ID so
+    /// that if you must retry your request, the server knows to ignore the request
+    /// if it has already been completed. The server guarantees that a request
+    /// doesn't result in creation of duplicate commitments for at least 60
+    /// minutes.
+    ///
+    /// For example, consider a situation where you make an initial request and
+    /// the request times out. If you make the request again with the same request
+    /// ID, the server can check to see whether the original operation
+    /// was received. If it was, the server ignores the second request. This
+    /// behavior prevents clients from mistakenly creating duplicate commitments.
+    ///
+    /// The request ID must be a valid UUID, with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    #[prost(string, tag = "2")]
+    pub request_id: ::prost::alloc::string::String,
 }
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -4549,14 +5009,14 @@ pub struct LinkedProducerVpcNetwork {
     /// Optional. IP ranges allowed to be included from peering.
     #[prost(string, repeated, tag = "4")]
     pub include_export_ranges: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Optional. The proposed include export IP ranges waiting for hub
-    /// administration's approval.
+    /// Output only. The proposed include export IP ranges waiting for hub
+    /// administrator's approval.
     #[prost(string, repeated, tag = "7")]
     pub proposed_include_export_ranges: ::prost::alloc::vec::Vec<
         ::prost::alloc::string::String,
     >,
     /// Output only. The proposed exclude export IP ranges waiting for hub
-    /// administration's approval.
+    /// administrator's approval.
     #[prost(string, repeated, tag = "8")]
     pub proposed_exclude_export_ranges: ::prost::alloc::vec::Vec<
         ::prost::alloc::string::String,
@@ -4638,6 +5098,23 @@ pub struct NextHopInterconnectAttachment {
     /// [supported
     /// locations](<https://cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/locations>).
     #[prost(bool, tag = "3")]
+    pub site_to_site_data_transfer: bool,
+}
+/// A route next hop that leads to a spoke resource.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct NextHopSpoke {
+    /// The URI of the spoke resource.
+    #[prost(string, tag = "1")]
+    pub uri: ::prost::alloc::string::String,
+    /// Indicates whether site-to-site data transfer is allowed for this
+    /// spoke resource. Data transfer is available only in
+    /// [supported
+    /// locations](<https://cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/locations>).
+    /// Whether this route is accessible to other hybrid spokes with site-to-site
+    /// data transfer enabled. If this is false, the route is only accessible to
+    /// VPC spokes of the connected Hub.
+    #[prost(bool, tag = "2")]
     pub site_to_site_data_transfer: bool,
 }
 /// Summarizes information about the spokes associated with a hub.
@@ -4747,40 +5224,6 @@ pub struct UpdateGroupRequest {
     #[prost(string, tag = "3")]
     pub request_id: ::prost::alloc::string::String,
 }
-/// Supported features for a location
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum LocationFeature {
-    /// No publicly supported feature in this location
-    Unspecified = 0,
-    /// Site-to-cloud spokes are supported in this location
-    SiteToCloudSpokes = 1,
-    /// Site-to-site spokes are supported in this location
-    SiteToSiteSpokes = 2,
-}
-impl LocationFeature {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "LOCATION_FEATURE_UNSPECIFIED",
-            Self::SiteToCloudSpokes => "SITE_TO_CLOUD_SPOKES",
-            Self::SiteToSiteSpokes => "SITE_TO_SITE_SPOKES",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "LOCATION_FEATURE_UNSPECIFIED" => Some(Self::Unspecified),
-            "SITE_TO_CLOUD_SPOKES" => Some(Self::SiteToCloudSpokes),
-            "SITE_TO_SITE_SPOKES" => Some(Self::SiteToSiteSpokes),
-            _ => None,
-        }
-    }
-}
 /// The route's type
 #[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -4798,6 +5241,9 @@ pub enum RouteType {
     /// derived from Border Gateway Protocol (BGP) advertisements received from an
     /// NCC hybrid spoke.
     DynamicRoute = 3,
+    /// The route leads to a destination within the Private Service Connect
+    /// Global Google API range of the VPC network.
+    PscGlobalGapi = 4,
 }
 impl RouteType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -4810,6 +5256,7 @@ impl RouteType {
             Self::VpcPrimarySubnet => "VPC_PRIMARY_SUBNET",
             Self::VpcSecondarySubnet => "VPC_SECONDARY_SUBNET",
             Self::DynamicRoute => "DYNAMIC_ROUTE",
+            Self::PscGlobalGapi => "PSC_GLOBAL_GAPI",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -4819,6 +5266,7 @@ impl RouteType {
             "VPC_PRIMARY_SUBNET" => Some(Self::VpcPrimarySubnet),
             "VPC_SECONDARY_SUBNET" => Some(Self::VpcSecondarySubnet),
             "DYNAMIC_ROUTE" => Some(Self::DynamicRoute),
+            "PSC_GLOBAL_GAPI" => Some(Self::PscGlobalGapi),
             _ => None,
         }
     }
@@ -4905,6 +5353,8 @@ pub enum SpokeType {
     RouterAppliance = 3,
     /// Spokes associated with VPC networks.
     VpcNetwork = 4,
+    /// Spokes that are NCC gateways.
+    Gateway = 5,
     /// Spokes that are backed by a producer VPC network.
     ProducerVpcNetwork = 7,
 }
@@ -4920,6 +5370,7 @@ impl SpokeType {
             Self::InterconnectAttachment => "INTERCONNECT_ATTACHMENT",
             Self::RouterAppliance => "ROUTER_APPLIANCE",
             Self::VpcNetwork => "VPC_NETWORK",
+            Self::Gateway => "GATEWAY",
             Self::ProducerVpcNetwork => "PRODUCER_VPC_NETWORK",
         }
     }
@@ -4931,6 +5382,7 @@ impl SpokeType {
             "INTERCONNECT_ATTACHMENT" => Some(Self::InterconnectAttachment),
             "ROUTER_APPLIANCE" => Some(Self::RouterAppliance),
             "VPC_NETWORK" => Some(Self::VpcNetwork),
+            "GATEWAY" => Some(Self::Gateway),
             "PRODUCER_VPC_NETWORK" => Some(Self::ProducerVpcNetwork),
             _ => None,
         }
@@ -4982,6 +5434,9 @@ pub enum PresetTopology {
     /// automatically created along with hub creation. Spokes have to join one of
     /// the groups during creation.
     Star = 3,
+    /// Hybrid inspection has 4 groups ('non-prod', 'prod', 'services', and
+    /// 'untrusted') that are automatically created along with hub creation.
+    HybridInspection = 4,
 }
 impl PresetTopology {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -4993,6 +5448,7 @@ impl PresetTopology {
             Self::Unspecified => "PRESET_TOPOLOGY_UNSPECIFIED",
             Self::Mesh => "MESH",
             Self::Star => "STAR",
+            Self::HybridInspection => "HYBRID_INSPECTION",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -5001,6 +5457,49 @@ impl PresetTopology {
             "PRESET_TOPOLOGY_UNSPECIFIED" => Some(Self::Unspecified),
             "MESH" => Some(Self::Mesh),
             "STAR" => Some(Self::Star),
+            "HYBRID_INSPECTION" => Some(Self::HybridInspection),
+            _ => None,
+        }
+    }
+}
+/// Supported features for a location
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum LocationFeature {
+    /// No publicly supported feature in this location
+    Unspecified = 0,
+    /// Site-to-cloud spokes are supported in this location
+    SiteToCloudSpokes = 1,
+    /// Site-to-site spokes are supported in this location
+    SiteToSiteSpokes = 2,
+    /// Gateway spokes are supported in this location.
+    GatewaySpokes = 3,
+    /// Supports transports in this location.
+    Transports = 4,
+}
+impl LocationFeature {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "LOCATION_FEATURE_UNSPECIFIED",
+            Self::SiteToCloudSpokes => "SITE_TO_CLOUD_SPOKES",
+            Self::SiteToSiteSpokes => "SITE_TO_SITE_SPOKES",
+            Self::GatewaySpokes => "GATEWAY_SPOKES",
+            Self::Transports => "TRANSPORTS",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "LOCATION_FEATURE_UNSPECIFIED" => Some(Self::Unspecified),
+            "SITE_TO_CLOUD_SPOKES" => Some(Self::SiteToCloudSpokes),
+            "SITE_TO_SITE_SPOKES" => Some(Self::SiteToSiteSpokes),
+            "GATEWAY_SPOKES" => Some(Self::GatewaySpokes),
+            "TRANSPORTS" => Some(Self::Transports),
             _ => None,
         }
     }
@@ -5783,6 +6282,156 @@ pub mod hub_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// Create a GatewayAdvertisedRoute
+        pub async fn create_gateway_advertised_route(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateGatewayAdvertisedRouteRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.networkconnectivity.v1.HubService/CreateGatewayAdvertisedRoute",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.networkconnectivity.v1.HubService",
+                        "CreateGatewayAdvertisedRoute",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Get a GatewayAdvertisedRoute
+        pub async fn get_gateway_advertised_route(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetGatewayAdvertisedRouteRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GatewayAdvertisedRoute>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.networkconnectivity.v1.HubService/GetGatewayAdvertisedRoute",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.networkconnectivity.v1.HubService",
+                        "GetGatewayAdvertisedRoute",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// List GatewayAdvertisedRoutes
+        pub async fn list_gateway_advertised_routes(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListGatewayAdvertisedRoutesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListGatewayAdvertisedRoutesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.networkconnectivity.v1.HubService/ListGatewayAdvertisedRoutes",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.networkconnectivity.v1.HubService",
+                        "ListGatewayAdvertisedRoutes",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Update a GatewayAdvertisedRoute
+        pub async fn update_gateway_advertised_route(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateGatewayAdvertisedRouteRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.networkconnectivity.v1.HubService/UpdateGatewayAdvertisedRoute",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.networkconnectivity.v1.HubService",
+                        "UpdateGatewayAdvertisedRoute",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Delete a GatewayAdvertisedRoute
+        pub async fn delete_gateway_advertised_route(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteGatewayAdvertisedRouteRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.networkconnectivity.v1.HubService/DeleteGatewayAdvertisedRoute",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.networkconnectivity.v1.HubService",
+                        "DeleteGatewayAdvertisedRoute",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// The internal range resource for IPAM operations within a VPC network.
@@ -5864,12 +6513,7 @@ pub struct InternalRange {
     pub users: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Optional. Types of resources that are allowed to overlap with the current
     /// internal range.
-    #[prost(
-        enumeration = "internal_range::Overlap",
-        repeated,
-        packed = "false",
-        tag = "13"
-    )]
+    #[prost(enumeration = "internal_range::Overlap", repeated, tag = "13")]
     pub overlaps: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Must be present if usage is set to FOR_MIGRATION.
     #[prost(message, optional, tag = "14")]

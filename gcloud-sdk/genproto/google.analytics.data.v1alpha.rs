@@ -3524,12 +3524,7 @@ pub mod report_task {
         /// Optional. Aggregation of metrics. Aggregated metric values will be shown
         /// in rows where the dimension_values are set to
         /// "RESERVED\_(MetricAggregation)".
-        #[prost(
-            enumeration = "super::MetricAggregation",
-            repeated,
-            packed = "false",
-            tag = "9"
-        )]
+        #[prost(enumeration = "super::MetricAggregation", repeated, tag = "9")]
         pub metric_aggregations: ::prost::alloc::vec::Vec<i32>,
         /// Optional. Specifies how rows are ordered in the response.
         #[prost(message, repeated, tag = "10")]
@@ -3885,7 +3880,7 @@ pub struct RunReportRequest {
     /// rows where the dimension_values are set to "RESERVED\_(MetricAggregation)".
     /// Aggregates including both comparisons and multiple date ranges will
     /// be aggregated based on the date ranges.
-    #[prost(enumeration = "MetricAggregation", repeated, packed = "false", tag = "9")]
+    #[prost(enumeration = "MetricAggregation", repeated, tag = "9")]
     pub metric_aggregations: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Specifies how rows are ordered in the response.
     /// Requests including both comparisons and multiple date ranges will

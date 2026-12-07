@@ -165,7 +165,7 @@ pub struct StringList {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Int64List {
     /// Optional. The int64 values.
-    #[prost(int64, repeated, packed = "false", tag = "1")]
+    #[prost(int64, repeated, tag = "1")]
     pub values: ::prost::alloc::vec::Vec<i64>,
 }
 /// A reference to an account on the ledger.
@@ -186,7 +186,7 @@ pub struct AccountValue {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BoolList {
     /// Optional. The boolean values.
-    #[prost(bool, repeated, packed = "false", tag = "1")]
+    #[prost(bool, repeated, tag = "1")]
     pub values: ::prost::alloc::vec::Vec<bool>,
 }
 /// Represents a contract reference.
@@ -197,7 +197,17 @@ pub struct ContractValue {
     #[prost(string, tag = "1")]
     pub contract_id: ::prost::alloc::string::String,
 }
-/// Indices map key to value. For example, `keys\[0\]` key maps to `values\[0\]`.
+/// Represents a dictionary value as parallel lists of keys and values.
+///
+/// The `keys` and `values` lists must have the same length. Matching indices
+/// pair each key with its value; that is, `keys\[i\]` maps to `values\[i\]`.
+///
+/// Dictionary entries preserve insertion order:
+///
+/// * When passed as a contract constructor or method argument, entries are
+///   inserted in the order they appear in `keys` and `values`.
+/// * When returned in ledger state queries, entries appear in the dictionary's
+///   insertion order.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct DictValue {
@@ -441,7 +451,7 @@ pub struct CreateAccount {
     #[prost(enumeration = "KeyFormat", tag = "6")]
     pub key_format: i32,
     /// Optional. The list of roles to grant to this account.
-    #[prost(enumeration = "Role", repeated, packed = "false", tag = "2")]
+    #[prost(enumeration = "Role", repeated, tag = "2")]
     pub roles: ::prost::alloc::vec::Vec<i32>,
     /// Optional. The status of the account to be created. By default, the account
     /// status of a newly created account will be `ACCOUNT_STATUS_ACTIVE`.
@@ -496,7 +506,7 @@ pub struct AddRoles {
     #[prost(string, tag = "3")]
     pub account_id: ::prost::alloc::string::String,
     /// Required. The roles to be added.
-    #[prost(enumeration = "Role", repeated, packed = "false", tag = "2")]
+    #[prost(enumeration = "Role", repeated, tag = "2")]
     pub roles: ::prost::alloc::vec::Vec<i32>,
 }
 /// Removes the specified roles from the account. The sender must be the account
@@ -509,7 +519,7 @@ pub struct RemoveRoles {
     #[prost(string, tag = "3")]
     pub account_id: ::prost::alloc::string::String,
     /// Required. The roles to be removed.
-    #[prost(enumeration = "Role", repeated, packed = "false", tag = "2")]
+    #[prost(enumeration = "Role", repeated, tag = "2")]
     pub roles: ::prost::alloc::vec::Vec<i32>,
 }
 /// Transfers the responsibility of managing a particular account to another
@@ -759,9 +769,10 @@ pub struct TransferPlatformOperator {
 /// \[TransactionCertificate\]\[google.cloud.universalledger.v1.TransactionCertificate\]
 /// of the finalized transaction.
 ///
-/// This transaction must introduce a new currency into the system. If the
-/// specified currency already exists, this transaction will fail.
-/// If the currency operator has to be replaced, the TransferCurrencyOperator
+/// This transaction can introduce a new currency into the system or create an
+/// additional currency operator for an existing currency. If an existing
+/// currency operator has to be replaced, the
+/// \[TransferCurrencyOperator\]\[google.cloud.universalledger.v1.TransferCurrencyOperator\]
 /// transaction should be sent instead.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1151,10 +1162,14 @@ pub struct AccountManagerDetails {
     /// this account manager.
     #[prost(string, tag = "3")]
     pub token_manager_id: ::prost::alloc::string::String,
+    /// Output only. The ID of the active currency operator for this account
+    /// manager's currency.
+    #[prost(string, tag = "4")]
+    pub currency_operator_id: ::prost::alloc::string::String,
 }
 /// Details specific to a Token Manager.
 #[allow(clippy::all)]
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct TokenManagerDetails {
     /// Output only. The amount of tokens this token manager is allowed to mint.
     #[prost(message, optional, tag = "1")]
@@ -1163,6 +1178,13 @@ pub struct TokenManagerDetails {
     /// This number will increase when minting and decrease when burning.
     #[prost(message, optional, tag = "2")]
     pub issued_tokens: ::core::option::Option<CurrencyValue>,
+    /// Output only. The ID of the active currency operator for this token
+    /// manager's currency.
+    #[prost(string, tag = "3")]
+    pub currency_operator_id: ::prost::alloc::string::String,
+    /// Output only. The ID of the clearinghouse for this token manager's currency.
+    #[prost(string, tag = "4")]
+    pub clearinghouse_id: ::prost::alloc::string::String,
 }
 /// Details specific to a Contract Token Manager.
 #[allow(clippy::all)]
@@ -1203,7 +1225,7 @@ pub struct UserDetails {
     #[prost(string, tag = "8")]
     pub token_manager_id: ::prost::alloc::string::String,
     /// Output only. The list of roles granted to this account.
-    #[prost(enumeration = "Role", repeated, packed = "false", tag = "3")]
+    #[prost(enumeration = "Role", repeated, tag = "3")]
     pub roles: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The status of this account.
     #[prost(enumeration = "AccountStatus", tag = "4")]
@@ -1275,6 +1297,10 @@ pub struct ClearingHouseDetails {
     /// Output only. The settlement mode of this clearinghouse.
     #[prost(enumeration = "SettlementMode", tag = "3")]
     pub settlement_mode: i32,
+    /// Output only. The ID of the active currency operator for this
+    /// clearinghouse's currency.
+    #[prost(string, tag = "4")]
+    pub currency_operator_id: ::prost::alloc::string::String,
 }
 /// Details specific to a Smart Contract.
 #[allow(clippy::all)]
@@ -1630,7 +1656,7 @@ pub struct SignedTransaction {
     /// `other_signatures` field in the
     /// \[SignedTransaction\]\[google.cloud.universalledger.v1.SignedTransaction\].
     /// Defaults to the primary slot of each account if not specified.
-    #[prost(enumeration = "KeySlot", repeated, packed = "false", tag = "6")]
+    #[prost(enumeration = "KeySlot", repeated, tag = "6")]
     pub other_signing_key_slots: ::prost::alloc::vec::Vec<i32>,
 }
 /// A transaction chain including multiple transaction units to execute in
