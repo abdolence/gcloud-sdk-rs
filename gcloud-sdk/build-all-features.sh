@@ -51,7 +51,6 @@ features=(
   google-apps-script-type-gmail
   google-apps-script-type-sheets
   google-apps-script-type-slides
-  google-area120-tables-v1alpha1
   google-assistant-embedded-v1alpha1
   google-assistant-embedded-v1alpha2
   google-bigtable-admin-v2
@@ -60,6 +59,7 @@ features=(
   google-chromeos-moblab-v1beta1
   google-cloud
   google-cloud-accessapproval-v1
+  google-cloud-agentregistryendpoint-v1
   google-cloud-aiplatform-logging
   google-cloud-aiplatform-v1
   google-cloud-aiplatform-v1-schema-predict-instance
@@ -161,6 +161,7 @@ features=(
   google-cloud-resourcemanager-v3
   google-cloud-runtimeconfig-v1beta1
   google-cloud-saasaccelerator-management-logs-v1
+  google-cloud-saasplatform-saasservicemgmt-v1
   google-cloud-scheduler-v1
   google-cloud-secretmanager-logging-v1
   google-cloud-secretmanager-v1
