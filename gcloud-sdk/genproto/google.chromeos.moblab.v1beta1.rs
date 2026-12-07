@@ -341,6 +341,10 @@ pub struct Session {
     /// Optional. The display name of the test (e.g. dummy_suite, dummy_testplan).
     #[prost(string, tag = "14")]
     pub display_name: ::prost::alloc::string::String,
+    /// Optional. The maximum number of times to retry the test on infrastructure
+    /// or provisioning errors. Valid range: \[0, 3\]. Defaults to 0 (no retries).
+    #[prost(int32, tag = "17")]
+    pub max_retries: i32,
     /// The test to run.
     #[prost(oneof = "session::Test", tags = "6")]
     pub test: ::core::option::Option<session::Test>,
@@ -568,7 +572,7 @@ pub struct TestEffort {
     /// Required. Test plan reference.
     #[prost(string, tag = "6")]
     pub test_plan: ::prost::alloc::string::String,
-    /// Output only. Overall result of the test effort.
+    /// Output only. Specifies the current state of the test effort.
     #[prost(enumeration = "test_effort::State", tag = "8")]
     pub state: i32,
     /// Output only. The time when the test effort was created.
@@ -586,6 +590,12 @@ pub struct TestEffort {
     /// Optional. The number of static shards to use for this test effort.
     #[prost(int32, tag = "16")]
     pub static_shard_count: i32,
+    /// Output only. Explains the current state in a human-readable sentence in
+    /// English, for example "Waiting for a lab device" or "Stopped: time limit
+    /// reached". Intended for display only and its wording may change; use `state`
+    /// for programmatic decisions.
+    #[prost(string, tag = "17")]
+    pub status_message: ::prost::alloc::string::String,
     /// The test target of the test effort.
     #[prost(oneof = "test_effort::TestTarget", tags = "4")]
     pub test_target: ::core::option::Option<test_effort::TestTarget>,
@@ -767,10 +777,15 @@ pub mod test_effort {
         #[prost(message, optional, tag = "1")]
         pub firmware_target: ::core::option::Option<FirmwareTarget>,
         /// Required. The firmware types.
-        #[prost(enumeration = "FirmwareType", repeated, packed = "false", tag = "2")]
+        #[prost(enumeration = "FirmwareType", repeated, tag = "2")]
         pub firmware_types: ::prost::alloc::vec::Vec<i32>,
     }
     /// The possible states of a test effort.
+    ///
+    /// `SUCCEEDED`, `NOT_APPLICABLE`, `FAILED` and `CANCELLED` are final (see
+    /// `FAILED` for an exception); all other values may still change. New
+    /// values may be added in the future. Clients should treat unrecognized
+    /// values as a state that is not final.
     #[allow(clippy::all)]
     #[derive(
         Clone,
@@ -787,24 +802,44 @@ pub mod test_effort {
     pub enum State {
         /// No test effort state is specified.
         Unspecified = 0,
-        /// The test effort is created.
+        /// Created. Superseded by `QUEUED`; clients should treat both values the
+        /// same way.
         Created = 1,
-        /// The test effort has incomplete results.
+        /// Has incomplete results. Superseded by `RUNNING` and `INVESTIGATING`:
+        /// servers that do not report `INVESTIGATING` report those test efforts as
+        /// `INCOMPLETE`; when set, `status_message` describes the actual state.
         Incomplete = 2,
-        /// The test effort has failed.
+        /// Failed. Servers that do not report `BLOCKED`, or that do not report a
+        /// time-limit stop as `CANCELLED`, report those test efforts as `FAILED`;
+        /// when set, `status_message` describes the actual state.
         Failed = 3,
         /// The test effort has unreported results.
         Unreported = 4,
         /// The test effort is not applicable.
         NotApplicable = 5,
-        /// The test effort has passed.
+        /// Passed.
         Succeeded = 6,
         /// The test effort is requested to be cancelled.
         CancelRequested = 7,
-        /// The test effort is cancelled.
+        /// Stopped, either because the requester cancelled it or because it reached
+        /// its time limit. See `status_message` for the reason.
         Cancelled = 8,
-        /// The cancelling the test effort failed.
+        /// Cancelling the test effort failed.
         CancelFailed = 9,
+        /// Waits to start; no test has run yet because it is waiting for pickup, for
+        /// a free device, or for a previous stage to finish.
+        Queued = 10,
+        /// Starts testing: tests are running, retrying, awaiting results, or being
+        /// re-checked by Google, or a later stage is waiting to start after an
+        /// earlier stage finished.
+        Running = 11,
+        /// Cannot make progress until the requester acts, for example by fixing the
+        /// request settings or repairing a device.
+        Blocked = 12,
+        /// Delayed by a problem on Google's side, such as a lab, test harness, or
+        /// system problem, or its status is temporarily unknown. Google is
+        /// investigating; no action is needed from the requester.
+        Investigating = 13,
     }
     impl State {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -823,6 +858,10 @@ pub mod test_effort {
                 Self::CancelRequested => "CANCEL_REQUESTED",
                 Self::Cancelled => "CANCELLED",
                 Self::CancelFailed => "CANCEL_FAILED",
+                Self::Queued => "QUEUED",
+                Self::Running => "RUNNING",
+                Self::Blocked => "BLOCKED",
+                Self::Investigating => "INVESTIGATING",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -838,6 +877,10 @@ pub mod test_effort {
                 "CANCEL_REQUESTED" => Some(Self::CancelRequested),
                 "CANCELLED" => Some(Self::Cancelled),
                 "CANCEL_FAILED" => Some(Self::CancelFailed),
+                "QUEUED" => Some(Self::Queued),
+                "RUNNING" => Some(Self::Running),
+                "BLOCKED" => Some(Self::Blocked),
+                "INVESTIGATING" => Some(Self::Investigating),
                 _ => None,
             }
         }
@@ -919,6 +962,336 @@ pub mod test_effort {
         #[deprecated]
         #[prost(string, tag = "14")]
         TestTargetOverride(::prost::alloc::string::String),
+    }
+}
+/// A checklist of presets assigned to one device (a board and model) of the
+/// caller's partner account.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PresetAssignment {
+    /// Identifier. The resource name of the preset assignment.
+    /// Format: presetAssignments/{preset_assignment}
+    /// The last segment is the assignment ID that clients use in run tags.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. The title of the assigned checklist.
+    #[prost(string, tag = "2")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Output only. The state of the preset assignment.
+    #[prost(enumeration = "preset_assignment::State", tag = "3")]
+    pub state: i32,
+    /// Output only. The board name.
+    #[prost(string, tag = "4")]
+    pub board: ::prost::alloc::string::String,
+    /// Output only. The model name.
+    #[prost(string, tag = "5")]
+    pub model: ::prost::alloc::string::String,
+    /// Output only. The phase of the device that the checklist is assigned for.
+    #[prost(enumeration = "preset_assignment::DevicePhase", tag = "6")]
+    pub device_phase: i32,
+    /// Output only. The current cycle of the assignment, starting at 1. A new
+    /// cycle starts the checklist over.
+    #[prost(int32, tag = "7")]
+    pub cycle: i32,
+    /// Output only. The recommended OS build ID of the current cycle. If empty,
+    /// the OS build is entered at launch. The partner can replace it at launch.
+    #[prost(string, tag = "8")]
+    pub os_build: ::prost::alloc::string::String,
+    /// Output only. The presets of the assignment, in checklist order. Excluded
+    /// presets are already removed.
+    #[prost(message, repeated, tag = "9")]
+    pub presets: ::prost::alloc::vec::Vec<AssignedPreset>,
+}
+/// Nested message and enum types in `PresetAssignment`.
+pub mod preset_assignment {
+    /// The possible states of a preset assignment.
+    /// Unknown values are treated as not launchable.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// No state is specified.
+        Unspecified = 0,
+        /// The assignment is active.
+        Active = 1,
+        /// The assignment is upcoming. It is shown but cannot be launched yet.
+        Upcoming = 2,
+        /// The assignment is completed. New launches are supplemental and do not
+        /// replace the completed results.
+        Completed = 3,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Active => "ACTIVE",
+                Self::Upcoming => "UPCOMING",
+                Self::Completed => "COMPLETED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "ACTIVE" => Some(Self::Active),
+                "UPCOMING" => Some(Self::Upcoming),
+                "COMPLETED" => Some(Self::Completed),
+                _ => None,
+            }
+        }
+    }
+    /// The hardware development phases of a device.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum DevicePhase {
+        /// No device phase is specified.
+        Unspecified = 0,
+        /// Bring-up.
+        Bringup = 1,
+        /// Prototype.
+        Proto = 2,
+        /// Engineering validation test.
+        Evt = 3,
+        /// Design validation test.
+        Dvt = 4,
+        /// Production validation test.
+        Pvt = 5,
+        /// Final software image release candidate.
+        FsiRc = 6,
+        /// Mass production.
+        Mp = 7,
+    }
+    impl DevicePhase {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "DEVICE_PHASE_UNSPECIFIED",
+                Self::Bringup => "BRINGUP",
+                Self::Proto => "PROTO",
+                Self::Evt => "EVT",
+                Self::Dvt => "DVT",
+                Self::Pvt => "PVT",
+                Self::FsiRc => "FSI_RC",
+                Self::Mp => "MP",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "DEVICE_PHASE_UNSPECIFIED" => Some(Self::Unspecified),
+                "BRINGUP" => Some(Self::Bringup),
+                "PROTO" => Some(Self::Proto),
+                "EVT" => Some(Self::Evt),
+                "DVT" => Some(Self::Dvt),
+                "PVT" => Some(Self::Pvt),
+                "FSI_RC" => Some(Self::FsiRc),
+                "MP" => Some(Self::Mp),
+                _ => None,
+            }
+        }
+    }
+}
+/// One preset of a preset assignment, ready to launch.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AssignedPreset {
+    /// Output only. The ID of the preset. Unique within the assignment.
+    #[prost(string, tag = "1")]
+    pub preset_id: ::prost::alloc::string::String,
+    /// Output only. The version of the preset that the assignment uses.
+    #[prost(int32, tag = "2")]
+    pub preset_version: i32,
+    /// Output only. The title of the preset.
+    #[prost(string, tag = "3")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Output only. Notes from the preset author, shown before launch.
+    #[prost(string, tag = "4")]
+    pub description: ::prost::alloc::string::String,
+    /// Output only. Whether the preset is required for sign-off.
+    #[prost(bool, tag = "5")]
+    pub signoff_required: bool,
+    /// Output only. Whether the assignment overrides the preset spec for this
+    /// device.
+    #[prost(bool, tag = "6")]
+    pub overridden: bool,
+    /// Output only. The OS type of the preset.
+    #[prost(enumeration = "assigned_preset::OsType", tag = "7")]
+    pub os_type: i32,
+    /// How the preset is launched. If no known member is set, the preset is not
+    /// launchable by this client.
+    #[prost(oneof = "assigned_preset::Launch", tags = "8, 9")]
+    pub launch: ::core::option::Option<assigned_preset::Launch>,
+}
+/// Nested message and enum types in `AssignedPreset`.
+pub mod assigned_preset {
+    /// Launch inputs of a preset that runs through `satlab run`.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
+    pub struct SatlabRun {
+        /// Output only. The `satlab run` flags of the preset, keyed by flag name
+        /// without the leading dash, for example "skip-provisioning" -> "true". Each
+        /// value is one flag argument as the flag parser accepts it: list values are
+        /// joined by commas and map values are written as key=value. Never contains
+        /// host-only flags, which the client sets itself, such as board, model,
+        /// pool, build, target and dims. Clients validate the flags again before
+        /// launch.
+        #[prost(map = "string, string", tag = "1")]
+        pub flags: ::std::collections::HashMap<
+            ::prost::alloc::string::String,
+            ::prost::alloc::string::String,
+        >,
+        /// Output only. The `-target` value, already chosen for the user or
+        /// userdebug image that the preset needs. Empty if and only if `flags` sets
+        /// "skip-provisioning" to "true"; then the client passes neither `-target`
+        /// nor `-build`.
+        #[prost(string, tag = "2")]
+        pub os_target: ::prost::alloc::string::String,
+        /// Output only. How the DUTs of the run are selected.
+        #[prost(enumeration = "satlab_run::DutSelection", tag = "3")]
+        pub dut_selection: i32,
+    }
+    /// Nested message and enum types in `SatlabRun`.
+    pub mod satlab_run {
+        /// How the DUTs of a run are selected.
+        /// Unknown values are treated as not launchable.
+        #[allow(clippy::all)]
+        #[derive(
+            Clone,
+            Copy,
+            Debug,
+            PartialEq,
+            Eq,
+            Hash,
+            PartialOrd,
+            Ord,
+            ::prost::Enumeration
+        )]
+        #[repr(i32)]
+        pub enum DutSelection {
+            /// No DUT selection is specified.
+            Unspecified = 0,
+            /// The run is scheduled on any DUTs of a pool, which is picked at launch.
+            Pool = 1,
+            /// The run uses a single DUT, which is picked at launch.
+            SingleDut = 2,
+        }
+        impl DutSelection {
+            /// String value of the enum field names used in the ProtoBuf definition.
+            ///
+            /// The values are not transformed in any way and thus are considered stable
+            /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+            pub fn as_str_name(&self) -> &'static str {
+                match self {
+                    Self::Unspecified => "DUT_SELECTION_UNSPECIFIED",
+                    Self::Pool => "POOL",
+                    Self::SingleDut => "SINGLE_DUT",
+                }
+            }
+            /// Creates an enum from field names used in the ProtoBuf definition.
+            pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+                match value {
+                    "DUT_SELECTION_UNSPECIFIED" => Some(Self::Unspecified),
+                    "POOL" => Some(Self::Pool),
+                    "SINGLE_DUT" => Some(Self::SingleDut),
+                    _ => None,
+                }
+            }
+        }
+    }
+    /// Launch inputs of a LabQual preset. DUTs are picked at launch.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct Labqual {
+        /// Output only. The OS build target. The client passes it only when the
+        /// launch has an OS build, either the assignment's os_build or one entered
+        /// at launch.
+        #[prost(string, tag = "1")]
+        pub os_target: ::prost::alloc::string::String,
+        /// Output only. The firmware version without the "Google\_<Board>." prefix,
+        /// for example "12345.67.0". If empty, the stable version is used.
+        #[prost(string, tag = "2")]
+        pub firmware_version: ::prost::alloc::string::String,
+    }
+    /// The operating system types of a preset.
+    /// Unknown values are treated as not launchable.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum OsType {
+        /// No OS type is specified.
+        Unspecified = 0,
+        /// Android desktop.
+        AndroidDesktop = 1,
+    }
+    impl OsType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "OS_TYPE_UNSPECIFIED",
+                Self::AndroidDesktop => "ANDROID_DESKTOP",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "OS_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "ANDROID_DESKTOP" => Some(Self::AndroidDesktop),
+                _ => None,
+            }
+        }
+    }
+    /// How the preset is launched. If no known member is set, the preset is not
+    /// launchable by this client.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Launch {
+        /// Output only. Launch through `satlab run`.
+        #[prost(message, tag = "8")]
+        SatlabRun(SatlabRun),
+        /// Output only. Launch through the LabQual path.
+        #[prost(message, tag = "9")]
+        Labqual(Labqual),
     }
 }
 /// Request message for finding the most stable build.
@@ -1562,7 +1935,13 @@ pub struct ListSessionsRequest {
     /// The following fields are supported:
     ///
     /// * satlab_id
-    ///   For example: "satlab_id=12345"
+    /// * type
+    /// * pool
+    /// * display_name
+    /// * state
+    /// * result
+    /// * start_date
+    /// * end_date
     #[prost(string, tag = "3")]
     pub filter: ::prost::alloc::string::String,
 }
@@ -1580,6 +1959,42 @@ pub struct ListSessionsResponse {
     /// Total number of sessions.
     #[prost(int32, tag = "3")]
     pub total_size: i32,
+}
+/// Request message for listing preset assignments.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListPresetAssignmentsRequest {
+    /// Optional. The maximum number of preset assignments to return. The service
+    /// may return fewer than this value. If unspecified, at most 50 preset
+    /// assignments will be returned. The maximum value is 1000; values above 1000
+    /// will be coerced to 1000.
+    #[prost(int32, tag = "1")]
+    pub page_size: i32,
+    /// Optional. A page token, received from a previous `ListPresetAssignments`
+    /// call. Provide this to retrieve the subsequent page.
+    #[prost(string, tag = "2")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. A filter string to restrict the results.
+    /// The following fields are supported:
+    ///
+    /// * board
+    /// * model
+    /// * device_phase
+    ///   For example: "board=boardName AND device_phase=DVT"
+    #[prost(string, tag = "3")]
+    pub filter: ::prost::alloc::string::String,
+}
+/// Response message for listing preset assignments.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListPresetAssignmentsResponse {
+    /// The list of preset assignments: active, upcoming, and completed.
+    #[prost(message, repeated, tag = "1")]
+    pub preset_assignments: ::prost::alloc::vec::Vec<PresetAssignment>,
+    /// Token to retrieve the next page of preset assignments. If this field
+    /// is omitted, there are no subsequent pages.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
 }
 /// Generated client implementations.
 pub mod test_service_client {
@@ -1783,6 +2198,39 @@ pub mod test_service_client {
                     GrpcMethod::new(
                         "google.chromeos.moblab.v1beta1.TestService",
                         "ListTestEfforts",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists the preset assignments of the caller's partner account.
+        /// The results are scoped to the caller's credentials. If the account has
+        /// no preset assignments, the list is empty. If the assignments cannot be
+        /// read, the method returns UNAVAILABLE, never an empty list.
+        pub async fn list_preset_assignments(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListPresetAssignmentsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListPresetAssignmentsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.chromeos.moblab.v1beta1.TestService/ListPresetAssignments",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.chromeos.moblab.v1beta1.TestService",
+                        "ListPresetAssignments",
                     ),
                 );
             self.inner.unary(req, path, codec).await

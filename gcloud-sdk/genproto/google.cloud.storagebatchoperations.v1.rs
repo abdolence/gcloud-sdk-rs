@@ -668,21 +668,11 @@ pub struct Counters {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LoggingConfig {
     /// Required. Specifies the actions to be logged.
-    #[prost(
-        enumeration = "logging_config::LoggableAction",
-        repeated,
-        packed = "false",
-        tag = "1"
-    )]
+    #[prost(enumeration = "logging_config::LoggableAction", repeated, tag = "1")]
     pub log_actions: ::prost::alloc::vec::Vec<i32>,
     /// Required. States in which Action are logged.If empty, no logs are
     /// generated.
-    #[prost(
-        enumeration = "logging_config::LoggableActionState",
-        repeated,
-        packed = "false",
-        tag = "2"
-    )]
+    #[prost(enumeration = "logging_config::LoggableActionState", repeated, tag = "2")]
     pub log_action_states: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `LoggingConfig`.

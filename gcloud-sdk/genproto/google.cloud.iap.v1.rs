@@ -172,12 +172,7 @@ pub struct AccessSettings {
     pub workforce_identity_settings: ::core::option::Option<WorkforceIdentitySettings>,
     /// Optional. Identity sources that IAP can use to authenticate the end user.
     /// Only one identity source can be configured.
-    #[prost(
-        enumeration = "access_settings::IdentitySource",
-        repeated,
-        packed = "false",
-        tag = "10"
-    )]
+    #[prost(enumeration = "access_settings::IdentitySource", repeated, tag = "10")]
     pub identity_sources: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `AccessSettings`.
@@ -540,7 +535,6 @@ pub struct AttributePropagationSettings {
     #[prost(
         enumeration = "attribute_propagation_settings::OutputCredentials",
         repeated,
-        packed = "false",
         tag = "2"
     )]
     pub output_credentials: ::prost::alloc::vec::Vec<i32>,

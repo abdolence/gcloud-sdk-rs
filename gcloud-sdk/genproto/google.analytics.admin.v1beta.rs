@@ -1348,12 +1348,7 @@ pub struct CustomMetric {
     /// Optional. Types of restricted data that this metric may contain. Required
     /// for metrics with CURRENCY measurement unit. Must be empty for metrics with
     /// a non-CURRENCY measurement unit.
-    #[prost(
-        enumeration = "custom_metric::RestrictedMetricType",
-        repeated,
-        packed = "false",
-        tag = "8"
-    )]
+    #[prost(enumeration = "custom_metric::RestrictedMetricType", repeated, tag = "8")]
     pub restricted_metric_type: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `CustomMetric`.
@@ -2489,16 +2484,11 @@ pub struct SearchChangeHistoryEventsRequest {
     pub property: ::prost::alloc::string::String,
     /// Optional. If set, only return changes if they are for a resource that
     /// matches at least one of these types.
-    #[prost(
-        enumeration = "ChangeHistoryResourceType",
-        repeated,
-        packed = "false",
-        tag = "3"
-    )]
+    #[prost(enumeration = "ChangeHistoryResourceType", repeated, tag = "3")]
     pub resource_type: ::prost::alloc::vec::Vec<i32>,
     /// Optional. If set, only return changes that match one or more of these types
     /// of actions.
-    #[prost(enumeration = "ActionType", repeated, packed = "false", tag = "4")]
+    #[prost(enumeration = "ActionType", repeated, tag = "4")]
     pub action: ::prost::alloc::vec::Vec<i32>,
     /// Optional. If set, only return changes if they are made by a user in this
     /// list.

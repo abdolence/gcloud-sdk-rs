@@ -1048,12 +1048,7 @@ pub mod certificate {
             pub struct Troubleshooting {
                 /// Output only. The list of issues discovered during the authorization
                 /// attempt.
-                #[prost(
-                    enumeration = "troubleshooting::Issue",
-                    repeated,
-                    packed = "false",
-                    tag = "1"
-                )]
+                #[prost(enumeration = "troubleshooting::Issue", repeated, tag = "1")]
                 pub issues: ::prost::alloc::vec::Vec<i32>,
                 /// Output only. CNAME troubleshooting information.
                 #[prost(message, optional, tag = "2")]
@@ -1502,7 +1497,7 @@ pub mod certificate_map {
             #[prost(string, tag = "1")]
             pub ip_address: ::prost::alloc::string::String,
             /// Output only. Ports.
-            #[prost(uint32, repeated, packed = "false", tag = "3")]
+            #[prost(uint32, repeated, tag = "3")]
             pub ports: ::prost::alloc::vec::Vec<u32>,
         }
         /// A Target Proxy to which this map is attached to.

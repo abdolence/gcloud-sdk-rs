@@ -4128,12 +4128,7 @@ pub struct Processor {
     /// to customize the behavior of the processor.
     #[prost(string, tag = "14")]
     pub configuration_typeurl: ::prost::alloc::string::String,
-    #[prost(
-        enumeration = "StreamAnnotationType",
-        repeated,
-        packed = "false",
-        tag = "15"
-    )]
+    #[prost(enumeration = "StreamAnnotationType", repeated, tag = "15")]
     pub supported_annotation_types: ::prost::alloc::vec::Vec<i32>,
     /// Indicates if the processor supports post processing.
     #[prost(bool, tag = "17")]

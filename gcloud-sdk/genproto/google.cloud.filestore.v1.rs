@@ -306,12 +306,7 @@ pub struct ReplicaConfig {
     pub state: i32,
     /// Output only. Additional information about the replication state, if
     /// available.
-    #[prost(
-        enumeration = "replica_config::StateReason",
-        repeated,
-        packed = "false",
-        tag = "2"
-    )]
+    #[prost(enumeration = "replica_config::StateReason", repeated, tag = "2")]
     pub state_reasons: ::prost::alloc::vec::Vec<i32>,
     /// Optional. The peer instance.
     #[prost(string, tag = "3")]
@@ -535,12 +530,7 @@ pub struct Instance {
     pub kms_key_name: ::prost::alloc::string::String,
     /// Output only. Field indicates all the reasons the instance is in "SUSPENDED"
     /// state.
-    #[prost(
-        enumeration = "instance::SuspensionReason",
-        repeated,
-        packed = "false",
-        tag = "15"
-    )]
+    #[prost(enumeration = "instance::SuspensionReason", repeated, tag = "15")]
     pub suspension_reasons: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Replication configuration.
     #[prost(message, optional, tag = "19")]

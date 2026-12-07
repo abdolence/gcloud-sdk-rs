@@ -141,7 +141,7 @@ pub struct SearchUrisRequest {
     pub uri: ::prost::alloc::string::String,
     /// Required. The ThreatLists to search in. Multiple ThreatLists may be
     /// specified.
-    #[prost(enumeration = "ThreatType", repeated, packed = "false", tag = "2")]
+    #[prost(enumeration = "ThreatType", repeated, tag = "2")]
     pub threat_types: ::prost::alloc::vec::Vec<i32>,
 }
 #[allow(clippy::all)]
@@ -178,7 +178,7 @@ pub struct SearchHashesRequest {
     pub hash_prefix: ::prost::alloc::vec::Vec<u8>,
     /// Required. The ThreatLists to search in. Multiple ThreatLists may be
     /// specified.
-    #[prost(enumeration = "ThreatType", repeated, packed = "false", tag = "2")]
+    #[prost(enumeration = "ThreatType", repeated, tag = "2")]
     pub threat_types: ::prost::alloc::vec::Vec<i32>,
 }
 #[allow(clippy::all)]
@@ -306,7 +306,7 @@ pub struct Submission {
     /// Output only. ThreatTypes found to be associated with the submitted URI
     /// after reviewing it. This might be empty if the URI was not added to any
     /// list.
-    #[prost(enumeration = "ThreatType", repeated, packed = "false", tag = "2")]
+    #[prost(enumeration = "ThreatType", repeated, tag = "2")]
     pub threat_types: ::prost::alloc::vec::Vec<i32>,
 }
 /// Context about the submission including the type of abuse found on the URI and

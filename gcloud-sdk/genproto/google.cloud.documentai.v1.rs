@@ -1310,7 +1310,7 @@ pub mod document {
         /// more parent (when documents are merged.)  This field represents the
         /// index into the `revisions` field.
         #[deprecated]
-        #[prost(int32, repeated, packed = "false", tag = "2")]
+        #[prost(int32, repeated, tag = "2")]
         pub parent: ::prost::alloc::vec::Vec<i32>,
         /// The revisions that this revision is based on. Must include all the ids
         /// that have anything to do with this revision - eg. there are
@@ -3074,7 +3074,7 @@ pub mod process_options {
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct IndividualPageSelector {
         /// Optional. Indices of the pages (starting from 1).
-        #[prost(int32, repeated, packed = "false", tag = "1")]
+        #[prost(int32, repeated, tag = "1")]
         pub pages: ::prost::alloc::vec::Vec<i32>,
     }
     /// A subset of pages to process. If not specified, all pages are processed.

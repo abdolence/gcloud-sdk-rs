@@ -1493,7 +1493,7 @@ pub struct Attribution {
     /// output_index list is the same as the number of dimensions of the output.
     /// The i-th element in output_index is the element index of the i-th dimension
     /// of the output vector. Indices start from 0.
-    #[prost(int32, repeated, packed = "false", tag = "4")]
+    #[prost(int32, repeated, tag = "4")]
     pub output_index: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The display name of the output identified by
     /// \[output_index\]\[google.cloud.aiplatform.v1beta1.Attribution.output_index\].
@@ -3730,12 +3730,7 @@ pub struct Model {
     /// \[supported_input_storage_formats\]\[google.cloud.aiplatform.v1beta1.Model.supported_input_storage_formats\]
     /// and
     /// \[supported_output_storage_formats\]\[google.cloud.aiplatform.v1beta1.Model.supported_output_storage_formats\].
-    #[prost(
-        enumeration = "model::DeploymentResourcesType",
-        repeated,
-        packed = "false",
-        tag = "10"
-    )]
+    #[prost(enumeration = "model::DeploymentResourcesType", repeated, tag = "10")]
     pub supported_deployment_resources_types: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The formats this Model supports in
     /// \[BatchPredictionJob.input_config\]\[google.cloud.aiplatform.v1beta1.BatchPredictionJob.input_config\].
@@ -3953,12 +3948,7 @@ pub mod model {
         #[prost(string, tag = "1")]
         pub id: ::prost::alloc::string::String,
         /// Output only. The content of this Model that may be exported.
-        #[prost(
-            enumeration = "export_format::ExportableContent",
-            repeated,
-            packed = "false",
-            tag = "2"
-        )]
+        #[prost(enumeration = "export_format::ExportableContent", repeated, tag = "2")]
         pub exportable_contents: ::prost::alloc::vec::Vec<i32>,
     }
     /// Nested message and enum types in `ExportFormat`.
@@ -8235,12 +8225,7 @@ pub struct GenerationConfig {
     #[prost(bool, optional, tag = "20")]
     pub audio_timestamp: ::core::option::Option<bool>,
     /// Optional. The modalities of the response.
-    #[prost(
-        enumeration = "generation_config::Modality",
-        repeated,
-        packed = "false",
-        tag = "21"
-    )]
+    #[prost(enumeration = "generation_config::Modality", repeated, tag = "21")]
     pub response_modalities: ::prost::alloc::vec::Vec<i32>,
     /// Optional. If specified, the media resolution specified will be used.
     #[prost(enumeration = "generation_config::MediaResolution", optional, tag = "22")]
@@ -15173,12 +15158,7 @@ pub mod evaluate_instances_request {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Metric {
     /// Optional. The aggregation metrics to use.
-    #[prost(
-        enumeration = "metric::AggregationMetric",
-        repeated,
-        packed = "false",
-        tag = "1"
-    )]
+    #[prost(enumeration = "metric::AggregationMetric", repeated, tag = "1")]
     pub aggregation_metrics: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Metadata about the metric, used for visualization and
     /// organization.
@@ -23763,7 +23743,7 @@ pub mod nearest_neighbor_query {
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct Embedding {
         /// Optional. Individual value in the embedding.
-        #[prost(float, repeated, packed = "false", tag = "1")]
+        #[prost(float, repeated, tag = "1")]
         pub value: ::prost::alloc::vec::Vec<f32>,
     }
     /// String filter is used to search a subset of the entities by using boolean
@@ -28191,7 +28171,7 @@ pub struct SupervisedTuningDataStats {
     pub total_truncated_example_count: i64,
     /// Output only. A partial sample of the indices (starting from 1) of the
     /// dropped examples.
-    #[prost(int64, repeated, packed = "false", tag = "11")]
+    #[prost(int64, repeated, tag = "11")]
     pub truncated_example_indices: ::prost::alloc::vec::Vec<i64>,
     /// Output only. For each index in `truncated_example_indices`, the user-facing
     /// reason why the example was dropped.
@@ -29697,7 +29677,7 @@ pub mod study_spec {
             /// The list should be in increasing order and at least 1e-10 apart.
             /// For instance, this parameter might have possible settings of 1.5, 2.5,
             /// and 4.0. This list should not contain more than 1,000 values.
-            #[prost(double, repeated, packed = "false", tag = "1")]
+            #[prost(double, repeated, tag = "1")]
             pub values: ::prost::alloc::vec::Vec<f64>,
             /// A default value for a `DISCRETE` parameter that is assumed to be a
             /// relatively good starting point.  Unset value signals that there is no
@@ -29736,7 +29716,7 @@ pub mod study_spec {
                 /// All values must exist in `discrete_value_spec` of parent parameter.
                 ///
                 /// The Epsilon of the value matching is 1e-10.
-                #[prost(double, repeated, packed = "false", tag = "1")]
+                #[prost(double, repeated, tag = "1")]
                 pub values: ::prost::alloc::vec::Vec<f64>,
             }
             /// Represents the spec to match integer values from parent parameter.
@@ -29745,7 +29725,7 @@ pub mod study_spec {
             pub struct IntValueCondition {
                 /// Required. Matches values of the parent parameter of 'INTEGER' type.
                 /// All values must lie in `integer_value_spec` of parent parameter.
-                #[prost(int64, repeated, packed = "false", tag = "1")]
+                #[prost(int64, repeated, tag = "1")]
                 pub values: ::prost::alloc::vec::Vec<i64>,
             }
             /// Represents the spec to match categorical values from parent parameter.
@@ -30485,7 +30465,7 @@ pub struct IndexDatapoint {
     pub datapoint_id: ::prost::alloc::string::String,
     /// Required. Feature embedding vector for dense index. An array of numbers
     /// with the length of \[NearestNeighborSearchConfig.dimensions\].
-    #[prost(float, repeated, packed = "false", tag = "2")]
+    #[prost(float, repeated, tag = "2")]
     pub feature_vector: ::prost::alloc::vec::Vec<f32>,
     /// Optional. Feature embedding vector for sparse index.
     #[prost(message, optional, tag = "7")]
@@ -30517,11 +30497,11 @@ pub mod index_datapoint {
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct SparseEmbedding {
         /// Required. The list of embedding values of the sparse vector.
-        #[prost(float, repeated, packed = "false", tag = "1")]
+        #[prost(float, repeated, tag = "1")]
         pub values: ::prost::alloc::vec::Vec<f32>,
         /// Required. The list of indexes for the embedding values of the sparse
         /// vector.
-        #[prost(int64, repeated, packed = "false", tag = "2")]
+        #[prost(int64, repeated, tag = "2")]
         pub dimensions: ::prost::alloc::vec::Vec<i64>,
     }
     /// Restriction of a datapoint which describe its attributes(tokens) from each
@@ -51261,8 +51241,19 @@ pub struct ReasoningEngineSpec {
     /// Optional. The service account that the Reasoning Engine artifact runs as.
     /// It should have "roles/storage.objectViewer" for reading the user project's
     /// Cloud Storage and "roles/aiplatform.user" for using Vertex extensions. If
-    /// not specified, the Vertex AI Reasoning Engine Service Agent in the project
-    /// will be used.
+    /// not specified and `identity_type` is not `AGENT_IDENTITY`, the default
+    /// Vertex AI Reasoning Engine Service Agent in the project will be used.
+    ///
+    /// WARNING: The default Vertex AI Reasoning Engine Service Agent
+    /// (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`)
+    /// is shared across all Reasoning Engines in the project that do not specify
+    /// an isolated identity or custom service account. Any permissions or secrets
+    /// granted to it can be accessed by any principal permitted to deploy or
+    /// update agents in the project (even without using `secret_env`, by calling
+    /// APIs directly from agent code). For sensitive resources such as Secret
+    /// Manager secrets, use `identity_type = AGENT_IDENTITY` (restricting
+    /// `aiplatform.reasoningEngines.update` access to that engine) or a dedicated
+    /// custom `service_account`.
     #[prost(string, optional, tag = "1")]
     pub service_account: ::core::option::Option<::prost::alloc::string::String>,
     /// Optional. User provided package spec of the ReasoningEngine.
@@ -51289,6 +51280,17 @@ pub struct ReasoningEngineSpec {
     /// specified, the `service_account` field will be used if set, otherwise the
     /// default Vertex AI Reasoning Engine Service Agent in the project will be
     /// used.
+    ///
+    /// WARNING: The default Vertex AI Reasoning Engine Service Agent
+    /// (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`)
+    /// is shared across all Reasoning Engines in the project that do not specify
+    /// an isolated identity or custom service account. Any permissions or secrets
+    /// granted to it can be accessed by any principal permitted to deploy or
+    /// update agents in the project (even without using `secret_env`, by calling
+    /// APIs directly from agent code). Prefer `AGENT_IDENTITY` (and restrict
+    /// `aiplatform.reasoningEngines.update` permissions on the engine) or a
+    /// dedicated custom `service_account` when granting access to sensitive
+    /// resources such as Secret Manager secrets.
     #[prost(enumeration = "reasoning_engine_spec::IdentityType", tag = "12")]
     pub identity_type: i32,
     /// Optional. Configuration for building container image.
@@ -51333,11 +51335,33 @@ pub mod reasoning_engine_spec {
         /// UpdateReasoningEngine API.
         #[prost(message, repeated, tag = "1")]
         pub env: ::prost::alloc::vec::Vec<super::EnvVar>,
-        /// Optional. Environment variables where the value is a secret in Cloud
-        /// Secret Manager.
-        /// To use this feature, add 'Secret Manager Secret Accessor' role
-        /// (roles/secretmanager.secretAccessor) to AI Platform Reasoning Engine
-        /// Service Agent.
+        /// Optional. Environment variables where the value is a secret in Secret
+        /// Manager. Secrets must be global secrets in the same project as the
+        /// Reasoning Engine.
+        ///
+        /// At startup (and during deployment validation for service-account-based
+        /// deployments), the Reasoning Engine accesses the referenced secrets using
+        /// its configured runtime identity. Grant the Secret Manager Secret Accessor
+        /// role (`roles/secretmanager.secretAccessor`) on the specific secret to an
+        /// isolated per-agent identity (`identity_type = AGENT_IDENTITY`) or a
+        /// dedicated custom `service_account`. When using `AGENT_IDENTITY`, create
+        /// the Reasoning Engine first without `secret_env`, grant access to its
+        /// provisioned agent identity (prepend `principal://` to the
+        /// `effective_identity` value returned by the SDK/CLI, e.g.,
+        /// `principal://agents.global...`), and then update the Reasoning Engine to
+        /// add `secret_env`.
+        ///
+        /// WARNING: Avoid granting secret access to the default Vertex AI Reasoning
+        /// Engine Service Agent
+        /// (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`).
+        /// That service agent is shared across all Reasoning Engines in the project
+        /// that do not specify an isolated identity or custom service account, so
+        /// any principal with permission to deploy or update agents in the project
+        /// can access secrets granted to it (including without `secret_env`, by
+        /// calling Secret Manager directly from agent code). Note also that any
+        /// principal with `aiplatform.reasoningEngines.update` permission on an
+        /// `AGENT_IDENTITY` engine can run code as that agent's identity; restrict
+        /// update permissions accordingly.
         #[prost(message, repeated, tag = "2")]
         pub secret_env: ::prost::alloc::vec::Vec<super::SecretEnvVar>,
         /// Optional. Configuration for PSC-I.
@@ -51377,7 +51401,7 @@ pub mod reasoning_engine_spec {
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct SourceCodeSpec {
         /// Specifies where the source code is located.
-        #[prost(oneof = "source_code_spec::Source", tags = "1, 3")]
+        #[prost(oneof = "source_code_spec::Source", tags = "1, 3, 6")]
         pub source: ::core::option::Option<source_code_spec::Source>,
         /// Specifies the language-specific configuration for building and running
         /// the code.
@@ -51439,6 +51463,22 @@ pub mod reasoning_engine_spec {
             #[prost(message, optional, tag = "1")]
             pub config: ::core::option::Option<DeveloperConnectConfig>,
         }
+        /// Specifies source code to be fetched from a public Git repository.
+        #[allow(clippy::all)]
+        #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+        pub struct GitSource {
+            /// Required. The HTTPS URL of the public Git repository to clone.
+            #[prost(string, tag = "1")]
+            pub url: ::prost::alloc::string::String,
+            /// Optional. Directory, relative to the source root, in which to run the
+            /// build.
+            #[prost(string, tag = "2")]
+            pub dir: ::prost::alloc::string::String,
+            /// Required. The revision to fetch from the Git repository: a branch, a
+            /// tag, or a full commit SHA. Abbreviated commit SHAs are not supported.
+            #[prost(string, tag = "3")]
+            pub revision: ::prost::alloc::string::String,
+        }
         /// Specification for running a Python application from source.
         #[allow(clippy::all)]
         #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -51476,6 +51516,9 @@ pub mod reasoning_engine_spec {
             /// Source code is in a Git repository managed by Developer Connect.
             #[prost(message, tag = "3")]
             DeveloperConnectSource(DeveloperConnectSource),
+            /// Source code is in a public Git repository.
+            #[prost(message, tag = "6")]
+            GitSource(GitSource),
         }
         /// Specifies the language-specific configuration for building and running
         /// the code.
@@ -51538,13 +51581,24 @@ pub mod reasoning_engine_spec {
     pub enum IdentityType {
         /// Default value. Use a custom service account if the `service_account`
         /// field is set, otherwise use the default Vertex AI Reasoning Engine
-        /// Service Agent in the project. Same behavior as SERVICE_ACCOUNT.
+        /// Service Agent in the project. Same behavior as `SERVICE_ACCOUNT`.
+        ///
+        /// WARNING: The default service agent is shared across all Reasoning
+        /// Engines in the project that do not specify an isolated identity or
+        /// custom service account; see `identity_type` for security guidance.
         Unspecified = 0,
         /// Use a custom service account if the `service_account` field is set,
         /// otherwise use the default Vertex AI Reasoning Engine Service Agent in the
         /// project.
+        ///
+        /// WARNING: The default service agent is shared across all Reasoning
+        /// Engines in the project that do not specify an isolated identity or
+        /// custom service account; see `identity_type` for security guidance.
         ServiceAccount = 2,
         /// Use Agent Identity. The `service_account` field must not be set.
+        /// Restrict `aiplatform.reasoningEngines.update` permissions on the engine
+        /// because any principal permitted to update it can run code as its
+        /// identity.
         AgentIdentity = 3,
     }
     impl IdentityType {

@@ -211,12 +211,7 @@ pub struct MaintenanceInfo {
     /// This is an optional field and is only populated if there are any
     /// reasons for failures recorded for the maintenance by DB Center.
     /// FAILURE maintenance status may not always have a failure reason.
-    #[prost(
-        enumeration = "PossibleFailureReason",
-        repeated,
-        packed = "false",
-        tag = "7"
-    )]
+    #[prost(enumeration = "PossibleFailureReason", repeated, tag = "7")]
     pub possible_failure_reasons: ::prost::alloc::vec::Vec<i32>,
     /// Output only. Previous maintenance version of the database resource.
     /// Example: "MYSQL_8_0_41.R20250531.01_15". This is available once a minor
@@ -723,7 +718,7 @@ pub struct SignalTypeGroup {
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
     /// Optional. List of signal types present in the group.
-    #[prost(enumeration = "SignalType", repeated, packed = "false", tag = "2")]
+    #[prost(enumeration = "SignalType", repeated, tag = "2")]
     pub signal_types: ::prost::alloc::vec::Vec<i32>,
 }
 /// A filter for Signals.

@@ -67,12 +67,7 @@ pub struct AddressGroup {
     #[prost(string, tag = "9")]
     pub self_link: ::prost::alloc::string::String,
     /// Optional. List of supported purposes of the Address Group.
-    #[prost(
-        enumeration = "address_group::Purpose",
-        repeated,
-        packed = "false",
-        tag = "10"
-    )]
+    #[prost(enumeration = "address_group::Purpose", repeated, tag = "10")]
     pub purpose: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `AddressGroup`.
@@ -1256,7 +1251,7 @@ pub mod authorization_policy {
             pub hosts: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
             /// Required. List of destination ports to match. At least one port should
             /// match.
-            #[prost(uint32, repeated, packed = "false", tag = "2")]
+            #[prost(uint32, repeated, tag = "2")]
             pub ports: ::prost::alloc::vec::Vec<u32>,
             /// Optional. A list of HTTP methods to match. At least one method should
             /// match. Should not be set for gRPC services.
@@ -1647,7 +1642,7 @@ pub mod authz_policy {
                 /// the resource manager tags value associated with the source VM of a
                 /// request. The match follows AND semantics which means all
                 /// the ids must match. Limited to 5 ids in the Tag value id set.
-                #[prost(int64, repeated, packed = "false", tag = "1")]
+                #[prost(int64, repeated, tag = "1")]
                 pub ids: ::prost::alloc::vec::Vec<i64>,
             }
         }

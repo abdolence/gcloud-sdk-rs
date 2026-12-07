@@ -3311,12 +3311,7 @@ pub struct GenerationConfig {
     /// error will be returned.
     ///
     /// An empty list is equivalent to requesting only text.
-    #[prost(
-        enumeration = "generation_config::Modality",
-        repeated,
-        packed = "false",
-        tag = "20"
-    )]
+    #[prost(enumeration = "generation_config::Modality", repeated, tag = "20")]
     pub response_modalities: ::prost::alloc::vec::Vec<i32>,
     /// Optional. The speech generation config.
     #[prost(message, optional, tag = "21")]
@@ -5774,7 +5769,7 @@ pub struct TunedModel {
     #[prost(message, optional, tag = "10")]
     pub tuning_task: ::core::option::Option<TuningTask>,
     /// Optional. List of project numbers that have read access to the tuned model.
-    #[prost(int64, repeated, packed = "false", tag = "14")]
+    #[prost(int64, repeated, tag = "14")]
     pub reader_project_numbers: ::prost::alloc::vec::Vec<i64>,
     /// The model used as the starting point for tuning.
     #[prost(oneof = "tuned_model::SourceModel", tags = "3, 4")]

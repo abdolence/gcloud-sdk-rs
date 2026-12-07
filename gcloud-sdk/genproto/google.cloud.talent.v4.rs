@@ -2837,12 +2837,7 @@ pub struct CompensationFilter {
     pub r#type: i32,
     /// Required. Specify desired `base compensation entry's`
     /// \[CompensationInfo.CompensationUnit\]\[google.cloud.talent.v4.CompensationInfo.CompensationUnit\].
-    #[prost(
-        enumeration = "compensation_info::CompensationUnit",
-        repeated,
-        packed = "false",
-        tag = "2"
-    )]
+    #[prost(enumeration = "compensation_info::CompensationUnit", repeated, tag = "2")]
     pub units: ::prost::alloc::vec::Vec<i32>,
     /// Compensation range.
     #[prost(message, optional, tag = "3")]

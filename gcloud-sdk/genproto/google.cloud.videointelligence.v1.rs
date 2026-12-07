@@ -22,7 +22,7 @@ pub struct AnnotateVideoRequest {
     #[prost(bytes = "vec", tag = "6")]
     pub input_content: ::prost::alloc::vec::Vec<u8>,
     /// Required. Requested video annotation features.
-    #[prost(enumeration = "Feature", repeated, packed = "false", tag = "2")]
+    #[prost(enumeration = "Feature", repeated, tag = "2")]
     pub features: ::prost::alloc::vec::Vec<i32>,
     /// Additional video context and/or feature-specific parameters.
     #[prost(message, optional, tag = "3")]
@@ -608,7 +608,7 @@ pub struct SpeechTranscriptionConfig {
     pub enable_automatic_punctuation: bool,
     /// Optional. For file formats, such as MXF or MKV, supporting multiple audio
     /// tracks, specify up to two tracks. Default: track 0.
-    #[prost(int32, repeated, packed = "false", tag = "6")]
+    #[prost(int32, repeated, tag = "6")]
     pub audio_tracks: ::prost::alloc::vec::Vec<i32>,
     /// Optional. If 'true', enables speaker detection for each recognized word in
     /// the top alternative of the recognition result using a speaker_tag provided

@@ -331,6 +331,1455 @@ pub mod big_query_export_service_client {
         }
     }
 }
+/// The Rule resource represents a user-created rule.
+/// NEXT TAG: 21
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Rule {
+    /// Identifier. Full resource name for the rule.
+    /// Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. The revision ID of the rule.
+    /// A new revision is created whenever the rule text is changed in any way.
+    /// Format: `v_{10 digits}_{9 digits}`
+    /// Populated in REVISION_METADATA_ONLY view and FULL view.
+    #[prost(string, tag = "2")]
+    pub revision_id: ::prost::alloc::string::String,
+    /// Output only. Display name of the rule.
+    /// Populated in BASIC view and FULL view.
+    #[prost(string, tag = "3")]
+    pub display_name: ::prost::alloc::string::String,
+    /// The YARA-L content of the rule.
+    /// Populated in FULL view.
+    #[prost(string, tag = "4")]
+    pub text: ::prost::alloc::string::String,
+    /// Output only. The author of the rule. Extracted from the meta section of
+    /// text. Populated in BASIC view and FULL view.
+    #[prost(string, tag = "5")]
+    pub author: ::prost::alloc::string::String,
+    /// Output only. The severity of the rule as specified in the meta section of
+    /// text. Populated in BASIC view and FULL view.
+    #[prost(message, optional, tag = "6")]
+    pub severity: ::core::option::Option<Severity>,
+    /// Output only. Additional metadata specified in the meta section of text.
+    /// Populated in FULL view.
+    #[prost(map = "string, string", tag = "7")]
+    pub metadata: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    /// Output only. The timestamp of when the rule was created.
+    /// Populated in FULL view.
+    #[prost(message, optional, tag = "8")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The timestamp of when the rule revision was created.
+    /// Populated in FULL, REVISION_METADATA_ONLY views.
+    #[prost(message, optional, tag = "9")]
+    pub revision_create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The current compilation state of the rule.
+    /// Populated in FULL view.
+    #[prost(enumeration = "rule::CompilationState", tag = "10")]
+    pub compilation_state: i32,
+    /// Output only. User-facing type of the rule. Extracted from the events
+    /// section of rule text. Populated in BASIC view and FULL view.
+    #[prost(enumeration = "RuleType", tag = "12")]
+    pub r#type: i32,
+    /// Output only. Resource names of the reference lists used in this rule.
+    /// Populated in FULL view.
+    #[prost(string, repeated, tag = "13")]
+    pub reference_lists: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The run frequencies that are allowed for the rule.
+    /// Populated in BASIC view and FULL view.
+    #[prost(enumeration = "RunFrequency", repeated, tag = "14")]
+    pub allowed_run_frequencies: ::prost::alloc::vec::Vec<i32>,
+    /// The etag for this rule.
+    /// If this is provided on update, the request will succeed if and only if it
+    /// matches the server-computed value, and will fail with an ABORTED error
+    /// otherwise.
+    /// Populated in BASIC view and FULL view.
+    #[prost(string, tag = "15")]
+    pub etag: ::prost::alloc::string::String,
+    /// Resource name of the DataAccessScope bound to this rule.
+    /// Populated in BASIC view and FULL view.
+    /// If reference lists are used in the rule, validations will be performed
+    /// against this scope to ensure that the reference lists are compatible with
+    /// both the user's and the rule's scopes.
+    /// The scope should be in the format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/dataAccessScopes/{scope}`.
+    #[prost(string, tag = "16")]
+    pub scope: ::prost::alloc::string::String,
+    /// Output only. A list of a rule's corresponding compilation diagnostic
+    /// messages such as compilation errors and compilation warnings. Populated in
+    /// FULL view.
+    #[prost(message, repeated, tag = "17")]
+    pub compilation_diagnostics: ::prost::alloc::vec::Vec<CompilationDiagnostic>,
+    /// Output only. Indicate the rule can run in near real time live rule.
+    /// If this is true, the rule uses the near real time live rule when the run
+    /// frequency is set to LIVE.
+    #[prost(bool, tag = "18")]
+    pub near_real_time_live_rule_eligible: bool,
+    /// Output only. The set of inputs used in the rule. For example, if the rule
+    /// uses $e.principal.hostname, then the uses_udm field will be true.
+    #[prost(message, optional, tag = "20")]
+    pub inputs_used: ::core::option::Option<InputsUsed>,
+}
+/// Nested message and enum types in `Rule`.
+pub mod rule {
+    /// The current compilation state of the rule.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum CompilationState {
+        /// The compilation state is unspecified/unknown.
+        Unspecified = 0,
+        /// The Rule can successfully compile.
+        Succeeded = 1,
+        /// The Rule cannot successfully compile.
+        /// This is possible if a backwards-incompatible change was made to the
+        /// compiler.
+        Failed = 2,
+    }
+    impl CompilationState {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "COMPILATION_STATE_UNSPECIFIED",
+                Self::Succeeded => "SUCCEEDED",
+                Self::Failed => "FAILED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "COMPILATION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "SUCCEEDED" => Some(Self::Succeeded),
+                "FAILED" => Some(Self::Failed),
+                _ => None,
+            }
+        }
+    }
+}
+/// The RuleDeployment resource represents the deployment state of a Rule.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RuleDeployment {
+    /// Required. The resource name of the rule deployment.
+    /// Note that RuleDeployment is a child of the overall Rule, not any individual
+    /// revision, so the resource ID segment for the Rule resource must not
+    /// reference a specific revision.
+    /// Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/deployment`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Whether the rule is currently deployed continuously against incoming data.
+    #[prost(bool, tag = "2")]
+    pub enabled: bool,
+    /// Whether detections resulting from this deployment should be considered
+    /// alerts.
+    #[prost(bool, tag = "3")]
+    pub alerting: bool,
+    /// The archive state of the rule deployment.
+    /// Cannot be set to true unless enabled is set to false.
+    /// If set to true, alerting will automatically be set to false.
+    /// If currently set to true, enabled, alerting, and run_frequency cannot be
+    /// updated.
+    #[prost(bool, tag = "4")]
+    pub archived: bool,
+    /// Output only. The timestamp when the rule deployment archive state was last
+    /// set to true. If the rule deployment's current archive state is not set to
+    /// true, the field will be empty.
+    #[prost(message, optional, tag = "5")]
+    pub archive_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// The run frequency of the rule deployment.
+    #[prost(enumeration = "RunFrequency", tag = "6")]
+    pub run_frequency: i32,
+    /// Output only. The execution state of the rule deployment.
+    #[prost(enumeration = "rule_deployment::ExecutionState", tag = "7")]
+    pub execution_state: i32,
+    /// Output only. The names of the associated/chained producer rules. Rules are
+    /// considered producers for this rule if this rule explicitly filters on their
+    /// ruleid. Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
+    #[prost(string, repeated, tag = "8")]
+    pub producer_rules: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The names of the associated/chained consumer rules. Rules are
+    /// considered consumers of this rule if their rule text explicitly filters on
+    /// this rule's ruleid. Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
+    #[prost(string, repeated, tag = "9")]
+    pub consumer_rules: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The timestamp when the rule deployment alert state was lastly
+    /// changed. This is filled regardless of the current alert state. E.g. if the
+    /// current alert status is false, this timestamp will be the timestamp when
+    /// the alert status was changed to false.
+    #[prost(message, optional, tag = "10")]
+    pub last_alert_status_change_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Nested message and enum types in `RuleDeployment`.
+pub mod rule_deployment {
+    /// The possible execution states the rule deployment can be in.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum ExecutionState {
+        /// Unspecified or unknown execution state.
+        Unspecified = 0,
+        /// Default execution state.
+        Default = 1,
+        /// Rules in limited state may not have their executions guaranteed.
+        Limited = 2,
+        /// Paused rules are not executed at all.
+        Paused = 3,
+    }
+    impl ExecutionState {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "EXECUTION_STATE_UNSPECIFIED",
+                Self::Default => "DEFAULT",
+                Self::Limited => "LIMITED",
+                Self::Paused => "PAUSED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "EXECUTION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "DEFAULT" => Some(Self::Default),
+                "LIMITED" => Some(Self::Limited),
+                "PAUSED" => Some(Self::Paused),
+                _ => None,
+            }
+        }
+    }
+}
+/// Retrohunt is an execution of a Rule over a time range in the past.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Retrohunt {
+    /// The resource name of the retrohunt.
+    /// Retrohunt is the child of a rule revision. {rule} in the format below is
+    /// structured as {rule_id@revision_id}.
+    /// Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/retrohunts/{retrohunt}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. The start and end time of the event time range this retrohunt
+    /// processes.
+    #[prost(message, optional, tag = "2")]
+    pub process_interval: ::core::option::Option<super::super::super::r#type::Interval>,
+    /// Output only. The start and end time of the retrohunt execution. If the
+    /// retrohunt is not yet finished, the end time of the interval will not be
+    /// populated.
+    #[prost(message, optional, tag = "3")]
+    pub execution_interval: ::core::option::Option<
+        super::super::super::r#type::Interval,
+    >,
+    /// Output only. The state of the retrohunt.
+    #[prost(enumeration = "retrohunt::State", tag = "4")]
+    pub state: i32,
+    /// Output only. Percent progress of the retrohunt towards completion, from
+    /// 0.00 to 100.00.
+    #[prost(float, tag = "5")]
+    pub progress_percentage: f32,
+}
+/// Nested message and enum types in `Retrohunt`.
+pub mod retrohunt {
+    /// The possible states a retrohunt can be in.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// Unspecified or unknown retrohunt state.
+        Unspecified = 0,
+        /// Running state.
+        Running = 1,
+        /// Done state.
+        Done = 2,
+        /// Cancelled state.
+        Cancelled = 3,
+        /// Failed state.
+        Failed = 4,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Running => "RUNNING",
+                Self::Done => "DONE",
+                Self::Cancelled => "CANCELLED",
+                Self::Failed => "FAILED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "RUNNING" => Some(Self::Running),
+                "DONE" => Some(Self::Done),
+                "CANCELLED" => Some(Self::Cancelled),
+                "FAILED" => Some(Self::Failed),
+                _ => None,
+            }
+        }
+    }
+}
+/// Request message for CreateRule method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateRuleRequest {
+    /// Required. The parent resource where this rule will be created.
+    /// Format: `projects/{project}/locations/{location}/instances/{instance}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. The rule to create.
+    #[prost(message, optional, tag = "2")]
+    pub rule: ::core::option::Option<Rule>,
+}
+/// Request message for GetRule method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetRuleRequest {
+    /// Required. The name of the rule to retrieve.
+    /// Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// The view field indicates the scope of fields to populate for the Rule being
+    /// returned. If unspecified, defaults to FULL.
+    #[prost(enumeration = "RuleView", tag = "2")]
+    pub view: i32,
+}
+/// Request message for ListRules method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListRulesRequest {
+    /// Required. The parent, which owns this collection of rules.
+    /// Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// The maximum number of rules to return. The service may return fewer than
+    /// this value. If unspecified, at most 100 rules will be returned. The
+    /// maximum value is 1000; values above 1000 will be coerced to 1000.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// A page token, received from a previous `ListRules` call.
+    /// Provide this to retrieve the subsequent page.
+    ///
+    /// When paginating, all other parameters provided to `ListRules`
+    /// must match the call that provided the page token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// view indicates the scope of fields to populate for the Rule being returned.
+    /// If unspecified, defaults to BASIC.
+    #[prost(enumeration = "RuleView", tag = "4")]
+    pub view: i32,
+    /// Only the following filters are allowed:
+    /// "reference_lists:{reference_list_name}"
+    /// "data_tables:{data_table_name}"
+    /// "display_name:{display_name}"
+    #[prost(string, tag = "5")]
+    pub filter: ::prost::alloc::string::String,
+}
+/// Response message for ListRules method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRulesResponse {
+    /// The rules from the specified instance.
+    #[prost(message, repeated, tag = "1")]
+    pub rules: ::prost::alloc::vec::Vec<Rule>,
+    /// A token, which can be sent as `page_token` to retrieve the next page.
+    /// If this field is omitted, there are no subsequent pages.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request message for UpdateRule method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateRuleRequest {
+    /// Required. The rule to update.
+    ///
+    /// The rule's `name` field is used to identify the rule to update.
+    /// Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
+    #[prost(message, optional, tag = "1")]
+    pub rule: ::core::option::Option<Rule>,
+    /// The list of fields to update. If not included, all fields with a non-empty
+    /// value will be overwritten.
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// Request message for the DeleteRule method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteRuleRequest {
+    /// Required. The name of the rule to delete. A rule revision timestamp cannot
+    /// be specified as part of the name, as deleting specific revisions is not
+    /// supported.
+    /// Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. If set to true, any retrohunts and any detections associated with
+    /// the rule will also be deleted. If set to false, the call will only succeed
+    /// if the rule has no associated retrohunts, including completed retrohunts,
+    /// and no associated detections. Regardless of this field's value, the rule
+    /// deployment associated with this rule will also be deleted.
+    #[prost(bool, tag = "2")]
+    pub force: bool,
+}
+/// Request message for VerifyRuleText method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VerifyRuleTextRequest {
+    /// Required. The name of the parent resource, which is the SecOps instance
+    /// associated with the request. Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}`
+    #[prost(string, tag = "1")]
+    pub instance: ::prost::alloc::string::String,
+    /// Required. The rule text to verify as a UTF-8 string.
+    #[prost(string, tag = "2")]
+    pub rule_text: ::prost::alloc::string::String,
+}
+/// Response message for VerifyRuleText method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VerifyRuleTextResponse {
+    /// Whether or not the rule text was successfully verified.
+    #[prost(bool, tag = "1")]
+    pub success: bool,
+    /// A list of a rule's corresponding compilation diagnostic messages
+    /// such as compilation errors and compilation warnings.
+    #[prost(message, repeated, tag = "3")]
+    pub compilation_diagnostics: ::prost::alloc::vec::Vec<CompilationDiagnostic>,
+}
+/// Request message for ListRuleRevisions method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListRuleRevisionsRequest {
+    /// Required. The name of the rule to list revisions for.
+    /// Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// The maximum number of revisions to return per page. The service may return
+    /// fewer than this value. If unspecified, at most 100 revisions will be
+    /// returned. The maximum value is 1000; values above 1000 will be coerced to
+    /// 1000.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// The page token, received from a previous `ListRuleRevisions` call.
+    /// Provide this to retrieve the subsequent page.
+    ///
+    /// When paginating, all other parameters provided to `ListRuleRevisions`
+    /// must match the call that provided the page token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// The view field indicates the scope of fields to populate for the revision
+    /// being returned. If unspecified, defaults to BASIC.
+    #[prost(enumeration = "RuleView", tag = "4")]
+    pub view: i32,
+}
+/// Response message for ListRuleRevisions method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRuleRevisionsResponse {
+    /// The revisions of the rule.
+    #[prost(message, repeated, tag = "1")]
+    pub rules: ::prost::alloc::vec::Vec<Rule>,
+    /// A token that can be sent as `page_token` to retrieve the next page.
+    /// If this field is omitted, there are no subsequent pages.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request message for CreateRetrohunt method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateRetrohuntRequest {
+    /// Required. The parent of retrohunt, which is a rule.
+    /// Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. The retrohunt to create.
+    #[prost(message, optional, tag = "2")]
+    pub retrohunt: ::core::option::Option<Retrohunt>,
+}
+/// Request message for GetRetrohunt method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetRetrohuntRequest {
+    /// Required. The name of the retrohunt to retrieve.
+    /// Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/retrohunts/{retrohunt}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Request message for ListRetrohunts method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListRetrohuntsRequest {
+    /// Required. The rule that the retrohunts belong to.
+    /// Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// The maximum number of retrohunt to return. The service may return fewer
+    /// than this value. If unspecified, at most 100 retrohunts will be returned.
+    /// The maximum value is 1000; values above 1000 will be coerced to
+    /// 1000.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// A page token, received from a previous `ListRetrohunts` call.
+    /// Provide this to retrieve the subsequent page.
+    ///
+    /// When paginating, all other parameters provided to `ListRetrohunts` must
+    /// match the call that provided the page token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// A filter that can be used to retrieve specific rule deployments.
+    /// The following fields are filterable:
+    /// state
+    #[prost(string, tag = "4")]
+    pub filter: ::prost::alloc::string::String,
+}
+/// Response message for ListRetrohunts method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRetrohuntsResponse {
+    /// The retrohunts from the specified rule.
+    #[prost(message, repeated, tag = "1")]
+    pub retrohunts: ::prost::alloc::vec::Vec<Retrohunt>,
+    /// A token, which can be sent as `page_token` to retrieve the next page.
+    /// If this field is omitted, there are no subsequent pages.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request message for GetRuleDeployment.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetRuleDeploymentRequest {
+    /// Required. The name of the rule deployment to retrieve.
+    /// Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/deployment`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Request message for ListRuleDeployments.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListRuleDeploymentsRequest {
+    /// Required. The collection of all parents which own all rule deployments. The
+    /// "-" wildcard token must be used as the rule identifier in the resource
+    /// path. Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/-`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// The maximum number of rule deployments to return. The service may return
+    /// fewer than this value. If unspecified, at most 100 rule deployments will be
+    /// returned. The maximum value is 1000; values above 1000 will be coerced to
+    /// 1000.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// A page token, received from a previous `ListRuleDeployments` call.
+    /// Provide this to retrieve the subsequent page.
+    ///
+    /// When paginating, all other parameters provided to `ListRuleDeployments`
+    /// must match the call that provided the page token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// A filter that can be used to retrieve specific rule deployments.
+    /// The following fields are filterable:
+    /// archived, name
+    #[prost(string, tag = "4")]
+    pub filter: ::prost::alloc::string::String,
+}
+/// Response message for ListRuleDeployments.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRuleDeploymentsResponse {
+    /// The rule deployments from all rules.
+    #[prost(message, repeated, tag = "1")]
+    pub rule_deployments: ::prost::alloc::vec::Vec<RuleDeployment>,
+    /// A token, which can be sent as `page_token` to retrieve the next page.
+    /// If this field is omitted, there are no subsequent pages.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request message for UpdateRuleDeployment.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateRuleDeploymentRequest {
+    /// Required. The rule deployment to update.
+    ///
+    /// The rule deployment's `name` field is used to identify the rule deployment
+    /// to update. Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/deployment`
+    #[prost(message, optional, tag = "1")]
+    pub rule_deployment: ::core::option::Option<RuleDeployment>,
+    /// Required. The list of fields to update.
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// CompilationPosition represents the location of a compilation diagnostic in
+/// rule text.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CompilationPosition {
+    /// Output only. Start line number, beginning at 1.
+    #[prost(int32, tag = "1")]
+    pub start_line: i32,
+    /// Output only. Start column number, beginning at 1.
+    #[prost(int32, tag = "2")]
+    pub start_column: i32,
+    /// Output only. End line number, beginning at 1.
+    #[prost(int32, tag = "3")]
+    pub end_line: i32,
+    /// Output only. End column number, beginning at 1.
+    #[prost(int32, tag = "4")]
+    pub end_column: i32,
+}
+/// CompilationDiagnostic represents a compilation diagnostic generated
+/// during a rule's compilation, such as a compilation error or a compilation
+/// warning.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CompilationDiagnostic {
+    /// Output only. The diagnostic message.
+    #[prost(string, tag = "1")]
+    pub message: ::prost::alloc::string::String,
+    /// Output only. The approximate position in the rule text associated with the
+    /// compilation diagnostic.
+    /// Compilation Position may be empty.
+    #[prost(message, optional, tag = "2")]
+    pub position: ::core::option::Option<CompilationPosition>,
+    /// Output only. The severity of a rule's compilation diagnostic.
+    #[prost(enumeration = "compilation_diagnostic::Severity", tag = "3")]
+    pub severity: i32,
+    /// Output only. Link to documentation that describes a diagnostic in more
+    /// detail.
+    #[prost(string, tag = "5")]
+    pub uri: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `CompilationDiagnostic`.
+pub mod compilation_diagnostic {
+    /// The severity level of the compilation diagnostic.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum Severity {
+        /// An unspecified severity level.
+        Unspecified = 0,
+        /// A compilation warning.
+        Warning = 1,
+        /// A compilation error.
+        Error = 2,
+    }
+    impl Severity {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "SEVERITY_UNSPECIFIED",
+                Self::Warning => "WARNING",
+                Self::Error => "ERROR",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "SEVERITY_UNSPECIFIED" => Some(Self::Unspecified),
+                "WARNING" => Some(Self::Warning),
+                "ERROR" => Some(Self::Error),
+                _ => None,
+            }
+        }
+    }
+}
+/// Severity represents the severity level of the rule.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Severity {
+    /// The display name of the severity level. Extracted from the meta section of
+    /// the rule text.
+    #[prost(string, tag = "1")]
+    pub display_name: ::prost::alloc::string::String,
+}
+/// Operation Metadata for Retrohunts.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrohuntMetadata {
+    /// The name of the retrohunt.
+    /// Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/retrohunts/{retrohunt}`
+    #[prost(string, tag = "1")]
+    pub retrohunt: ::prost::alloc::string::String,
+    /// The start and end time of the retrohunt execution. If the retrohunt is not
+    /// yet finished, the end time of the interval will not be filled.
+    #[prost(message, optional, tag = "2")]
+    pub execution_interval: ::core::option::Option<
+        super::super::super::r#type::Interval,
+    >,
+    /// Percent progress of the retrohunt towards completion, from 0.00 to 100.00.
+    #[prost(float, tag = "3")]
+    pub progress_percentage: f32,
+}
+/// InputsUsed is a convenience field that tells us which sources
+/// of events (if any) were used in the rule.
+/// NEXT TAG: 4
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct InputsUsed {
+    /// Optional. Whether the rule queries UDM events.
+    #[prost(bool, tag = "1")]
+    pub uses_udm: bool,
+    /// Optional. Whether the rule queries entity events.
+    #[prost(bool, tag = "2")]
+    pub uses_entity: bool,
+    /// Optional. Whether the rule queries detections.
+    #[prost(bool, tag = "3")]
+    pub uses_detection: bool,
+}
+/// RunFrequency indicates the run frequency at which a YARA-L 2 rule will run if
+/// enabled.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RunFrequency {
+    /// The run frequency is unspecified/unknown.
+    Unspecified = 0,
+    /// Executes in real time.
+    Live = 1,
+    /// Executes once per hour.
+    Hourly = 2,
+    /// Executes once per day.
+    Daily = 3,
+}
+impl RunFrequency {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RUN_FREQUENCY_UNSPECIFIED",
+            Self::Live => "LIVE",
+            Self::Hourly => "HOURLY",
+            Self::Daily => "DAILY",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RUN_FREQUENCY_UNSPECIFIED" => Some(Self::Unspecified),
+            "LIVE" => Some(Self::Live),
+            "HOURLY" => Some(Self::Hourly),
+            "DAILY" => Some(Self::Daily),
+            _ => None,
+        }
+    }
+}
+/// RuleType indicates the YARA-L rule type of user-created and Google Cloud
+/// Threat Intelligence (GCTI) authored rules.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RuleType {
+    /// The rule type is unspecified/unknown.
+    Unspecified = 0,
+    /// Rule checks for the existence of a single event.
+    SingleEvent = 1,
+    /// Rule checks for correlation between multiple events
+    MultiEvent = 2,
+}
+impl RuleType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RULE_TYPE_UNSPECIFIED",
+            Self::SingleEvent => "SINGLE_EVENT",
+            Self::MultiEvent => "MULTI_EVENT",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RULE_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "SINGLE_EVENT" => Some(Self::SingleEvent),
+            "MULTI_EVENT" => Some(Self::MultiEvent),
+            _ => None,
+        }
+    }
+}
+/// RuleView indicates the scope of fields to populate when returning the Rule
+/// resource.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RuleView {
+    /// The default/unset value.
+    /// The API will default to the BASIC view for ListRules/ListRuleRevisions.
+    /// The API will default to the FULL view for GetRule.
+    Unspecified = 0,
+    /// Include basic metadata about the rule, but not the full contents.
+    /// Returned fields include: revision_id, revision_create_time, display_name,
+    /// author, severity, type, allowed_run_frequency,
+    /// near_real_time_live_rule_eligible, etag, and scope.
+    /// This is the default value for ListRules and ListRuleRevisions.
+    Basic = 1,
+    /// Include all fields.
+    /// This is the default value for GetRule.
+    Full = 2,
+    /// Include basic metadata about the rule's revision only.
+    /// Returned fields include: revision_id and revision_create_time.
+    RevisionMetadataOnly = 3,
+}
+impl RuleView {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RULE_VIEW_UNSPECIFIED",
+            Self::Basic => "BASIC",
+            Self::Full => "FULL",
+            Self::RevisionMetadataOnly => "REVISION_METADATA_ONLY",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RULE_VIEW_UNSPECIFIED" => Some(Self::Unspecified),
+            "BASIC" => Some(Self::Basic),
+            "FULL" => Some(Self::Full),
+            "REVISION_METADATA_ONLY" => Some(Self::RevisionMetadataOnly),
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod rule_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// RuleService provides interface for user-created rules.
+    #[derive(Debug, Clone)]
+    pub struct RuleServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl RuleServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> RuleServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::Body>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> RuleServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::Body>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            RuleServiceClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        /// Creates a new Rule.
+        pub async fn create_rule(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateRuleRequest>,
+        ) -> std::result::Result<tonic::Response<super::Rule>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.RuleService/CreateRule",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.chronicle.v1.RuleService",
+                        "CreateRule",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets a Rule.
+        pub async fn get_rule(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetRuleRequest>,
+        ) -> std::result::Result<tonic::Response<super::Rule>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.RuleService/GetRule",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.cloud.chronicle.v1.RuleService", "GetRule"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists Rules.
+        pub async fn list_rules(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListRulesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRulesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.RuleService/ListRules",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.cloud.chronicle.v1.RuleService", "ListRules"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Updates a Rule.
+        pub async fn update_rule(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateRuleRequest>,
+        ) -> std::result::Result<tonic::Response<super::Rule>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.RuleService/UpdateRule",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.chronicle.v1.RuleService",
+                        "UpdateRule",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Deletes a Rule.
+        pub async fn delete_rule(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteRuleRequest>,
+        ) -> std::result::Result<tonic::Response<()>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.RuleService/DeleteRule",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.chronicle.v1.RuleService",
+                        "DeleteRule",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Verifies the given rule text.
+        pub async fn verify_rule_text(
+            &mut self,
+            request: impl tonic::IntoRequest<super::VerifyRuleTextRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::VerifyRuleTextResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.RuleService/VerifyRuleText",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.chronicle.v1.RuleService",
+                        "VerifyRuleText",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists all revisions of the rule.
+        pub async fn list_rule_revisions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListRuleRevisionsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRuleRevisionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.RuleService/ListRuleRevisions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.chronicle.v1.RuleService",
+                        "ListRuleRevisions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Create a Retrohunt.
+        pub async fn create_retrohunt(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateRetrohuntRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.RuleService/CreateRetrohunt",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.chronicle.v1.RuleService",
+                        "CreateRetrohunt",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Get a Retrohunt.
+        pub async fn get_retrohunt(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetRetrohuntRequest>,
+        ) -> std::result::Result<tonic::Response<super::Retrohunt>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.RuleService/GetRetrohunt",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.chronicle.v1.RuleService",
+                        "GetRetrohunt",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// List Retrohunts.
+        pub async fn list_retrohunts(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListRetrohuntsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRetrohuntsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.RuleService/ListRetrohunts",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.chronicle.v1.RuleService",
+                        "ListRetrohunts",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets a RuleDeployment.
+        pub async fn get_rule_deployment(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetRuleDeploymentRequest>,
+        ) -> std::result::Result<tonic::Response<super::RuleDeployment>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.RuleService/GetRuleDeployment",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.chronicle.v1.RuleService",
+                        "GetRuleDeployment",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists RuleDeployments across all Rules.
+        pub async fn list_rule_deployments(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListRuleDeploymentsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRuleDeploymentsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.RuleService/ListRuleDeployments",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.chronicle.v1.RuleService",
+                        "ListRuleDeployments",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Updates a RuleDeployment.
+        /// Failures are not necessarily atomic. If there is a request to update
+        /// multiple fields, and any update to a single field fails, an error will be
+        /// returned, but other fields may remain successfully updated.
+        pub async fn update_rule_deployment(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateRuleDeploymentRequest>,
+        ) -> std::result::Result<tonic::Response<super::RuleDeployment>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.RuleService/UpdateRuleDeployment",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.chronicle.v1.RuleService",
+                        "UpdateRuleDeployment",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+/// Represents a rule authored by Chronicle's Google Cloud Threat Intelligence
+/// (GCTI).
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CuratedRule {
+    /// Required. Full resource name for the curated rule.
+    /// Format:
+    /// projects/{project}/locations/{location}/instances/{instance}/curatedRules/{curatedRule}
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. Unique display name of the curated rule.
+    #[prost(string, tag = "2")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Output only. The severity of the curated rule.
+    #[prost(message, optional, tag = "3")]
+    pub severity: ::core::option::Option<Severity>,
+    /// Output only. Additional unstructured metadata.
+    #[prost(map = "string, string", tag = "4")]
+    pub metadata: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    /// Output only. User-facing type of the curated rule.
+    #[prost(enumeration = "RuleType", tag = "5")]
+    pub r#type: i32,
+    /// Output only. Precision level of the curated rule.
+    #[prost(enumeration = "CuratedRulePrecision", tag = "6")]
+    pub precision: i32,
+    /// Output only. Mitre tactics covered by the curated rule.
+    #[prost(message, repeated, tag = "7")]
+    pub tactics: ::prost::alloc::vec::Vec<MitreTactic>,
+    /// Output only. Mitre techniques covered by the curated rule.
+    #[prost(message, repeated, tag = "8")]
+    pub techniques: ::prost::alloc::vec::Vec<MitreTechnique>,
+    /// Output only. The timestamp of when the curated rule was last updated.
+    #[prost(message, optional, tag = "9")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The parent CuratedRuleSet that the rule is listed under.
+    /// Format:
+    /// projects/{project}/locations/{location}/instances/{instance}/curatedRuleSetCategories/{category}/curatedRuleSets/{rule_set}
+    #[prost(string, tag = "10")]
+    pub curated_rule_set: ::prost::alloc::string::String,
+    /// Output only. The description of the curated rule.
+    #[prost(string, tag = "11")]
+    pub description: ::prost::alloc::string::String,
+}
+/// MitreTactic represents a MITRE ATT&CK tactic.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MitreTactic {
+    /// The ID of the tactic.
+    #[prost(string, tag = "1")]
+    pub id: ::prost::alloc::string::String,
+    /// The human-readable name of the tactic.
+    #[prost(string, tag = "2")]
+    pub display_name: ::prost::alloc::string::String,
+}
+/// MitreTechnique represents a MITRE ATT&CK technique.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MitreTechnique {
+    /// The ID of the technique.
+    #[prost(string, tag = "1")]
+    pub id: ::prost::alloc::string::String,
+    /// The human-readable name of the technique.
+    #[prost(string, tag = "2")]
+    pub display_name: ::prost::alloc::string::String,
+}
+/// CuratedRulePrecision is an enum representing the precision level of
+/// CuratedRules.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum CuratedRulePrecision {
+    /// Unspecified precision.
+    Unspecified = 0,
+    /// Precise rules tend to match relatively few events, but carry a higher
+    /// significance.
+    Precise = 1,
+    /// Broad rules tend to match more events, but may be less significant.
+    Broad = 2,
+}
+impl CuratedRulePrecision {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "CURATED_RULE_PRECISION_UNSPECIFIED",
+            Self::Precise => "PRECISE",
+            Self::Broad => "BROAD",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "CURATED_RULE_PRECISION_UNSPECIFIED" => Some(Self::Unspecified),
+            "PRECISE" => Some(Self::Precise),
+            "BROAD" => Some(Self::Broad),
+            _ => None,
+        }
+    }
+}
 /// DashboardQuery resource.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -616,7 +2065,7 @@ pub struct ExecuteDashboardQueryResponse {
     #[prost(message, repeated, tag = "6")]
     pub query_runtime_errors: ::prost::alloc::vec::Vec<QueryRuntimeError>,
     /// Optional. Language features found in the query.
-    #[prost(enumeration = "LanguageFeature", repeated, packed = "false", tag = "7")]
+    #[prost(enumeration = "LanguageFeature", repeated, tag = "7")]
     pub language_features: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `ExecuteDashboardQueryResponse`.
@@ -4526,6 +5975,43 @@ pub mod data_table_service_client {
         }
     }
 }
+/// An Entity provides additional context about an entity in a UDM event (asset,
+/// user, etc.). For example, a PROCESS_LAUNCH event describes that user
+/// 'abc@example.corp' launched process 'shady.exe'. The event does not include
+/// information that user 'abc@example.com' is a recently terminated employee who
+/// administers a server storing finance data. Information stored in one or more
+/// Entities can add this additional context.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Entity {
+    /// The resource name of the entity.
+    /// Format:
+    /// `projects/{project}/locations/{location}/instances/{instance}/entities/{entity}`
+    /// `projects/{project}/locations/{location}/instances/{instance}/analytics/{analytic}/entities/{entity}`
+    /// `projects/{project}/locations/{location}/instances/{instance}/watchlists/{watchlist}/entities/{entity}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Entity metadata such as timestamp, product, etc.
+    #[prost(message, optional, tag = "2")]
+    pub metadata: ::core::option::Option<super::super::super::backstory::EntityMetadata>,
+    /// Noun in the UDM event that this entity represents.
+    #[prost(message, optional, tag = "3")]
+    pub entity: ::core::option::Option<super::super::super::backstory::Noun>,
+    /// Important entity data that cannot be adequately represented within
+    /// the formal sections of the Entity.
+    #[prost(message, optional, tag = "5")]
+    pub additional: ::core::option::Option<::prost_types::Struct>,
+    /// Represents the entity risk scores resource
+    #[prost(message, optional, tag = "6")]
+    pub risk_score: ::core::option::Option<super::super::super::backstory::EntityRisk>,
+    /// Metric details of the entity. Used if EntityType is METRIC.
+    #[prost(message, optional, tag = "7")]
+    pub metric: ::core::option::Option<super::super::super::backstory::Metric>,
+    /// One or more relationships between the entity (a) and other entities,
+    /// including the relationship type and related entity.
+    #[prost(message, repeated, tag = "8")]
+    pub relations: ::prost::alloc::vec::Vec<super::super::super::backstory::Relation>,
+}
 /// A watchlist is a list of entities that allows for bulk operations over the
 /// included entities.
 #[allow(clippy::all)]
@@ -4950,6 +6436,21 @@ pub mod entity_service_client {
         }
     }
 }
+/// Event is a resource that contains information about a telemetry event.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Event {
+    /// The resource name of the event.
+    /// Format:
+    /// projects/{project}/locations/{location}/instances/{instance}/events/{event}
+    /// where 'event' is URL-encoded Base64. The unencoded value of 'event' can
+    /// also be found in udm.metadata.id.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Event data in UDM format.
+    #[prost(message, optional, tag = "2")]
+    pub udm: ::core::option::Option<super::super::super::backstory::Udm>,
+}
 /// FeaturedContentMetadata holds metadata about the Featured Content.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -5357,7 +6858,7 @@ pub struct EditChartRequest {
     #[prost(message, optional, tag = "4")]
     pub edit_mask: ::core::option::Option<::prost_types::FieldMask>,
     /// Optional. Language Features present in the query.
-    #[prost(enumeration = "LanguageFeature", repeated, packed = "false", tag = "5")]
+    #[prost(enumeration = "LanguageFeature", repeated, tag = "5")]
     pub language_features: ::prost::alloc::vec::Vec<i32>,
 }
 /// Response message for editing chart in a dashboard.
@@ -6333,6 +7834,369 @@ pub mod featured_content_native_dashboard_service_client {
                     GrpcMethod::new(
                         "google.cloud.chronicle.v1.FeaturedContentNativeDashboardService",
                         "InstallFeaturedContentNativeDashboard",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+/// FeaturedContentRule resource.
+/// Next ID: 16
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FeaturedContentRule {
+    /// Identifier. Full resource name for the FeaturedContentRule.
+    /// Format:
+    /// projects/{project}/locations/{location}/instances/{instance}/contentHub/featuredContentRules/{featured_content_rule}
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. Metadata for all teams.
+    #[prost(message, optional, tag = "2")]
+    pub content_metadata: ::core::option::Option<FeaturedContentMetadata>,
+    /// Optional. The curated rule content.
+    #[prost(message, optional, tag = "3")]
+    pub curated_rule_content: ::core::option::Option<CuratedRule>,
+    /// Output only. Rule text.
+    #[prost(string, tag = "4")]
+    pub rule_text: ::prost::alloc::string::String,
+    /// Indicates if the curated rule text is hidden because rule is private or
+    /// customer is missing entitlements.
+    #[prost(bool, tag = "5")]
+    pub rule_text_hidden: bool,
+    /// Output only. The assumption of the rule.
+    #[prost(string, tag = "6")]
+    pub rule_assumption: ::prost::alloc::string::String,
+    /// Output only. The severity of the rule.
+    #[prost(enumeration = "featured_content_rule::RuleSeverity", tag = "7")]
+    pub severity: i32,
+    /// Alerting status for the curated rule.
+    #[prost(bool, tag = "8")]
+    pub alerting_status_enabled: bool,
+    /// Live status for the curated rule.
+    #[prost(bool, tag = "9")]
+    pub live_status_enabled: bool,
+    /// Indicates the entitlement of the curated rule.
+    #[prost(enumeration = "RuleEntitlement", tag = "10")]
+    pub rule_entitlement: i32,
+    /// Output only. The category pack ID of the curated rule.
+    #[prost(string, tag = "11")]
+    pub category_id: ::prost::alloc::string::String,
+    /// Output only. The rule set information for the curated rule.
+    #[prost(message, optional, tag = "12")]
+    pub rule_set: ::core::option::Option<RuleSet>,
+    /// Output only. Indicates if the curated rule is private.
+    /// If rule is marked as private, the rule text will be hidden.
+    #[prost(bool, tag = "13")]
+    pub private_rule: bool,
+    /// Output only. Indicates if the customer is missing entitlements.
+    /// If customer is missing entitlements, the rule text will be hidden.
+    #[prost(bool, tag = "14")]
+    pub missing_entitlements: bool,
+    /// Output only. Indicates if the rule is non-upgradable to Chronicle tiers.
+    /// If rule is non-upgradable, the rule text will be hidden.
+    #[prost(bool, tag = "15")]
+    pub non_upgradable: bool,
+}
+/// Nested message and enum types in `FeaturedContentRule`.
+pub mod featured_content_rule {
+    /// RuleSeverity is an enum representing the severity of the rule.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum RuleSeverity {
+        /// Unspecified severity.
+        Unspecified = 0,
+        /// Rule is set to low severity.
+        Low = 1,
+        /// Rule is set to medium severity.
+        Medium = 2,
+        /// Rule is set to high severity.
+        High = 3,
+        /// Rule is set to critical severity.
+        Critical = 4,
+    }
+    impl RuleSeverity {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "RULE_SEVERITY_UNSPECIFIED",
+                Self::Low => "LOW",
+                Self::Medium => "MEDIUM",
+                Self::High => "HIGH",
+                Self::Critical => "CRITICAL",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "RULE_SEVERITY_UNSPECIFIED" => Some(Self::Unspecified),
+                "LOW" => Some(Self::Low),
+                "MEDIUM" => Some(Self::Medium),
+                "HIGH" => Some(Self::High),
+                "CRITICAL" => Some(Self::Critical),
+                _ => None,
+            }
+        }
+    }
+}
+/// Request message for ListFeaturedContentRules method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListFeaturedContentRulesRequest {
+    /// Required. The parent which owns this collection of FeaturedContentRules.
+    /// Format:
+    /// projects/{project}/locations/{location}/instances/{instance}/contentHub
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The maximum number of featured contents to return. The service
+    /// may return fewer than this value. If unspecified, at most 100 featured
+    /// contents will be returned. The maximum value is 1000; values above 1000
+    /// will be coerced to 100.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A page token, received from a previous `ListFeaturedContentRules`
+    /// call. Provide this to retrieve the subsequent page.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. Only the following filters are allowed:
+    /// Under HAS operator: Filtering through category names:
+    ///
+    /// * Singular: `category_name:"<category_name>"`
+    /// * Multiple: `category_name:"<category_name1>" OR            category_name:"<category_name2>"`
+    ///   -- You can only use OR operator between multiple category_name filters.
+    ///
+    /// Filtering through policy names:
+    ///
+    /// * Singular: `policy_name:"<policy_name>"`
+    /// * Multiple: `policy_name:"<policy_name1>" OR            policy_name:"<policy_name2>"`
+    ///   -- You can only use OR operator between multiple policy_name filters.
+    ///
+    /// Filtering through rule IDs:
+    ///
+    /// * Singular: `rule_id:"ur_<id>"`
+    /// * Multiple: `rule_id:"ur_<rule_id1>" OR rule_id:"ur_<rule_id2>"`
+    ///   -- You can only use OR operator between multiple rule_id filters.
+    ///
+    /// Filtering through rule precision: `rule_precision:"<rule_precision>"`
+    /// -- Rule precision values can be "Precise" or "Broad". If something else
+    /// is passed, the rule precision will default to "Unknown". You can only
+    /// filter by one rule precision value.
+    ///
+    /// Under MATCHES_REGEXP operator: Search through rule name or description
+    /// (behaves like a string contains): This search is case-insensitive and
+    /// filters through the rule metadata, specifically the rule_name and
+    /// description keys. `search_rule_name_or_description=~"<rule_name> or  <rule_description>"`. You can only filter by one rule name or description
+    /// value.
+    ///
+    /// Multiple filters can also be used together:
+    /// Ex 1: `category_name:"<category_name>" AND policy_name:"<policy_name>"`
+    /// Ex 2: Since category_name and policy_name are repeated fields, we can also
+    /// use multiple values for each:
+    /// `(category_name:"<category_name1>" OR category_name:"<category_name2>")   AND policy_name:"<policy_name>"`
+    /// -- Note that the AND operator has higher precedence than the OR operator.
+    /// Additionally, parentheses must be used to create a valid filter.
+    ///
+    /// Requests using filter comparators other than HAS(:) or MATCHES_REGEXP(=~)
+    /// will result in an InvalidArgument error.
+    #[prost(string, tag = "4")]
+    pub filter: ::prost::alloc::string::String,
+}
+/// Response message for ListFeaturedContentRules method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListFeaturedContentRulesResponse {
+    /// The list of FeaturedContentRules.
+    #[prost(message, repeated, tag = "1")]
+    pub featured_content_rules: ::prost::alloc::vec::Vec<FeaturedContentRule>,
+    /// Optional. A token, which can be sent as `page_token` to retrieve the next
+    /// page. If this field is omitted, there are no subsequent pages.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Represents the rule set information for a FeaturedContentRule.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RuleSet {
+    /// Output only. The parent CuratedRuleSet that the rule set belongs to.
+    /// Format:
+    /// projects/{project}/locations/{location}/instances/{instance}/curatedRuleSetCategories/{category}/curatedRuleSets/{rule_set}
+    #[prost(string, tag = "1")]
+    pub curated_rule_set: ::prost::alloc::string::String,
+    /// The hash of the rule set.
+    #[prost(string, tag = "2")]
+    pub id: ::prost::alloc::string::String,
+    /// The human readable name of the rule set.
+    #[prost(string, tag = "3")]
+    pub display_name: ::prost::alloc::string::String,
+}
+/// Represents the rule entitlement for FeaturedContentRule.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RuleEntitlement {
+    /// Unspecified entitlement.
+    Unspecified = 0,
+    /// Enterprise entitlement.
+    Enterprise = 1,
+    /// Enterprise Plus entitlement.
+    EnterprisePlus = 2,
+}
+impl RuleEntitlement {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RULE_ENTITLEMENT_UNSPECIFIED",
+            Self::Enterprise => "ENTERPRISE",
+            Self::EnterprisePlus => "ENTERPRISE_PLUS",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RULE_ENTITLEMENT_UNSPECIFIED" => Some(Self::Unspecified),
+            "ENTERPRISE" => Some(Self::Enterprise),
+            "ENTERPRISE_PLUS" => Some(Self::EnterprisePlus),
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod featured_content_rule_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// This service provides functionality for managing
+    /// FeaturedContentRule.
+    #[derive(Debug, Clone)]
+    pub struct FeaturedContentRuleServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl FeaturedContentRuleServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> FeaturedContentRuleServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::Body>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> FeaturedContentRuleServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::Body>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            FeaturedContentRuleServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        /// Lists FeaturedContentRules
+        pub async fn list_featured_content_rules(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListFeaturedContentRulesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListFeaturedContentRulesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.FeaturedContentRuleService/ListFeaturedContentRules",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.chronicle.v1.FeaturedContentRuleService",
+                        "ListFeaturedContentRules",
                     ),
                 );
             self.inner.unary(req, path, codec).await
@@ -12120,1351 +13984,6 @@ pub mod reference_list_service_client {
         }
     }
 }
-/// The Rule resource represents a user-created rule.
-/// NEXT TAG: 21
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct Rule {
-    /// Identifier. Full resource name for the rule.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
-    #[prost(string, tag = "1")]
-    pub name: ::prost::alloc::string::String,
-    /// Output only. The revision ID of the rule.
-    /// A new revision is created whenever the rule text is changed in any way.
-    /// Format: `v_{10 digits}_{9 digits}`
-    /// Populated in REVISION_METADATA_ONLY view and FULL view.
-    #[prost(string, tag = "2")]
-    pub revision_id: ::prost::alloc::string::String,
-    /// Output only. Display name of the rule.
-    /// Populated in BASIC view and FULL view.
-    #[prost(string, tag = "3")]
-    pub display_name: ::prost::alloc::string::String,
-    /// The YARA-L content of the rule.
-    /// Populated in FULL view.
-    #[prost(string, tag = "4")]
-    pub text: ::prost::alloc::string::String,
-    /// Output only. The author of the rule. Extracted from the meta section of
-    /// text. Populated in BASIC view and FULL view.
-    #[prost(string, tag = "5")]
-    pub author: ::prost::alloc::string::String,
-    /// Output only. The severity of the rule as specified in the meta section of
-    /// text. Populated in BASIC view and FULL view.
-    #[prost(message, optional, tag = "6")]
-    pub severity: ::core::option::Option<Severity>,
-    /// Output only. Additional metadata specified in the meta section of text.
-    /// Populated in FULL view.
-    #[prost(map = "string, string", tag = "7")]
-    pub metadata: ::std::collections::HashMap<
-        ::prost::alloc::string::String,
-        ::prost::alloc::string::String,
-    >,
-    /// Output only. The timestamp of when the rule was created.
-    /// Populated in FULL view.
-    #[prost(message, optional, tag = "8")]
-    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
-    /// Output only. The timestamp of when the rule revision was created.
-    /// Populated in FULL, REVISION_METADATA_ONLY views.
-    #[prost(message, optional, tag = "9")]
-    pub revision_create_time: ::core::option::Option<::prost_types::Timestamp>,
-    /// Output only. The current compilation state of the rule.
-    /// Populated in FULL view.
-    #[prost(enumeration = "rule::CompilationState", tag = "10")]
-    pub compilation_state: i32,
-    /// Output only. User-facing type of the rule. Extracted from the events
-    /// section of rule text. Populated in BASIC view and FULL view.
-    #[prost(enumeration = "RuleType", tag = "12")]
-    pub r#type: i32,
-    /// Output only. Resource names of the reference lists used in this rule.
-    /// Populated in FULL view.
-    #[prost(string, repeated, tag = "13")]
-    pub reference_lists: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Output only. The run frequencies that are allowed for the rule.
-    /// Populated in BASIC view and FULL view.
-    #[prost(enumeration = "RunFrequency", repeated, packed = "false", tag = "14")]
-    pub allowed_run_frequencies: ::prost::alloc::vec::Vec<i32>,
-    /// The etag for this rule.
-    /// If this is provided on update, the request will succeed if and only if it
-    /// matches the server-computed value, and will fail with an ABORTED error
-    /// otherwise.
-    /// Populated in BASIC view and FULL view.
-    #[prost(string, tag = "15")]
-    pub etag: ::prost::alloc::string::String,
-    /// Resource name of the DataAccessScope bound to this rule.
-    /// Populated in BASIC view and FULL view.
-    /// If reference lists are used in the rule, validations will be performed
-    /// against this scope to ensure that the reference lists are compatible with
-    /// both the user's and the rule's scopes.
-    /// The scope should be in the format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/dataAccessScopes/{scope}`.
-    #[prost(string, tag = "16")]
-    pub scope: ::prost::alloc::string::String,
-    /// Output only. A list of a rule's corresponding compilation diagnostic
-    /// messages such as compilation errors and compilation warnings. Populated in
-    /// FULL view.
-    #[prost(message, repeated, tag = "17")]
-    pub compilation_diagnostics: ::prost::alloc::vec::Vec<CompilationDiagnostic>,
-    /// Output only. Indicate the rule can run in near real time live rule.
-    /// If this is true, the rule uses the near real time live rule when the run
-    /// frequency is set to LIVE.
-    #[prost(bool, tag = "18")]
-    pub near_real_time_live_rule_eligible: bool,
-    /// Output only. The set of inputs used in the rule. For example, if the rule
-    /// uses $e.principal.hostname, then the uses_udm field will be true.
-    #[prost(message, optional, tag = "20")]
-    pub inputs_used: ::core::option::Option<InputsUsed>,
-}
-/// Nested message and enum types in `Rule`.
-pub mod rule {
-    /// The current compilation state of the rule.
-    #[allow(clippy::all)]
-    #[derive(
-        Clone,
-        Copy,
-        Debug,
-        PartialEq,
-        Eq,
-        Hash,
-        PartialOrd,
-        Ord,
-        ::prost::Enumeration
-    )]
-    #[repr(i32)]
-    pub enum CompilationState {
-        /// The compilation state is unspecified/unknown.
-        Unspecified = 0,
-        /// The Rule can successfully compile.
-        Succeeded = 1,
-        /// The Rule cannot successfully compile.
-        /// This is possible if a backwards-incompatible change was made to the
-        /// compiler.
-        Failed = 2,
-    }
-    impl CompilationState {
-        /// String value of the enum field names used in the ProtoBuf definition.
-        ///
-        /// The values are not transformed in any way and thus are considered stable
-        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-        pub fn as_str_name(&self) -> &'static str {
-            match self {
-                Self::Unspecified => "COMPILATION_STATE_UNSPECIFIED",
-                Self::Succeeded => "SUCCEEDED",
-                Self::Failed => "FAILED",
-            }
-        }
-        /// Creates an enum from field names used in the ProtoBuf definition.
-        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-            match value {
-                "COMPILATION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
-                "SUCCEEDED" => Some(Self::Succeeded),
-                "FAILED" => Some(Self::Failed),
-                _ => None,
-            }
-        }
-    }
-}
-/// The RuleDeployment resource represents the deployment state of a Rule.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct RuleDeployment {
-    /// Required. The resource name of the rule deployment.
-    /// Note that RuleDeployment is a child of the overall Rule, not any individual
-    /// revision, so the resource ID segment for the Rule resource must not
-    /// reference a specific revision.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/deployment`
-    #[prost(string, tag = "1")]
-    pub name: ::prost::alloc::string::String,
-    /// Whether the rule is currently deployed continuously against incoming data.
-    #[prost(bool, tag = "2")]
-    pub enabled: bool,
-    /// Whether detections resulting from this deployment should be considered
-    /// alerts.
-    #[prost(bool, tag = "3")]
-    pub alerting: bool,
-    /// The archive state of the rule deployment.
-    /// Cannot be set to true unless enabled is set to false.
-    /// If set to true, alerting will automatically be set to false.
-    /// If currently set to true, enabled, alerting, and run_frequency cannot be
-    /// updated.
-    #[prost(bool, tag = "4")]
-    pub archived: bool,
-    /// Output only. The timestamp when the rule deployment archive state was last
-    /// set to true. If the rule deployment's current archive state is not set to
-    /// true, the field will be empty.
-    #[prost(message, optional, tag = "5")]
-    pub archive_time: ::core::option::Option<::prost_types::Timestamp>,
-    /// The run frequency of the rule deployment.
-    #[prost(enumeration = "RunFrequency", tag = "6")]
-    pub run_frequency: i32,
-    /// Output only. The execution state of the rule deployment.
-    #[prost(enumeration = "rule_deployment::ExecutionState", tag = "7")]
-    pub execution_state: i32,
-    /// Output only. The names of the associated/chained producer rules. Rules are
-    /// considered producers for this rule if this rule explicitly filters on their
-    /// ruleid. Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
-    #[prost(string, repeated, tag = "8")]
-    pub producer_rules: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Output only. The names of the associated/chained consumer rules. Rules are
-    /// considered consumers of this rule if their rule text explicitly filters on
-    /// this rule's ruleid. Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
-    #[prost(string, repeated, tag = "9")]
-    pub consumer_rules: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Output only. The timestamp when the rule deployment alert state was lastly
-    /// changed. This is filled regardless of the current alert state. E.g. if the
-    /// current alert status is false, this timestamp will be the timestamp when
-    /// the alert status was changed to false.
-    #[prost(message, optional, tag = "10")]
-    pub last_alert_status_change_time: ::core::option::Option<::prost_types::Timestamp>,
-}
-/// Nested message and enum types in `RuleDeployment`.
-pub mod rule_deployment {
-    /// The possible execution states the rule deployment can be in.
-    #[allow(clippy::all)]
-    #[derive(
-        Clone,
-        Copy,
-        Debug,
-        PartialEq,
-        Eq,
-        Hash,
-        PartialOrd,
-        Ord,
-        ::prost::Enumeration
-    )]
-    #[repr(i32)]
-    pub enum ExecutionState {
-        /// Unspecified or unknown execution state.
-        Unspecified = 0,
-        /// Default execution state.
-        Default = 1,
-        /// Rules in limited state may not have their executions guaranteed.
-        Limited = 2,
-        /// Paused rules are not executed at all.
-        Paused = 3,
-    }
-    impl ExecutionState {
-        /// String value of the enum field names used in the ProtoBuf definition.
-        ///
-        /// The values are not transformed in any way and thus are considered stable
-        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-        pub fn as_str_name(&self) -> &'static str {
-            match self {
-                Self::Unspecified => "EXECUTION_STATE_UNSPECIFIED",
-                Self::Default => "DEFAULT",
-                Self::Limited => "LIMITED",
-                Self::Paused => "PAUSED",
-            }
-        }
-        /// Creates an enum from field names used in the ProtoBuf definition.
-        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-            match value {
-                "EXECUTION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
-                "DEFAULT" => Some(Self::Default),
-                "LIMITED" => Some(Self::Limited),
-                "PAUSED" => Some(Self::Paused),
-                _ => None,
-            }
-        }
-    }
-}
-/// Retrohunt is an execution of a Rule over a time range in the past.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct Retrohunt {
-    /// The resource name of the retrohunt.
-    /// Retrohunt is the child of a rule revision. {rule} in the format below is
-    /// structured as {rule_id@revision_id}.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/retrohunts/{retrohunt}`
-    #[prost(string, tag = "1")]
-    pub name: ::prost::alloc::string::String,
-    /// Required. The start and end time of the event time range this retrohunt
-    /// processes.
-    #[prost(message, optional, tag = "2")]
-    pub process_interval: ::core::option::Option<super::super::super::r#type::Interval>,
-    /// Output only. The start and end time of the retrohunt execution. If the
-    /// retrohunt is not yet finished, the end time of the interval will not be
-    /// populated.
-    #[prost(message, optional, tag = "3")]
-    pub execution_interval: ::core::option::Option<
-        super::super::super::r#type::Interval,
-    >,
-    /// Output only. The state of the retrohunt.
-    #[prost(enumeration = "retrohunt::State", tag = "4")]
-    pub state: i32,
-    /// Output only. Percent progress of the retrohunt towards completion, from
-    /// 0.00 to 100.00.
-    #[prost(float, tag = "5")]
-    pub progress_percentage: f32,
-}
-/// Nested message and enum types in `Retrohunt`.
-pub mod retrohunt {
-    /// The possible states a retrohunt can be in.
-    #[allow(clippy::all)]
-    #[derive(
-        Clone,
-        Copy,
-        Debug,
-        PartialEq,
-        Eq,
-        Hash,
-        PartialOrd,
-        Ord,
-        ::prost::Enumeration
-    )]
-    #[repr(i32)]
-    pub enum State {
-        /// Unspecified or unknown retrohunt state.
-        Unspecified = 0,
-        /// Running state.
-        Running = 1,
-        /// Done state.
-        Done = 2,
-        /// Cancelled state.
-        Cancelled = 3,
-        /// Failed state.
-        Failed = 4,
-    }
-    impl State {
-        /// String value of the enum field names used in the ProtoBuf definition.
-        ///
-        /// The values are not transformed in any way and thus are considered stable
-        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-        pub fn as_str_name(&self) -> &'static str {
-            match self {
-                Self::Unspecified => "STATE_UNSPECIFIED",
-                Self::Running => "RUNNING",
-                Self::Done => "DONE",
-                Self::Cancelled => "CANCELLED",
-                Self::Failed => "FAILED",
-            }
-        }
-        /// Creates an enum from field names used in the ProtoBuf definition.
-        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-            match value {
-                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
-                "RUNNING" => Some(Self::Running),
-                "DONE" => Some(Self::Done),
-                "CANCELLED" => Some(Self::Cancelled),
-                "FAILED" => Some(Self::Failed),
-                _ => None,
-            }
-        }
-    }
-}
-/// Request message for CreateRule method.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CreateRuleRequest {
-    /// Required. The parent resource where this rule will be created.
-    /// Format: `projects/{project}/locations/{location}/instances/{instance}`
-    #[prost(string, tag = "1")]
-    pub parent: ::prost::alloc::string::String,
-    /// Required. The rule to create.
-    #[prost(message, optional, tag = "2")]
-    pub rule: ::core::option::Option<Rule>,
-}
-/// Request message for GetRule method.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct GetRuleRequest {
-    /// Required. The name of the rule to retrieve.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
-    #[prost(string, tag = "1")]
-    pub name: ::prost::alloc::string::String,
-    /// The view field indicates the scope of fields to populate for the Rule being
-    /// returned. If unspecified, defaults to FULL.
-    #[prost(enumeration = "RuleView", tag = "2")]
-    pub view: i32,
-}
-/// Request message for ListRules method.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ListRulesRequest {
-    /// Required. The parent, which owns this collection of rules.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}`
-    #[prost(string, tag = "1")]
-    pub parent: ::prost::alloc::string::String,
-    /// The maximum number of rules to return. The service may return fewer than
-    /// this value. If unspecified, at most 100 rules will be returned. The
-    /// maximum value is 1000; values above 1000 will be coerced to 1000.
-    #[prost(int32, tag = "2")]
-    pub page_size: i32,
-    /// A page token, received from a previous `ListRules` call.
-    /// Provide this to retrieve the subsequent page.
-    ///
-    /// When paginating, all other parameters provided to `ListRules`
-    /// must match the call that provided the page token.
-    #[prost(string, tag = "3")]
-    pub page_token: ::prost::alloc::string::String,
-    /// view indicates the scope of fields to populate for the Rule being returned.
-    /// If unspecified, defaults to BASIC.
-    #[prost(enumeration = "RuleView", tag = "4")]
-    pub view: i32,
-    /// Only the following filters are allowed:
-    /// "reference_lists:{reference_list_name}"
-    /// "data_tables:{data_table_name}"
-    /// "display_name:{display_name}"
-    #[prost(string, tag = "5")]
-    pub filter: ::prost::alloc::string::String,
-}
-/// Response message for ListRules method.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListRulesResponse {
-    /// The rules from the specified instance.
-    #[prost(message, repeated, tag = "1")]
-    pub rules: ::prost::alloc::vec::Vec<Rule>,
-    /// A token, which can be sent as `page_token` to retrieve the next page.
-    /// If this field is omitted, there are no subsequent pages.
-    #[prost(string, tag = "2")]
-    pub next_page_token: ::prost::alloc::string::String,
-}
-/// Request message for UpdateRule method.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct UpdateRuleRequest {
-    /// Required. The rule to update.
-    ///
-    /// The rule's `name` field is used to identify the rule to update.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
-    #[prost(message, optional, tag = "1")]
-    pub rule: ::core::option::Option<Rule>,
-    /// The list of fields to update. If not included, all fields with a non-empty
-    /// value will be overwritten.
-    #[prost(message, optional, tag = "2")]
-    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
-}
-/// Request message for the DeleteRule method.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct DeleteRuleRequest {
-    /// Required. The name of the rule to delete. A rule revision timestamp cannot
-    /// be specified as part of the name, as deleting specific revisions is not
-    /// supported.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
-    #[prost(string, tag = "1")]
-    pub name: ::prost::alloc::string::String,
-    /// Optional. If set to true, any retrohunts and any detections associated with
-    /// the rule will also be deleted. If set to false, the call will only succeed
-    /// if the rule has no associated retrohunts, including completed retrohunts,
-    /// and no associated detections. Regardless of this field's value, the rule
-    /// deployment associated with this rule will also be deleted.
-    #[prost(bool, tag = "2")]
-    pub force: bool,
-}
-/// Request message for VerifyRuleText method.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct VerifyRuleTextRequest {
-    /// Required. The name of the parent resource, which is the SecOps instance
-    /// associated with the request. Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}`
-    #[prost(string, tag = "1")]
-    pub instance: ::prost::alloc::string::String,
-    /// Required. The rule text to verify as a UTF-8 string.
-    #[prost(string, tag = "2")]
-    pub rule_text: ::prost::alloc::string::String,
-}
-/// Response message for VerifyRuleText method.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct VerifyRuleTextResponse {
-    /// Whether or not the rule text was successfully verified.
-    #[prost(bool, tag = "1")]
-    pub success: bool,
-    /// A list of a rule's corresponding compilation diagnostic messages
-    /// such as compilation errors and compilation warnings.
-    #[prost(message, repeated, tag = "3")]
-    pub compilation_diagnostics: ::prost::alloc::vec::Vec<CompilationDiagnostic>,
-}
-/// Request message for ListRuleRevisions method.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ListRuleRevisionsRequest {
-    /// Required. The name of the rule to list revisions for.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
-    #[prost(string, tag = "1")]
-    pub name: ::prost::alloc::string::String,
-    /// The maximum number of revisions to return per page. The service may return
-    /// fewer than this value. If unspecified, at most 100 revisions will be
-    /// returned. The maximum value is 1000; values above 1000 will be coerced to
-    /// 1000.
-    #[prost(int32, tag = "2")]
-    pub page_size: i32,
-    /// The page token, received from a previous `ListRuleRevisions` call.
-    /// Provide this to retrieve the subsequent page.
-    ///
-    /// When paginating, all other parameters provided to `ListRuleRevisions`
-    /// must match the call that provided the page token.
-    #[prost(string, tag = "3")]
-    pub page_token: ::prost::alloc::string::String,
-    /// The view field indicates the scope of fields to populate for the revision
-    /// being returned. If unspecified, defaults to BASIC.
-    #[prost(enumeration = "RuleView", tag = "4")]
-    pub view: i32,
-}
-/// Response message for ListRuleRevisions method.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListRuleRevisionsResponse {
-    /// The revisions of the rule.
-    #[prost(message, repeated, tag = "1")]
-    pub rules: ::prost::alloc::vec::Vec<Rule>,
-    /// A token that can be sent as `page_token` to retrieve the next page.
-    /// If this field is omitted, there are no subsequent pages.
-    #[prost(string, tag = "2")]
-    pub next_page_token: ::prost::alloc::string::String,
-}
-/// Request message for CreateRetrohunt method.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CreateRetrohuntRequest {
-    /// Required. The parent of retrohunt, which is a rule.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
-    #[prost(string, tag = "1")]
-    pub parent: ::prost::alloc::string::String,
-    /// Required. The retrohunt to create.
-    #[prost(message, optional, tag = "2")]
-    pub retrohunt: ::core::option::Option<Retrohunt>,
-}
-/// Request message for GetRetrohunt method.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct GetRetrohuntRequest {
-    /// Required. The name of the retrohunt to retrieve.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/retrohunts/{retrohunt}`
-    #[prost(string, tag = "1")]
-    pub name: ::prost::alloc::string::String,
-}
-/// Request message for ListRetrohunts method.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ListRetrohuntsRequest {
-    /// Required. The rule that the retrohunts belong to.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}`
-    #[prost(string, tag = "1")]
-    pub parent: ::prost::alloc::string::String,
-    /// The maximum number of retrohunt to return. The service may return fewer
-    /// than this value. If unspecified, at most 100 retrohunts will be returned.
-    /// The maximum value is 1000; values above 1000 will be coerced to
-    /// 1000.
-    #[prost(int32, tag = "2")]
-    pub page_size: i32,
-    /// A page token, received from a previous `ListRetrohunts` call.
-    /// Provide this to retrieve the subsequent page.
-    ///
-    /// When paginating, all other parameters provided to `ListRetrohunts` must
-    /// match the call that provided the page token.
-    #[prost(string, tag = "3")]
-    pub page_token: ::prost::alloc::string::String,
-    /// A filter that can be used to retrieve specific rule deployments.
-    /// The following fields are filterable:
-    /// state
-    #[prost(string, tag = "4")]
-    pub filter: ::prost::alloc::string::String,
-}
-/// Response message for ListRetrohunts method.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListRetrohuntsResponse {
-    /// The retrohunts from the specified rule.
-    #[prost(message, repeated, tag = "1")]
-    pub retrohunts: ::prost::alloc::vec::Vec<Retrohunt>,
-    /// A token, which can be sent as `page_token` to retrieve the next page.
-    /// If this field is omitted, there are no subsequent pages.
-    #[prost(string, tag = "2")]
-    pub next_page_token: ::prost::alloc::string::String,
-}
-/// Request message for GetRuleDeployment.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct GetRuleDeploymentRequest {
-    /// Required. The name of the rule deployment to retrieve.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/deployment`
-    #[prost(string, tag = "1")]
-    pub name: ::prost::alloc::string::String,
-}
-/// Request message for ListRuleDeployments.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ListRuleDeploymentsRequest {
-    /// Required. The collection of all parents which own all rule deployments. The
-    /// "-" wildcard token must be used as the rule identifier in the resource
-    /// path. Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/-`
-    #[prost(string, tag = "1")]
-    pub parent: ::prost::alloc::string::String,
-    /// The maximum number of rule deployments to return. The service may return
-    /// fewer than this value. If unspecified, at most 100 rule deployments will be
-    /// returned. The maximum value is 1000; values above 1000 will be coerced to
-    /// 1000.
-    #[prost(int32, tag = "2")]
-    pub page_size: i32,
-    /// A page token, received from a previous `ListRuleDeployments` call.
-    /// Provide this to retrieve the subsequent page.
-    ///
-    /// When paginating, all other parameters provided to `ListRuleDeployments`
-    /// must match the call that provided the page token.
-    #[prost(string, tag = "3")]
-    pub page_token: ::prost::alloc::string::String,
-    /// A filter that can be used to retrieve specific rule deployments.
-    /// The following fields are filterable:
-    /// archived, name
-    #[prost(string, tag = "4")]
-    pub filter: ::prost::alloc::string::String,
-}
-/// Response message for ListRuleDeployments.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListRuleDeploymentsResponse {
-    /// The rule deployments from all rules.
-    #[prost(message, repeated, tag = "1")]
-    pub rule_deployments: ::prost::alloc::vec::Vec<RuleDeployment>,
-    /// A token, which can be sent as `page_token` to retrieve the next page.
-    /// If this field is omitted, there are no subsequent pages.
-    #[prost(string, tag = "2")]
-    pub next_page_token: ::prost::alloc::string::String,
-}
-/// Request message for UpdateRuleDeployment.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct UpdateRuleDeploymentRequest {
-    /// Required. The rule deployment to update.
-    ///
-    /// The rule deployment's `name` field is used to identify the rule deployment
-    /// to update. Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/deployment`
-    #[prost(message, optional, tag = "1")]
-    pub rule_deployment: ::core::option::Option<RuleDeployment>,
-    /// Required. The list of fields to update.
-    #[prost(message, optional, tag = "2")]
-    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
-}
-/// CompilationPosition represents the location of a compilation diagnostic in
-/// rule text.
-#[allow(clippy::all)]
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct CompilationPosition {
-    /// Output only. Start line number, beginning at 1.
-    #[prost(int32, tag = "1")]
-    pub start_line: i32,
-    /// Output only. Start column number, beginning at 1.
-    #[prost(int32, tag = "2")]
-    pub start_column: i32,
-    /// Output only. End line number, beginning at 1.
-    #[prost(int32, tag = "3")]
-    pub end_line: i32,
-    /// Output only. End column number, beginning at 1.
-    #[prost(int32, tag = "4")]
-    pub end_column: i32,
-}
-/// CompilationDiagnostic represents a compilation diagnostic generated
-/// during a rule's compilation, such as a compilation error or a compilation
-/// warning.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct CompilationDiagnostic {
-    /// Output only. The diagnostic message.
-    #[prost(string, tag = "1")]
-    pub message: ::prost::alloc::string::String,
-    /// Output only. The approximate position in the rule text associated with the
-    /// compilation diagnostic.
-    /// Compilation Position may be empty.
-    #[prost(message, optional, tag = "2")]
-    pub position: ::core::option::Option<CompilationPosition>,
-    /// Output only. The severity of a rule's compilation diagnostic.
-    #[prost(enumeration = "compilation_diagnostic::Severity", tag = "3")]
-    pub severity: i32,
-    /// Output only. Link to documentation that describes a diagnostic in more
-    /// detail.
-    #[prost(string, tag = "5")]
-    pub uri: ::prost::alloc::string::String,
-}
-/// Nested message and enum types in `CompilationDiagnostic`.
-pub mod compilation_diagnostic {
-    /// The severity level of the compilation diagnostic.
-    #[allow(clippy::all)]
-    #[derive(
-        Clone,
-        Copy,
-        Debug,
-        PartialEq,
-        Eq,
-        Hash,
-        PartialOrd,
-        Ord,
-        ::prost::Enumeration
-    )]
-    #[repr(i32)]
-    pub enum Severity {
-        /// An unspecified severity level.
-        Unspecified = 0,
-        /// A compilation warning.
-        Warning = 1,
-        /// A compilation error.
-        Error = 2,
-    }
-    impl Severity {
-        /// String value of the enum field names used in the ProtoBuf definition.
-        ///
-        /// The values are not transformed in any way and thus are considered stable
-        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-        pub fn as_str_name(&self) -> &'static str {
-            match self {
-                Self::Unspecified => "SEVERITY_UNSPECIFIED",
-                Self::Warning => "WARNING",
-                Self::Error => "ERROR",
-            }
-        }
-        /// Creates an enum from field names used in the ProtoBuf definition.
-        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-            match value {
-                "SEVERITY_UNSPECIFIED" => Some(Self::Unspecified),
-                "WARNING" => Some(Self::Warning),
-                "ERROR" => Some(Self::Error),
-                _ => None,
-            }
-        }
-    }
-}
-/// Severity represents the severity level of the rule.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct Severity {
-    /// The display name of the severity level. Extracted from the meta section of
-    /// the rule text.
-    #[prost(string, tag = "1")]
-    pub display_name: ::prost::alloc::string::String,
-}
-/// Operation Metadata for Retrohunts.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct RetrohuntMetadata {
-    /// The name of the retrohunt.
-    /// Format:
-    /// `projects/{project}/locations/{location}/instances/{instance}/rules/{rule}/retrohunts/{retrohunt}`
-    #[prost(string, tag = "1")]
-    pub retrohunt: ::prost::alloc::string::String,
-    /// The start and end time of the retrohunt execution. If the retrohunt is not
-    /// yet finished, the end time of the interval will not be filled.
-    #[prost(message, optional, tag = "2")]
-    pub execution_interval: ::core::option::Option<
-        super::super::super::r#type::Interval,
-    >,
-    /// Percent progress of the retrohunt towards completion, from 0.00 to 100.00.
-    #[prost(float, tag = "3")]
-    pub progress_percentage: f32,
-}
-/// InputsUsed is a convenience field that tells us which sources
-/// of events (if any) were used in the rule.
-/// NEXT TAG: 4
-#[allow(clippy::all)]
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct InputsUsed {
-    /// Optional. Whether the rule queries UDM events.
-    #[prost(bool, tag = "1")]
-    pub uses_udm: bool,
-    /// Optional. Whether the rule queries entity events.
-    #[prost(bool, tag = "2")]
-    pub uses_entity: bool,
-    /// Optional. Whether the rule queries detections.
-    #[prost(bool, tag = "3")]
-    pub uses_detection: bool,
-}
-/// RunFrequency indicates the run frequency at which a YARA-L 2 rule will run if
-/// enabled.
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum RunFrequency {
-    /// The run frequency is unspecified/unknown.
-    Unspecified = 0,
-    /// Executes in real time.
-    Live = 1,
-    /// Executes once per hour.
-    Hourly = 2,
-    /// Executes once per day.
-    Daily = 3,
-}
-impl RunFrequency {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "RUN_FREQUENCY_UNSPECIFIED",
-            Self::Live => "LIVE",
-            Self::Hourly => "HOURLY",
-            Self::Daily => "DAILY",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "RUN_FREQUENCY_UNSPECIFIED" => Some(Self::Unspecified),
-            "LIVE" => Some(Self::Live),
-            "HOURLY" => Some(Self::Hourly),
-            "DAILY" => Some(Self::Daily),
-            _ => None,
-        }
-    }
-}
-/// RuleType indicates the YARA-L rule type of user-created and Google Cloud
-/// Threat Intelligence (GCTI) authored rules.
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum RuleType {
-    /// The rule type is unspecified/unknown.
-    Unspecified = 0,
-    /// Rule checks for the existence of a single event.
-    SingleEvent = 1,
-    /// Rule checks for correlation between multiple events
-    MultiEvent = 2,
-}
-impl RuleType {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "RULE_TYPE_UNSPECIFIED",
-            Self::SingleEvent => "SINGLE_EVENT",
-            Self::MultiEvent => "MULTI_EVENT",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "RULE_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
-            "SINGLE_EVENT" => Some(Self::SingleEvent),
-            "MULTI_EVENT" => Some(Self::MultiEvent),
-            _ => None,
-        }
-    }
-}
-/// RuleView indicates the scope of fields to populate when returning the Rule
-/// resource.
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum RuleView {
-    /// The default/unset value.
-    /// The API will default to the BASIC view for ListRules/ListRuleRevisions.
-    /// The API will default to the FULL view for GetRule.
-    Unspecified = 0,
-    /// Include basic metadata about the rule, but not the full contents.
-    /// Returned fields include: revision_id, revision_create_time, display_name,
-    /// author, severity, type, allowed_run_frequency,
-    /// near_real_time_live_rule_eligible, etag, and scope.
-    /// This is the default value for ListRules and ListRuleRevisions.
-    Basic = 1,
-    /// Include all fields.
-    /// This is the default value for GetRule.
-    Full = 2,
-    /// Include basic metadata about the rule's revision only.
-    /// Returned fields include: revision_id and revision_create_time.
-    RevisionMetadataOnly = 3,
-}
-impl RuleView {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "RULE_VIEW_UNSPECIFIED",
-            Self::Basic => "BASIC",
-            Self::Full => "FULL",
-            Self::RevisionMetadataOnly => "REVISION_METADATA_ONLY",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "RULE_VIEW_UNSPECIFIED" => Some(Self::Unspecified),
-            "BASIC" => Some(Self::Basic),
-            "FULL" => Some(Self::Full),
-            "REVISION_METADATA_ONLY" => Some(Self::RevisionMetadataOnly),
-            _ => None,
-        }
-    }
-}
-/// Generated client implementations.
-pub mod rule_service_client {
-    #![allow(
-        unused_variables,
-        dead_code,
-        missing_docs,
-        clippy::wildcard_imports,
-        clippy::let_unit_value,
-    )]
-    use tonic::codegen::*;
-    use tonic::codegen::http::Uri;
-    /// RuleService provides interface for user-created rules.
-    #[derive(Debug, Clone)]
-    pub struct RuleServiceClient<T> {
-        inner: tonic::client::Grpc<T>,
-    }
-    impl RuleServiceClient<tonic::transport::Channel> {
-        /// Attempt to create a new client by connecting to a given endpoint.
-        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
-        where
-            D: TryInto<tonic::transport::Endpoint>,
-            D::Error: Into<StdError>,
-        {
-            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
-            Ok(Self::new(conn))
-        }
-    }
-    impl<T> RuleServiceClient<T>
-    where
-        T: tonic::client::GrpcService<tonic::body::Body>,
-        T::Error: Into<StdError>,
-        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
-        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
-    {
-        pub fn new(inner: T) -> Self {
-            let inner = tonic::client::Grpc::new(inner);
-            Self { inner }
-        }
-        pub fn with_origin(inner: T, origin: Uri) -> Self {
-            let inner = tonic::client::Grpc::with_origin(inner, origin);
-            Self { inner }
-        }
-        pub fn with_interceptor<F>(
-            inner: T,
-            interceptor: F,
-        ) -> RuleServiceClient<InterceptedService<T, F>>
-        where
-            F: tonic::service::Interceptor,
-            T::ResponseBody: Default,
-            T: tonic::codegen::Service<
-                http::Request<tonic::body::Body>,
-                Response = http::Response<
-                    <T as tonic::client::GrpcService<tonic::body::Body>>::ResponseBody,
-                >,
-            >,
-            <T as tonic::codegen::Service<
-                http::Request<tonic::body::Body>,
-            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
-        {
-            RuleServiceClient::new(InterceptedService::new(inner, interceptor))
-        }
-        /// Compress requests with the given encoding.
-        ///
-        /// This requires the server to support it otherwise it might respond with an
-        /// error.
-        #[must_use]
-        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.send_compressed(encoding);
-            self
-        }
-        /// Enable decompressing responses.
-        #[must_use]
-        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.accept_compressed(encoding);
-            self
-        }
-        /// Limits the maximum size of a decoded message.
-        ///
-        /// Default: `4MB`
-        #[must_use]
-        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_decoding_message_size(limit);
-            self
-        }
-        /// Limits the maximum size of an encoded message.
-        ///
-        /// Default: `usize::MAX`
-        #[must_use]
-        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_encoding_message_size(limit);
-            self
-        }
-        /// Creates a new Rule.
-        pub async fn create_rule(
-            &mut self,
-            request: impl tonic::IntoRequest<super::CreateRuleRequest>,
-        ) -> std::result::Result<tonic::Response<super::Rule>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/google.cloud.chronicle.v1.RuleService/CreateRule",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "google.cloud.chronicle.v1.RuleService",
-                        "CreateRule",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        /// Gets a Rule.
-        pub async fn get_rule(
-            &mut self,
-            request: impl tonic::IntoRequest<super::GetRuleRequest>,
-        ) -> std::result::Result<tonic::Response<super::Rule>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/google.cloud.chronicle.v1.RuleService/GetRule",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new("google.cloud.chronicle.v1.RuleService", "GetRule"),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        /// Lists Rules.
-        pub async fn list_rules(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ListRulesRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ListRulesResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/google.cloud.chronicle.v1.RuleService/ListRules",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new("google.cloud.chronicle.v1.RuleService", "ListRules"),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        /// Updates a Rule.
-        pub async fn update_rule(
-            &mut self,
-            request: impl tonic::IntoRequest<super::UpdateRuleRequest>,
-        ) -> std::result::Result<tonic::Response<super::Rule>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/google.cloud.chronicle.v1.RuleService/UpdateRule",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "google.cloud.chronicle.v1.RuleService",
-                        "UpdateRule",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        /// Deletes a Rule.
-        pub async fn delete_rule(
-            &mut self,
-            request: impl tonic::IntoRequest<super::DeleteRuleRequest>,
-        ) -> std::result::Result<tonic::Response<()>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/google.cloud.chronicle.v1.RuleService/DeleteRule",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "google.cloud.chronicle.v1.RuleService",
-                        "DeleteRule",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        /// Verifies the given rule text.
-        pub async fn verify_rule_text(
-            &mut self,
-            request: impl tonic::IntoRequest<super::VerifyRuleTextRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::VerifyRuleTextResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/google.cloud.chronicle.v1.RuleService/VerifyRuleText",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "google.cloud.chronicle.v1.RuleService",
-                        "VerifyRuleText",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        /// Lists all revisions of the rule.
-        pub async fn list_rule_revisions(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ListRuleRevisionsRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ListRuleRevisionsResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/google.cloud.chronicle.v1.RuleService/ListRuleRevisions",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "google.cloud.chronicle.v1.RuleService",
-                        "ListRuleRevisions",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        /// Create a Retrohunt.
-        pub async fn create_retrohunt(
-            &mut self,
-            request: impl tonic::IntoRequest<super::CreateRetrohuntRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::super::super::super::longrunning::Operation>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/google.cloud.chronicle.v1.RuleService/CreateRetrohunt",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "google.cloud.chronicle.v1.RuleService",
-                        "CreateRetrohunt",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        /// Get a Retrohunt.
-        pub async fn get_retrohunt(
-            &mut self,
-            request: impl tonic::IntoRequest<super::GetRetrohuntRequest>,
-        ) -> std::result::Result<tonic::Response<super::Retrohunt>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/google.cloud.chronicle.v1.RuleService/GetRetrohunt",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "google.cloud.chronicle.v1.RuleService",
-                        "GetRetrohunt",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        /// List Retrohunts.
-        pub async fn list_retrohunts(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ListRetrohuntsRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ListRetrohuntsResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/google.cloud.chronicle.v1.RuleService/ListRetrohunts",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "google.cloud.chronicle.v1.RuleService",
-                        "ListRetrohunts",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        /// Gets a RuleDeployment.
-        pub async fn get_rule_deployment(
-            &mut self,
-            request: impl tonic::IntoRequest<super::GetRuleDeploymentRequest>,
-        ) -> std::result::Result<tonic::Response<super::RuleDeployment>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/google.cloud.chronicle.v1.RuleService/GetRuleDeployment",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "google.cloud.chronicle.v1.RuleService",
-                        "GetRuleDeployment",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        /// Lists RuleDeployments across all Rules.
-        pub async fn list_rule_deployments(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ListRuleDeploymentsRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ListRuleDeploymentsResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/google.cloud.chronicle.v1.RuleService/ListRuleDeployments",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "google.cloud.chronicle.v1.RuleService",
-                        "ListRuleDeployments",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        /// Updates a RuleDeployment.
-        /// Failures are not necessarily atomic. If there is a request to update
-        /// multiple fields, and any update to a single field fails, an error will be
-        /// returned, but other fields may remain successfully updated.
-        pub async fn update_rule_deployment(
-            &mut self,
-            request: impl tonic::IntoRequest<super::UpdateRuleDeploymentRequest>,
-        ) -> std::result::Result<tonic::Response<super::RuleDeployment>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/google.cloud.chronicle.v1.RuleService/UpdateRuleDeployment",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "google.cloud.chronicle.v1.RuleService",
-                        "UpdateRuleDeployment",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-    }
-}
 /// Request message for ListRuleExecutionErrors.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -13684,6 +14203,875 @@ pub mod rule_execution_error_service_client {
                     GrpcMethod::new(
                         "google.cloud.chronicle.v1.RuleExecutionErrorService",
                         "ListRuleExecutionErrors",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+/// Specifies visibility of simulated data to include. This enum is used in
+/// multiple protos to filter out simulated data from the data returned by the
+/// API (like events, detections, and alerts, etc.).
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SimulatedDataVisibility {
+    /// If unspecified, simulated data will be excluded.
+    Unspecified = 0,
+    /// If specified, simulated data will be included.
+    SimulatedDataIncluded = 1,
+    /// If specified, simulated data will be excluded.
+    SimulatedDataExcluded = 2,
+}
+impl SimulatedDataVisibility {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SIMULATED_DATA_VISIBILITY_UNSPECIFIED",
+            Self::SimulatedDataIncluded => "SIMULATED_DATA_INCLUDED",
+            Self::SimulatedDataExcluded => "SIMULATED_DATA_EXCLUDED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SIMULATED_DATA_VISIBILITY_UNSPECIFIED" => Some(Self::Unspecified),
+            "SIMULATED_DATA_INCLUDED" => Some(Self::SimulatedDataIncluded),
+            "SIMULATED_DATA_EXCLUDED" => Some(Self::SimulatedDataExcluded),
+            _ => None,
+        }
+    }
+}
+/// SearchSession represents an asynchronous search session.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchSession {
+    /// Identifier. The resource name of the search session.
+    /// Format:
+    /// projects/{project}/locations/{location}/instances/{instance}/searchSessions/{search_session}
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. The search query, in the dialect set in `dialect`.
+    /// Example: 'ip=/172.\*/ AND metadata.event_type!="NETWORK_CONNECTION" AND (
+    /// target.ip = "3.225.179.73" OR target.ip = "23.47.48.70")'
+    #[prost(string, tag = "2")]
+    pub query: ::prost::alloc::string::String,
+    /// Required. Time range to search for \[Inclusive start time, exclusive end
+    /// time).
+    #[prost(message, optional, tag = "3")]
+    pub time_range: ::core::option::Option<super::super::super::r#type::Interval>,
+    /// Optional. Specifies how to parse the 'query' string. If not specified, the
+    /// query will be parsed as YL2.
+    #[prost(enumeration = "QueryDialect", tag = "4")]
+    pub dialect: i32,
+    /// Optional. Data access scope used to filter events. This is intended to be
+    /// used by admins to preview in-development scopes. Should only be called by
+    /// users with global access.  If the caller does not have global access, the
+    /// request will fail.
+    #[prost(message, optional, tag = "5")]
+    pub draft_data_access_scope: ::core::option::Option<DataAccessScope>,
+    /// Output only. Metadata about the search session.
+    #[prost(message, optional, tag = "6")]
+    pub metadata: ::core::option::Option<SearchSessionMetadata>,
+}
+/// SearchedResult contains the results of a Search operation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchedResult {
+    /// Identifier. The resource name of the search results.
+    /// Format:
+    /// projects/{project}/locations/{location}/instances/{instance}/searchSessions/{search_session}/searchedResults/{searched_result}
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Contains a flexible row which can support a standard UDM Event, Stats,
+    /// Entity Context, Join result, Data Table, etc.
+    #[prost(message, optional, tag = "2")]
+    pub result_row: ::core::option::Option<ResultRow>,
+}
+/// Request message for the Search method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchRequest {
+    /// Required. The resource name of the instance on which to perform the search.
+    /// Format: projects/{project}/locations/{location}/instances/{instance}
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. The search query, in the dialect set in `dialect`.
+    /// Example: 'ip=/172.\*/ AND metadata.event_type!="NETWORK_CONNECTION" AND (
+    /// target.ip = "3.225.179.73" OR target.ip = "23.47.48.70")'
+    #[prost(string, tag = "2")]
+    pub query: ::prost::alloc::string::String,
+    /// Required. Time range to search for \[Inclusive start time, exclusive end
+    /// time).
+    #[prost(message, optional, tag = "3")]
+    pub time_range: ::core::option::Option<super::super::super::r#type::Interval>,
+    /// Optional. Specifies the dialect the Search Query is written in. If not
+    /// specified, the query will be parsed as YL2.
+    #[prost(enumeration = "QueryDialect", tag = "4")]
+    pub dialect: i32,
+    /// Optional. Data access scope used to filter events. This is intended to be
+    /// used by admins to preview in-development scopes. Should only be called by
+    /// users with global access.  If the caller does not have global access, the
+    /// request will fail.
+    #[prost(message, optional, tag = "5")]
+    pub draft_data_access_scope: ::core::option::Option<DataAccessScope>,
+    /// Optional. Requested maximum number of rows to materialize. The service may
+    /// return fewer. If unspecified, a server-side default of 10,000 is used. The
+    /// maximum value is 1,000,000. Some dialects have a lower maximum; see
+    /// `QueryDialect`.
+    #[prost(int32, tag = "6")]
+    pub result_limit: i32,
+    /// Optional. Specifies visibility of simulated data to include in search
+    /// results.
+    #[prost(enumeration = "SimulatedDataVisibility", tag = "7")]
+    pub simulated_data_visibility: i32,
+}
+/// Request message for the ListSearchedResults method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListSearchedResultsRequest {
+    /// Required. The parent SearchSession resource name.
+    /// Format:
+    /// projects/{project}/locations/{location}/instances/{instance}/searchSessions/{search_session}
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The maximum number of results to return. The service may return
+    /// fewer. If unspecified, at most 100 results will be returned. The maximum
+    /// value is 1000.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A page token, received from a previous `ListSearchedResults`
+    /// call. Provide this to retrieve the subsequent page.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. The column to sort the results on. Example: "event_timestamp
+    /// desc", "principal.hostname asc". Multi-columnar sorting is not supported.
+    #[prost(string, tag = "4")]
+    pub order_by: ::prost::alloc::string::String,
+    /// Optional. The number of results to skip before starting to return results.
+    /// This field should not be used in conjunction with page_token.
+    #[prost(int32, tag = "5")]
+    pub skip: i32,
+}
+/// Response message for the ListSearchedResults method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSearchedResultsResponse {
+    /// List of Searched Results.
+    #[prost(message, repeated, tag = "1")]
+    pub searched_results: ::prost::alloc::vec::Vec<SearchedResult>,
+    /// Total number of rows in the result set of the search query.
+    #[prost(int32, tag = "2")]
+    pub total_size: i32,
+    /// List of column names for the outcome section of the query result.
+    #[prost(message, optional, tag = "3")]
+    pub column_names: ::core::option::Option<ColumnNames>,
+    /// Column schema for the results based on the query columns. Contains metadata
+    /// like data source, event_name etc.
+    #[prost(message, optional, tag = "4")]
+    pub column_schema: ::core::option::Option<ColumnSchema>,
+    /// A token, which can be sent as `page_token` to retrieve the next page.
+    /// If this field is omitted, there are no subsequent pages.
+    #[prost(string, tag = "5")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Metadata about the search session.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchSessionMetadata {
+    /// Output only. The operation id corresponding to the search session which can
+    /// be used to poll the operation resource to know its state and progress.
+    #[prost(string, tag = "1")]
+    pub operation_id: ::prost::alloc::string::String,
+    /// Output only. The start time of the session.
+    #[prost(message, optional, tag = "2")]
+    pub start_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The end time of the session, if done.
+    #[prost(message, optional, tag = "3")]
+    pub end_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The time when the search results expire.
+    #[prost(message, optional, tag = "4")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Total number of rows returned in the search session.
+    #[prost(int32, tag = "5")]
+    pub result_row_count: i32,
+    /// Output only. If true, there are more search results available than what can
+    /// be returned and have been omitted.
+    #[prost(bool, tag = "6")]
+    pub more_data_available: bool,
+}
+/// Metadata for the google.longrunning.Operation returned by the Search
+/// method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchOperationMetadata {
+    /// Output only. State of the Search operation.
+    #[prost(enumeration = "search_operation_metadata::State", tag = "1")]
+    pub state: i32,
+    /// Output only. The start time of the search.
+    #[prost(message, optional, tag = "2")]
+    pub start_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The end time of the search, if done.
+    #[prost(message, optional, tag = "3")]
+    pub end_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The time when the search results expire.
+    #[prost(message, optional, tag = "4")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Progress Percentage of the search LRO, ranges from 0 to 100.
+    #[prost(int32, tag = "5")]
+    pub progress: i32,
+    /// Output only. Metadata of the data table export operation if the search
+    /// results are written to a Data Table.
+    #[prost(message, optional, tag = "6")]
+    pub datatable_export_metadata: ::core::option::Option<DataTableExportMetadata>,
+}
+/// Nested message and enum types in `SearchOperationMetadata`.
+pub mod search_operation_metadata {
+    /// State of the Search operation.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// Unspecified state.
+        Unspecified = 0,
+        /// Initial state, Search operation is running.
+        Running = 1,
+        /// Search operation completed, results are available.
+        Succeeded = 2,
+        /// Search operation failed.
+        Failed = 3,
+        /// Search operation was cancelled.
+        Cancelled = 4,
+        /// Search operation expired.
+        Expired = 5,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Running => "RUNNING",
+                Self::Succeeded => "SUCCEEDED",
+                Self::Failed => "FAILED",
+                Self::Cancelled => "CANCELLED",
+                Self::Expired => "EXPIRED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "RUNNING" => Some(Self::Running),
+                "SUCCEEDED" => Some(Self::Succeeded),
+                "FAILED" => Some(Self::Failed),
+                "CANCELLED" => Some(Self::Cancelled),
+                "EXPIRED" => Some(Self::Expired),
+                _ => None,
+            }
+        }
+    }
+}
+/// Metadata about a DataTable export operation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DataTableExportMetadata {
+    /// The name of the DataTable.
+    #[prost(string, tag = "1")]
+    pub data_table: ::prost::alloc::string::String,
+    /// Result or error of the export operation.
+    #[prost(oneof = "data_table_export_metadata::ResultMetadataOrError", tags = "2, 3")]
+    pub result_metadata_or_error: ::core::option::Option<
+        data_table_export_metadata::ResultMetadataOrError,
+    >,
+}
+/// Nested message and enum types in `DataTableExportMetadata`.
+pub mod data_table_export_metadata {
+    /// The result of the export operation.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct ResultMetadata {
+        /// The operation ID of the export operation.
+        #[prost(string, tag = "1")]
+        pub datatable_export_operation_id: ::prost::alloc::string::String,
+        /// The number of rows exported to the datatable.
+        #[prost(int32, tag = "2")]
+        pub rows_count: i32,
+    }
+    /// Result or error of the export operation.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum ResultMetadataOrError {
+        /// The error result of the export operation in case of failure.
+        #[prost(message, tag = "2")]
+        Error(super::super::super::super::rpc::Status),
+        /// Metadata about the export operation's result in case of success.
+        #[prost(message, tag = "3")]
+        ResultMetadata(ResultMetadata),
+    }
+}
+/// Metadata about a table used in a query.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TableMetadata {
+    /// The alias of the table in the query.
+    #[prost(string, tag = "1")]
+    pub table: ::prost::alloc::string::String,
+    /// The type of data source.
+    #[prost(enumeration = "table_metadata::DataSource", tag = "2")]
+    pub data_source: i32,
+    /// The index of the table in the query.
+    #[prost(int32, tag = "3")]
+    pub index: i32,
+}
+/// Nested message and enum types in `TableMetadata`.
+pub mod table_metadata {
+    /// The type of data source.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum DataSource {
+        /// Unspecified data source.
+        Unspecified = 0,
+        /// UDM events.
+        Events = 1,
+        /// Entity context.
+        EntityContext = 2,
+        /// Data tables.
+        DataTables = 3,
+        /// Detections.
+        Detections = 4,
+        /// SOAR cases.
+        SoarCase = 5,
+        /// SOAR case histories.
+        SoarCaseHistory = 6,
+    }
+    impl DataSource {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "DATA_SOURCE_UNSPECIFIED",
+                Self::Events => "EVENTS",
+                Self::EntityContext => "ENTITY_CONTEXT",
+                Self::DataTables => "DATA_TABLES",
+                Self::Detections => "DETECTIONS",
+                Self::SoarCase => "SOAR_CASE",
+                Self::SoarCaseHistory => "SOAR_CASE_HISTORY",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "DATA_SOURCE_UNSPECIFIED" => Some(Self::Unspecified),
+                "EVENTS" => Some(Self::Events),
+                "ENTITY_CONTEXT" => Some(Self::EntityContext),
+                "DATA_TABLES" => Some(Self::DataTables),
+                "DETECTIONS" => Some(Self::Detections),
+                "SOAR_CASE" => Some(Self::SoarCase),
+                "SOAR_CASE_HISTORY" => Some(Self::SoarCaseHistory),
+                _ => None,
+            }
+        }
+    }
+}
+/// Schema of the tables used in a query.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ColumnSchema {
+    /// Metadata about the tables used in the query.
+    #[prost(message, repeated, tag = "1")]
+    pub metadata: ::prost::alloc::vec::Vec<TableMetadata>,
+}
+/// List of column names for the outcome section of the query result.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ColumnNames {
+    /// List of column names.
+    #[prost(string, repeated, tag = "1")]
+    pub names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// ResultRow is a flexible collection that captures a search result row. It can
+/// currently support UDM Events, Entity Contexts, Data Tables, Join results,
+/// etc. and will support all other data sources in the future.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ResultRow {
+    /// Outcome fields for an event specified in query request.
+    #[prost(message, repeated, tag = "7")]
+    pub outcomes: ::prost::alloc::vec::Vec<ColumnType>,
+    /// A result row of the search query.
+    #[prost(oneof = "result_row::Result", tags = "1, 2, 3, 4, 5, 6")]
+    pub result: ::core::option::Option<result_row::Result>,
+}
+/// Nested message and enum types in `ResultRow`.
+pub mod result_row {
+    /// A result row of the search query.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Result {
+        /// UDM event.
+        #[prost(message, tag = "1")]
+        EventRecord(super::EventRecord),
+        /// Stats record.
+        #[prost(message, tag = "2")]
+        StatsRecord(super::StatsRecord),
+        /// Entity context graph.
+        #[prost(message, tag = "3")]
+        EntityContextRecord(super::EntityContextRecord),
+        /// Join results.
+        #[prost(message, tag = "4")]
+        JoinRecord(super::JoinRecord),
+        /// Detection.
+        #[prost(message, tag = "5")]
+        DetectionRecord(super::DetectionRecord),
+        /// Data table.
+        #[prost(message, tag = "6")]
+        DataTableRecord(super::DataTableRecord),
+    }
+}
+/// StatsRecord contains a row in the response of a stats query.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StatsRecord {
+    /// Contains all columns resulting from a stats query and one row of values.
+    #[prost(message, repeated, tag = "1")]
+    pub results: ::prost::alloc::vec::Vec<StatsColumnData>,
+}
+/// Represents a single column with a single cell in the set of columns
+/// returned as the stats query result.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StatsColumnData {
+    /// Used to store column names.
+    #[prost(string, tag = "1")]
+    pub column: ::prost::alloc::string::String,
+    /// Store the values in a single column.
+    #[prost(message, optional, tag = "2")]
+    pub values: ::core::option::Option<ColumnType>,
+}
+/// Singular vs list of values in a single column.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ColumnType {
+    /// Store single value or list of values in a column.
+    #[prost(oneof = "column_type::Type", tags = "1, 2")]
+    pub r#type: ::core::option::Option<column_type::Type>,
+}
+/// Nested message and enum types in `ColumnType`.
+pub mod column_type {
+    /// Represents a single value in the set of values returned as the query
+    /// result.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
+    pub struct ColumnValue {
+        /// Value of the column based on data type.
+        #[prost(oneof = "column_value::Value", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10")]
+        pub value: ::core::option::Option<column_value::Value>,
+    }
+    /// Nested message and enum types in `ColumnValue`.
+    pub mod column_value {
+        /// Value of the column based on data type.
+        #[allow(clippy::all)]
+        #[derive(Clone, PartialEq, ::prost::Oneof)]
+        pub enum Value {
+            /// True if the value is NULL.
+            #[prost(bool, tag = "1")]
+            NullVal(bool),
+            /// Boolean value.
+            #[prost(bool, tag = "2")]
+            BoolVal(bool),
+            /// Bytes value.
+            #[prost(bytes, tag = "3")]
+            BytesVal(::prost::alloc::vec::Vec<u8>),
+            /// Double value.
+            #[prost(double, tag = "4")]
+            DoubleVal(f64),
+            /// Integer value (signed).
+            #[prost(int64, tag = "5")]
+            Int64Val(i64),
+            /// Un-signed integer value.
+            #[prost(uint64, tag = "6")]
+            Uint64Val(u64),
+            /// String value. Enum values are returned as strings.
+            #[prost(string, tag = "7")]
+            StringVal(::prost::alloc::string::String),
+            /// Timestamp values.
+            #[prost(message, tag = "8")]
+            TimestampVal(::prost_types::Timestamp),
+            /// Date values.
+            #[prost(message, tag = "9")]
+            DateVal(super::super::super::super::super::r#type::Date),
+            /// For any proto values that are not any of the above.
+            #[prost(message, tag = "10")]
+            ProtoVal(::prost_types::Any),
+        }
+    }
+    /// Store list of values for a single column.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
+    pub struct ColumnValueList {
+        /// List of values in one cell of the column.
+        #[prost(message, repeated, tag = "1")]
+        pub values: ::prost::alloc::vec::Vec<ColumnValue>,
+    }
+    /// Store single value or list of values in a column.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Type {
+        /// Single value in a column.
+        #[prost(message, tag = "1")]
+        Value(ColumnValue),
+        /// List of values in a column e.g. IPs.
+        #[prost(message, tag = "2")]
+        List(ColumnValueList),
+    }
+}
+/// Contains a key-value pair of column name and its value. It represents a cell
+/// in the Data Table.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SearchDataTableRowCell {
+    /// The name of the column.
+    #[prost(string, tag = "1")]
+    pub column: ::prost::alloc::string::String,
+    /// The value of the column.
+    #[prost(string, tag = "2")]
+    pub value: ::prost::alloc::string::String,
+}
+/// DataTableRecord contains information about a Data table.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DataTableRecord {
+    /// The resource name of the Data table.
+    /// Format:
+    /// projects/{project_id}/locations/{location}/instances/{instances}/dataTables/{data_table}
+    #[prost(string, tag = "1")]
+    pub data_table: ::prost::alloc::string::String,
+    /// Stores information about a single row of a Data table.
+    #[prost(message, repeated, tag = "2")]
+    pub cells: ::prost::alloc::vec::Vec<SearchDataTableRowCell>,
+}
+/// EventRecord stores information about a UDM event.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EventRecord {
+    /// The UDM Event.
+    #[prost(message, optional, tag = "1")]
+    pub event: ::core::option::Option<Event>,
+    /// Raw log tokens mapped to the event. Can be used to locate the raw log entry
+    /// that generated the event.
+    #[prost(bytes = "vec", tag = "2")]
+    pub event_log_token: ::prost::alloc::vec::Vec<u8>,
+    /// If the event should be treated as an alert, the unique identifier for the
+    /// alert.
+    #[prost(int32, tag = "3")]
+    pub alert_number: i32,
+    /// Alert View specific Id. Helps create a link to Alert View.
+    #[prost(bytes = "vec", tag = "4")]
+    pub alert_view_id: ::prost::alloc::vec::Vec<u8>,
+    /// Annotations added to an event.
+    #[prost(enumeration = "event_record::Annotation", repeated, tag = "5")]
+    pub annotations: ::prost::alloc::vec::Vec<i32>,
+    /// Detections associated with an event.
+    #[prost(message, repeated, tag = "6")]
+    pub detections: ::prost::alloc::vec::Vec<super::super::super::backstory::Collection>,
+    /// User defined table name for the event in joins query.
+    #[prost(string, tag = "7")]
+    pub table: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `EventRecord`.
+pub mod event_record {
+    /// Annotation for an event.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum Annotation {
+        /// Unspecified - no annotation to display.
+        Unspecified = 0,
+        /// Event is associated with one or more alerts.
+        Alert = 1,
+    }
+    impl Annotation {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "ANNOTATION_UNSPECIFIED",
+                Self::Alert => "ANNOTATION_ALERT",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "ANNOTATION_UNSPECIFIED" => Some(Self::Unspecified),
+                "ANNOTATION_ALERT" => Some(Self::Alert),
+                _ => None,
+            }
+        }
+    }
+}
+/// EntityContextRecord stores information about a entity context graph.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EntityContextRecord {
+    /// The entity information to be retrieved with UDM ECG search.
+    #[prost(message, optional, tag = "1")]
+    pub entity: ::core::option::Option<Entity>,
+    /// Raw log tokens mapped to the event that created the entity. This is only
+    /// for entity context events.
+    #[prost(string, tag = "2")]
+    pub event_log_token: ::prost::alloc::string::String,
+    /// If the entity is timed or not.
+    #[prost(bool, tag = "3")]
+    pub timed: bool,
+    /// User defined table name for the entity in joins query.
+    #[prost(string, tag = "4")]
+    pub table: ::prost::alloc::string::String,
+}
+/// JoinRecord stores information about a join result.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct JoinRecord {
+    /// The events that are joined.
+    #[prost(message, repeated, tag = "1")]
+    pub events: ::prost::alloc::vec::Vec<EventRecord>,
+    /// The entities that are joined.
+    #[prost(message, repeated, tag = "2")]
+    pub entities: ::prost::alloc::vec::Vec<EntityContextRecord>,
+    /// The data tables that are joined.
+    #[prost(message, repeated, tag = "3")]
+    pub data_tables: ::prost::alloc::vec::Vec<DataTableRecord>,
+}
+/// DetectionRecord stores information about a detection.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DetectionRecord {
+    /// The ID of the detection.
+    #[prost(bytes = "vec", tag = "1")]
+    pub id: ::prost::alloc::vec::Vec<u8>,
+    /// The detection.
+    #[prost(message, optional, tag = "2")]
+    pub collection: ::core::option::Option<super::super::super::backstory::Collection>,
+}
+/// Specifies the dialect the Search Query is written in.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum QueryDialect {
+    /// Defaults to YL2.
+    Unspecified = 0,
+    /// YL2 query dialect.
+    Yl2 = 1,
+    /// SQL query dialect.
+    Sql = 2,
+}
+impl QueryDialect {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "QUERY_DIALECT_UNSPECIFIED",
+            Self::Yl2 => "YL2",
+            Self::Sql => "SQL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "QUERY_DIALECT_UNSPECIFIED" => Some(Self::Unspecified),
+            "YL2" => Some(Self::Yl2),
+            "SQL" => Some(Self::Sql),
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod search_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// SearchService provides methods for searching data in Chronicle.
+    #[derive(Debug, Clone)]
+    pub struct SearchServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl SearchServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> SearchServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::Body>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> SearchServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::Body>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            SearchServiceClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        /// Initiates a long-running search operation.
+        pub async fn search(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SearchRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.SearchService/Search",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.cloud.chronicle.v1.SearchService", "Search"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Retrieves results from a completed Search operation.
+        pub async fn list_searched_results(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListSearchedResultsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListSearchedResultsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.chronicle.v1.SearchService/ListSearchedResults",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.chronicle.v1.SearchService",
+                        "ListSearchedResults",
                     ),
                 );
             self.inner.unary(req, path, codec).await

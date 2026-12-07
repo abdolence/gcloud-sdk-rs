@@ -6585,6 +6585,42 @@ pub struct GetThreadReadStateRequest {
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
 }
+/// Request message for UpdateThreadReadState API.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateThreadReadStateRequest {
+    /// Required. The thread read state and fields to update.
+    ///
+    /// Only supports updating read state for the calling user.
+    ///
+    /// To refer to the calling user, set one of the following:
+    ///
+    /// * The `me` alias. For example,
+    ///   `users/me/spaces/{space}/threads/{thread}/threadReadState`.
+    ///
+    /// * Their Workspace email address. For example,
+    ///   `users/user@example.com/spaces/{space}/threads/{thread}/threadReadState`.
+    ///
+    /// * Their user id. For example,
+    ///   `users/123456789/spaces/{space}/threads/{thread}/threadReadState`.
+    ///
+    /// Format: `users/{user}/spaces/{space}/threads/{thread}/threadReadState`
+    #[prost(message, optional, tag = "1")]
+    pub thread_read_state: ::core::option::Option<ThreadReadState>,
+    /// Required. The field paths to update. Currently supported field paths:
+    ///
+    /// * `last_read_time`
+    ///
+    /// When `last_read_time` is before the latest message create time, the thread
+    /// appears as unread in the UI.
+    ///
+    /// To mark the thread as read, set `last_read_time` to a timestamp equal to or
+    /// later than the latest message create time. Future timestamps are coerced to
+    /// the current request time. Setting a negative timestamp (before
+    /// `1970-01-01T00:00:00Z`) returns an `INVALID_ARGUMENT` error.
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
 /// Generated client implementations.
 pub mod chat_service_client {
     #![allow(
@@ -8308,6 +8344,45 @@ pub mod chat_service_client {
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new("google.chat.v1.ChatService", "UpdateSpaceReadState"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Updates a user's read state within a thread, used to identify read and
+        /// unread messages. For an example, see [Update a user's thread read
+        /// state](https://developers.google.com/workspace/chat/update-thread-read-state).
+        ///
+        /// Requires [user
+        /// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+        /// with the [authorization
+        /// scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+        ///
+        /// * `https://www.googleapis.com/auth/chat.users.readstate`
+        pub async fn update_thread_read_state(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateThreadReadStateRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ThreadReadState>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.chat.v1.ChatService/UpdateThreadReadState",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.chat.v1.ChatService",
+                        "UpdateThreadReadState",
+                    ),
                 );
             self.inner.unary(req, path, codec).await
         }

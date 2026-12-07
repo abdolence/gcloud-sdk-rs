@@ -220,6 +220,546 @@ pub struct AddOns {
         super::super::super::apps::script::r#type::HttpOptions,
     >,
 }
+/// Request message to get the Chat app configuration.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetChatAppConfigRequest {
+    /// Required. Resource name of the Chat app configuration.
+    ///
+    /// Format: `projects/{project}/chatAppConfig`, where `{project}` is the Google
+    /// Cloud project number.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. The view of the ChatAppConfig to return. If unspecified, defaults
+    /// to `BASIC`.
+    #[prost(enumeration = "get_chat_app_config_request::ChatAppConfigView", tag = "2")]
+    pub view: i32,
+}
+/// Nested message and enum types in `GetChatAppConfigRequest`.
+pub mod get_chat_app_config_request {
+    /// A view that specifies which fields should be populated in the ChatAppConfig
+    /// resource.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum ChatAppConfigView {
+        /// The default or unset value. Defaults to `BASIC`.
+        Unspecified = 0,
+        /// Populates only the basic metadata about the app configuration, without
+        /// the interactive feature configuration.
+        /// This is the default value.
+        Basic = 1,
+        /// Populates all the fields including the interactive feature
+        /// configurations.
+        Full = 2,
+    }
+    impl ChatAppConfigView {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "CHAT_APP_CONFIG_VIEW_UNSPECIFIED",
+                Self::Basic => "BASIC",
+                Self::Full => "FULL",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "CHAT_APP_CONFIG_VIEW_UNSPECIFIED" => Some(Self::Unspecified),
+                "BASIC" => Some(Self::Basic),
+                "FULL" => Some(Self::Full),
+                _ => None,
+            }
+        }
+    }
+}
+/// Request message for UpdateChatAppConfig.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateChatAppConfigRequest {
+    /// Required. The app configuration to update.
+    #[prost(message, optional, tag = "1")]
+    pub chat_app_config: ::core::option::Option<ChatAppConfig>,
+    /// Optional. The list of fields to update.
+    ///
+    /// If omitted, only the fields with non-empty values in the provided Chat app
+    /// configuration are updated.
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// Represents the configuration of a Google Chat app built as a Google Workspace
+/// add-on.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ChatAppConfig {
+    /// Required. Identifier. Resource name of the Chat app configuration.
+    ///
+    /// Format: `projects/{project}/chatAppConfig`, where `{project}` is the Google
+    /// Cloud project number.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. The display name of the Chat app. Length should be between 3 and
+    /// 25 characters.
+    #[prost(string, tag = "2")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Optional. The URL for the app's avatar image. Must be an HTTPS URL that
+    /// hosts a square (aspect ratio of 1:1) PNG image. Recommended minimum size:
+    /// 256 by 256 pixels. A default app avatar will be used if not specified.
+    #[prost(string, optional, tag = "3")]
+    pub avatar_uri: ::core::option::Option<::prost::alloc::string::String>,
+    /// Required. A short description of the Chat app.
+    /// Should be between 1 and 40 characters.
+    #[prost(string, tag = "4")]
+    pub description: ::prost::alloc::string::String,
+    /// Optional. The state of the app. Defaults to `ACTIVE` if not specified.
+    #[prost(enumeration = "chat_app_config::AppState", optional, tag = "5")]
+    pub state: ::core::option::Option<i32>,
+    /// Optional. The settings for interactive features of the app. If this is not
+    /// provided, the app will be non-interactive, meaning that it can use the Chat
+    /// API, but users can't interact with the app.
+    #[prost(message, optional, tag = "6")]
+    pub interactive_feature_config: ::core::option::Option<InteractiveFeatureConfig>,
+    /// Optional. Whether to log errors to Cloud Logging. Defaults to `false` if
+    /// not specified.
+    #[prost(bool, optional, tag = "7")]
+    pub error_logging_enabled: ::core::option::Option<bool>,
+    /// Optional. The default markup syntax for messages sent or read by this Chat
+    /// app. Defaults to `MARKUP_SYNTAX_MARKDOWN` if not specified.
+    #[prost(enumeration = "chat_app_config::MarkupSyntax", optional, tag = "8")]
+    pub markup_syntax: ::core::option::Option<i32>,
+}
+/// Nested message and enum types in `ChatAppConfig`.
+pub mod chat_app_config {
+    /// The current state of the Chat app.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum AppState {
+        /// Default value. Unspecified.
+        Unspecified = 0,
+        /// Maps to LIVE in the Chat API configuration page.
+        /// The app is active, it can be found and used by people with visibility.
+        Active = 1,
+        /// The app is disabled, it can no longer be found by anyone, and nobody can
+        /// talk to the app any more.
+        Disabled = 2,
+    }
+    impl AppState {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "APP_STATE_UNSPECIFIED",
+                Self::Active => "ACTIVE",
+                Self::Disabled => "DISABLED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "APP_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "ACTIVE" => Some(Self::Active),
+                "DISABLED" => Some(Self::Disabled),
+                _ => None,
+            }
+        }
+    }
+    /// The markup syntax used to format message text for this Chat app.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum MarkupSyntax {
+        /// Default value. Unspecified. Existing Chat apps created before
+        /// `markup_syntax` was introduced have this value and use
+        /// `MARKUP_SYNTAX_CHAT` until explicitly updated.
+        Unspecified = 0,
+        /// Uses Google Chat's markup syntax.
+        /// See
+        /// <https://developers.google.com/workspace/chat/format-messages#format-texts>
+        /// for more information.
+        Chat = 1,
+        /// Uses Markdown syntax. This syntax is based on the
+        /// [CommonMark](<https://commonmark.org/help/>) specification, with additional
+        /// extensions.
+        /// See
+        /// <https://developers.google.com/workspace/chat/format-messages#format-texts>
+        /// for more information.
+        Markdown = 2,
+    }
+    impl MarkupSyntax {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "MARKUP_SYNTAX_UNSPECIFIED",
+                Self::Chat => "MARKUP_SYNTAX_CHAT",
+                Self::Markdown => "MARKUP_SYNTAX_MARKDOWN",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "MARKUP_SYNTAX_UNSPECIFIED" => Some(Self::Unspecified),
+                "MARKUP_SYNTAX_CHAT" => Some(Self::Chat),
+                "MARKUP_SYNTAX_MARKDOWN" => Some(Self::Markdown),
+                _ => None,
+            }
+        }
+    }
+}
+/// Settings for the [interactive
+/// features](<https://developers.google.com/workspace/chat/interact-users-overview>)
+/// of the app.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InteractiveFeatureConfig {
+    /// Optional. Whether the app can be added to 1:1 human DMs, group chats and
+    /// spaces. Defaults to `false` if not specified.
+    #[prost(bool, optional, tag = "1")]
+    pub supports_multiuser_spaces: ::core::option::Option<bool>,
+    /// Required. How the app receives events from Google Chat.
+    #[prost(message, optional, tag = "2")]
+    pub connection_config: ::core::option::Option<ConnectionConfig>,
+    /// Optional. Configuration for app commands.
+    #[prost(message, repeated, tag = "3")]
+    pub app_commands: ::prost::alloc::vec::Vec<AppCommand>,
+    /// Optional. Configuration for link previews.
+    #[prost(message, repeated, tag = "4")]
+    pub url_patterns: ::prost::alloc::vec::Vec<UrlPattern>,
+    /// Optional. The email addresses of users and groups in your Google Workspace
+    /// domain who can find and use the app.
+    #[prost(string, repeated, tag = "5")]
+    pub allowlisted_testing_principals: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+}
+/// How the app receives events.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConnectionConfig {
+    /// The type of connection.
+    #[prost(oneof = "connection_config::Config", tags = "1, 2, 3, 4")]
+    pub config: ::core::option::Option<connection_config::Config>,
+}
+/// Nested message and enum types in `ConnectionConfig`.
+pub mod connection_config {
+    /// The type of connection.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Config {
+        /// HTTP endpoint configuration.
+        #[prost(message, tag = "1")]
+        HttpEndpointConfig(super::HttpEndpointConfig),
+        /// Apps Script deployment configuration.
+        #[prost(message, tag = "2")]
+        AppsScriptEndpointConfig(super::AppsScriptEndpointConfig),
+        /// Pub/Sub topic configuration.
+        #[prost(message, tag = "3")]
+        CloudPubSubEndpointConfig(super::CloudPubSubEndpointConfig),
+        /// Dialogflow configuration.
+        #[prost(message, tag = "4")]
+        DialogflowEndpointConfig(super::DialogflowEndpointConfig),
+    }
+}
+/// HTTP endpoint configuration.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct HttpEndpointConfig {
+    /// The HTTP endpoint URL configuration.
+    #[prost(oneof = "http_endpoint_config::Config", tags = "1, 2")]
+    pub config: ::core::option::Option<http_endpoint_config::Config>,
+}
+/// Nested message and enum types in `HttpEndpointConfig`.
+pub mod http_endpoint_config {
+    /// The HTTP endpoint URL configuration.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Config {
+        /// Optional. The HTTPS URL to which Google Chat sends all interactive
+        /// events.
+        #[prost(string, tag = "1")]
+        CommonUrl(::prost::alloc::string::String),
+        /// Optional. Separate HTTPS URLs to which Google Chat sends each type of
+        /// interactive event.
+        #[prost(message, tag = "2")]
+        PerEventEndpointConfig(super::HttpPerEventEndpointConfig),
+    }
+}
+/// HTTP endpoint configuration for specific event types.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct HttpPerEventEndpointConfig {
+    /// Required. HTTPS URL endpoint for app command events.
+    #[prost(string, tag = "1")]
+    pub app_command_endpoint: ::prost::alloc::string::String,
+    /// Required. HTTPS URL endpoint for added to space events.
+    #[prost(string, tag = "2")]
+    pub added_to_space_endpoint: ::prost::alloc::string::String,
+    /// Required. HTTPS URL endpoint for message events.
+    #[prost(string, tag = "3")]
+    pub message_endpoint: ::prost::alloc::string::String,
+    /// Required. HTTPS URL endpoint for removed from space events.
+    #[prost(string, tag = "4")]
+    pub removed_from_space_endpoint: ::prost::alloc::string::String,
+}
+/// Apps Script endpoint configuration.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AppsScriptEndpointConfig {
+    /// Required. The Apps Script deployment ID.
+    #[prost(string, tag = "1")]
+    pub deployment_id: ::prost::alloc::string::String,
+    /// Optional. The names of the Apps Script functions that Google Chat calls
+    /// for each type of interactive event. If not specified, Chat calls the
+    /// default function for each event type.
+    #[prost(message, optional, tag = "2")]
+    pub per_event_endpoint_config: ::core::option::Option<
+        AppsScriptPerEventEndpointConfig,
+    >,
+}
+/// Apps Script endpoint configuration for specific event types.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AppsScriptPerEventEndpointConfig {
+    /// Optional. Function name for app command events. If not specified, the
+    /// default `onAppCommand` function name will be used.
+    #[prost(string, optional, tag = "1")]
+    pub app_command_endpoint: ::core::option::Option<::prost::alloc::string::String>,
+    /// Optional. Function name for added to space events. If not specified, the
+    /// default `onAddedToSpace` function name will be used.
+    #[prost(string, optional, tag = "2")]
+    pub added_to_space_endpoint: ::core::option::Option<::prost::alloc::string::String>,
+    /// Optional. Function name for message events. If not specified, the default
+    /// `onMessage` function name will be used.
+    #[prost(string, optional, tag = "3")]
+    pub message_endpoint: ::core::option::Option<::prost::alloc::string::String>,
+    /// Optional. Function name for removed from space events. If not specified,
+    /// the default `onRemovedFromSpace` function name will be used.
+    #[prost(string, optional, tag = "4")]
+    pub removed_from_space_endpoint: ::core::option::Option<
+        ::prost::alloc::string::String,
+    >,
+}
+/// Pub/Sub endpoint configuration.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CloudPubSubEndpointConfig {
+    /// Required. The Pub/Sub topic to which Google Chat publishes all interactive
+    /// events. The topic must be in the same Google Cloud project as the app, and
+    /// Chat must have permission to publish messages to the topic. For details,
+    /// see [Build a Google Chat app with
+    /// Pub/Sub](<https://developers.google.com/workspace/chat/quickstart/pub-sub#configure-chat-app>).
+    ///
+    /// Format: `projects/{project}/topics/{topic}`
+    #[prost(string, tag = "1")]
+    pub topic: ::prost::alloc::string::String,
+}
+/// Dialogflow endpoint configuration.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DialogflowEndpointConfig {
+    /// Required. The Dialogflow edition.
+    #[prost(enumeration = "dialogflow_endpoint_config::DialogflowEdition", tag = "1")]
+    pub dialogflow_edition: i32,
+    /// Optional. The Dialogflow CX agent or environment name.
+    /// Required for Dialogflow CX. Do not set for Dialogflow ES.
+    ///
+    /// Format: `projects/{project}/locations/{location}/agents/{agent}` or
+    /// `projects/{project}/locations/{location}/agents/{agent}/environments/{environment}`.
+    #[prost(string, optional, tag = "2")]
+    pub agent: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// Nested message and enum types in `DialogflowEndpointConfig`.
+pub mod dialogflow_endpoint_config {
+    /// Dialogflow edition type.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum DialogflowEdition {
+        /// Default value. Unspecified.
+        Unspecified = 0,
+        /// Dialogflow ES edition. To use this edition, a Dialogflow ES agent must
+        /// exist in the same Google Cloud project as the app. Google Chat sends all
+        /// interactive events to that agent.
+        Es = 1,
+        /// Dialogflow CX edition. To use this edition, a Dialogflow CX agent must
+        /// exist in the same Google Cloud project as the app and be specified in the
+        /// `agent` field. Google Chat sends all interactive events to that agent.
+        Cx = 2,
+    }
+    impl DialogflowEdition {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "DIALOGFLOW_EDITION_UNSPECIFIED",
+                Self::Es => "ES",
+                Self::Cx => "CX",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "DIALOGFLOW_EDITION_UNSPECIFIED" => Some(Self::Unspecified),
+                "ES" => Some(Self::Es),
+                "CX" => Some(Self::Cx),
+                _ => None,
+            }
+        }
+    }
+}
+/// Configuration for an [app
+/// command](<https://developers.google.com/workspace/chat/commands>).
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AppCommand {
+    /// Required. The type of this command.
+    #[prost(enumeration = "app_command::CommandType", tag = "1")]
+    pub command_type: i32,
+    /// Required. The ID of the command (1-1000). Must be unique within the app.
+    #[prost(int32, tag = "2")]
+    pub command_id: i32,
+    /// Optional. The name of the command. Required for SLASH_COMMAND, do not set
+    /// for other command types. Must start with a "/", e.g., "/command".
+    #[prost(string, tag = "3")]
+    pub command: ::prost::alloc::string::String,
+    /// Optional. The user-friendly display name of the command. Required for
+    /// MESSAGE_ACTION and QUICK_COMMAND, do not set for SLASH_COMMAND.
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Required. A short description of the command.
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    /// Optional. Whether this command should trigger a dialog. Defaults to
+    /// `false`, if not specified.
+    #[prost(bool, tag = "6")]
+    pub dialog_enabled: bool,
+    /// Optional. A notification to be sent to the user when they trigger the
+    /// message action. Only supported for MESSAGE_ACTION commands.
+    #[prost(string, tag = "7")]
+    pub loading_notification_message: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `AppCommand`.
+pub mod app_command {
+    /// The type of the App Command.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum CommandType {
+        /// Default value. Unspecified.
+        Unspecified = 0,
+        /// A command invoked by typing a '/' followed by the command name.
+        /// It may accept additional arguments in the message text.
+        SlashCommand = 1,
+        /// A quick command invoked from the message compose context menu.
+        /// Quick commands do not accept additional arguments.
+        QuickCommand = 2,
+        /// A command invoked from a message context menu.
+        MessageAction = 3,
+    }
+    impl CommandType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "COMMAND_TYPE_UNSPECIFIED",
+                Self::SlashCommand => "SLASH_COMMAND",
+                Self::QuickCommand => "QUICK_COMMAND",
+                Self::MessageAction => "MESSAGE_ACTION",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "COMMAND_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "SLASH_COMMAND" => Some(Self::SlashCommand),
+                "QUICK_COMMAND" => Some(Self::QuickCommand),
+                "MESSAGE_ACTION" => Some(Self::MessageAction),
+                _ => None,
+            }
+        }
+    }
+}
+/// Configuration for a [link
+/// preview](<https://developers.google.com/workspace/chat/preview-links>).
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UrlPattern {
+    /// Required. The domain to match.
+    /// Match a specific subdomain, like "subdomain.example.com", or an entire
+    /// domain by including an asterisk (*) as a leading wildcard character. For
+    /// example, "*.example.com" matches "<https://subdomain.example.com"> and
+    /// "<https://any.number.of.subdomains.example.com".>
+    #[prost(string, tag = "1")]
+    pub host_pattern: ::prost::alloc::string::String,
+    /// Optional. Path prefix appended to the host pattern. If blank, matches all
+    /// URLs in the host pattern. For example, when paired with the host pattern
+    /// "subdomain.example.com", specify "path/" to match page URLs that begin with
+    /// "<https://subdomain.example.com/path/".>
+    #[prost(string, tag = "2")]
+    pub path_prefix: ::prost::alloc::string::String,
+}
 /// Generated client implementations.
 pub mod g_suite_add_ons_client {
     #![allow(
@@ -231,34 +771,7 @@ pub mod g_suite_add_ons_client {
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
-    /// A service for managing Google Workspace add-ons deployments.
-    ///
-    /// A Google Workspace add-on is a third-party embedded component that can be
-    /// installed in Google Workspace Applications like Gmail, Calendar, Drive, and
-    /// the Google Docs, Sheets, and Slides editors. Google Workspace add-ons can
-    /// display UI cards, receive contextual information from the host application,
-    /// and perform actions in the host application (See:
-    /// https://developers.google.com/gsuite/add-ons/overview for more information).
-    ///
-    /// A Google Workspace add-on deployment resource specifies metadata about the
-    /// add-on, including a specification of the entry points in the host application
-    /// that trigger add-on executions (see:
-    /// https://developers.google.com/gsuite/add-ons/concepts/gsuite-manifests).
-    /// Add-on deployments defined via the Google Workspace add-ons API define their
-    /// entrypoints using HTTPS URLs (See:
-    /// https://developers.google.com/gsuite/add-ons/guides/alternate-runtimes),
-    ///
-    /// A Google Workspace add-on deployment can be installed in developer mode,
-    /// which allows an add-on developer to test the experience an end-user would see
-    /// when installing and running the add-on in their G Suite applications.  When
-    /// running in developer mode, more detailed error messages are exposed in the
-    /// add-on UI to aid in debugging.
-    ///
-    /// A Google Workspace add-on deployment can be published to Google Workspace
-    /// Marketplace, which allows other Google Workspace users to discover and
-    /// install the add-on.  See:
-    /// https://developers.google.com/gsuite/add-ons/how-tos/publish-add-on-overview
-    /// for details.
+    /// A service for managing Google Workspace add-ons.
     #[derive(Debug, Clone)]
     pub struct GSuiteAddOnsClient<T> {
         inner: tonic::client::Grpc<T>,
@@ -585,6 +1098,72 @@ pub mod g_suite_add_ons_client {
                     GrpcMethod::new(
                         "google.cloud.gsuiteaddons.v1.GSuiteAddOns",
                         "GetInstallStatus",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets the Chat app configuration of a project. Only Chat apps built as
+        /// Google Workspace add-ons are supported. Each Google Cloud project has
+        /// exactly one Chat app configuration.
+        ///
+        /// Requires authenticating and authorizing with user credentials and the
+        /// `gsuiteaddons.chatAppConfigs.get` and `chat.bots.get` IAM permissions on
+        /// the project.
+        pub async fn get_chat_app_config(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetChatAppConfigRequest>,
+        ) -> std::result::Result<tonic::Response<super::ChatAppConfig>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.gsuiteaddons.v1.GSuiteAddOns/GetChatAppConfig",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.gsuiteaddons.v1.GSuiteAddOns",
+                        "GetChatAppConfig",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Updates the Chat app configuration of a project. Only Chat apps built as
+        /// Google Workspace add-ons are supported. Each Google Cloud project has
+        /// exactly one Chat app configuration.
+        ///
+        /// Requires authenticating and authorizing with user credentials and the
+        /// `gsuiteaddons.chatAppConfigs.update`, `chat.bots.update` and
+        /// `chat.bots.get` IAM permissions on the project.
+        pub async fn update_chat_app_config(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateChatAppConfigRequest>,
+        ) -> std::result::Result<tonic::Response<super::ChatAppConfig>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.gsuiteaddons.v1.GSuiteAddOns/UpdateChatAppConfig",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.gsuiteaddons.v1.GSuiteAddOns",
+                        "UpdateChatAppConfig",
                     ),
                 );
             self.inner.unary(req, path, codec).await

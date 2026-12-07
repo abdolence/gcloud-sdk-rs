@@ -603,7 +603,7 @@ pub mod dataset_config {
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct SourceFolders {
         /// Optional. The list of folder numbers to include in the dataset.
-        #[prost(int64, repeated, packed = "false", tag = "1")]
+        #[prost(int64, repeated, tag = "1")]
         pub folder_numbers: ::prost::alloc::vec::Vec<i64>,
     }
     /// Collection of Cloud Storage locations.
@@ -707,7 +707,7 @@ pub mod dataset_config {
         pub outside_org_error_count: ::core::option::Option<i64>,
         /// Optional. Subset of project numbers which are not in the same
         /// organization.
-        #[prost(int64, repeated, packed = "false", tag = "3")]
+        #[prost(int64, repeated, tag = "3")]
         pub outside_org_project_numbers: ::prost::alloc::vec::Vec<i64>,
         /// Optional. Count of projects that are not subscribed to Storage
         /// Intelligence.
@@ -717,7 +717,7 @@ pub mod dataset_config {
         /// Optional. Subset of project numbers that are not subscribed to Storage
         /// Intelligence.
         #[deprecated]
-        #[prost(int64, repeated, packed = "false", tag = "8")]
+        #[prost(int64, repeated, tag = "8")]
         pub non_management_hub_entitled_project_numbers: ::prost::alloc::vec::Vec<i64>,
         /// Optional. Count of projects that are not subscribed to Storage
         /// Intelligence.
@@ -725,7 +725,7 @@ pub mod dataset_config {
         pub non_storage_intelligence_entitled_error_count: ::core::option::Option<i64>,
         /// Optional. Subset of project numbers that are not subscribed to Storage
         /// Intelligence.
-        #[prost(int64, repeated, packed = "false", tag = "10")]
+        #[prost(int64, repeated, tag = "10")]
         pub non_storage_intelligence_entitled_project_numbers: ::prost::alloc::vec::Vec<
             i64,
         >,

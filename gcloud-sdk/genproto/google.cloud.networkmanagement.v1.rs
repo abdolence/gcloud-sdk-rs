@@ -175,8 +175,8 @@ pub mod step {
         /// Forwarding state: for packets originating from a serverless endpoint
         /// forwarded through Direct VPC egress.
         DirectVpcEgressConnection = 35,
-        /// Forwarding state: for packets originating from a serverless endpoint
-        /// forwarded through public (external) connectivity.
+        /// Forwarding state: for packets originating from a serverless
+        /// endpoint forwarded through public (external) connectivity.
         ServerlessExternalConnection = 36,
         /// Forwarding state: Layer 7 packet inspection by the firewall endpoint
         /// based on the configured security profile group.
@@ -499,13 +499,15 @@ pub struct InstanceInfo {
     /// Name of a Compute Engine instance.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Compute Engine instance.
+    /// URI of a Compute Engine instance in format
+    /// "projects/{project}/zones/{zone}/instances/{instance}"
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Name of the network interface of a Compute Engine instance.
     #[prost(string, tag = "3")]
     pub interface: ::prost::alloc::string::String,
-    /// URI of a Compute Engine network.
+    /// URI of a Compute Engine network in format
+    /// "projects/{project}/global/networks/{network}"
     #[prost(string, tag = "4")]
     pub network_uri: ::prost::alloc::string::String,
     /// Internal IP address of the network interface.
@@ -521,7 +523,9 @@ pub struct InstanceInfo {
     #[deprecated]
     #[prost(string, tag = "8")]
     pub service_account: ::prost::alloc::string::String,
-    /// URI of the PSC network attachment the NIC is attached to (if relevant).
+    /// URI of the PSC network attachment the NIC is attached to (if relevant) in
+    /// format
+    /// "projects/{project}/regions/{region}/networkAttachments/{network_attachment}"
     #[prost(string, tag = "9")]
     pub psc_network_attachment_uri: ::prost::alloc::string::String,
     /// Indicates whether the Compute Engine instance is running.
@@ -588,10 +592,12 @@ pub struct NetworkInfo {
     /// Name of a Compute Engine network.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Compute Engine network.
+    /// URI of a Compute Engine network in format
+    /// "projects/{project}/global/networks/{network}"
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
-    /// URI of the subnet matching the source IP address of the test.
+    /// URI of the subnet matching the source IP address of the test in format
+    /// "projects/{project}/regions/{region}/subnetworks/{subnetwork}"
     #[prost(string, tag = "5")]
     pub matched_subnet_uri: ::prost::alloc::string::String,
     /// The IP range of the subnet matching the source IP address of the test.
@@ -610,8 +616,9 @@ pub struct FirewallInfo {
     /// firewall policy rules.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// The URI of the firewall rule. This field is not applicable to implied
-    /// VPC firewall rules.
+    /// The URI of the firewall rule in format
+    /// "projects/{project}/global/firewalls/{firewall}". This field is not
+    /// applicable to implied VPC firewall rules.
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Possible values: INGRESS, EGRESS
@@ -623,7 +630,8 @@ pub struct FirewallInfo {
     /// The priority of the firewall rule.
     #[prost(int32, tag = "5")]
     pub priority: i32,
-    /// The URI of the VPC network that the firewall rule is associated with.
+    /// The URI of the VPC network that the firewall rule is associated with in
+    /// format "projects/{project}/global/networks/{network}".
     /// This field is not applicable to hierarchical firewall policy rules.
     #[prost(string, tag = "6")]
     pub network_uri: ::prost::alloc::string::String,
@@ -644,6 +652,13 @@ pub struct FirewallInfo {
     /// The URI of the firewall policy that this rule is associated with.
     /// This field is not applicable to VPC firewall rules and implied VPC firewall
     /// rules.
+    /// Format:
+    ///
+    /// * `locations/global/firewallPolicies/{policy_id}` (hierarchical policy)
+    /// * `projects/{project_id}/global/firewallPolicies/{policy_id}` (global
+    ///   network firewall policy)
+    /// * `projects/{project_id}/regions/{region}/firewallPolicies/{policy_id}`
+    ///   (regional network firewall policy)
     #[prost(string, tag = "11")]
     pub policy_uri: ::prost::alloc::string::String,
     /// The firewall rule's type.
@@ -846,8 +861,9 @@ pub struct RouteInfo {
     /// Name of a route.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a route. SUBNET, STATIC, PEERING_SUBNET (only for peering network)
-    /// and POLICY_BASED routes only.
+    /// URI of a route in format
+    /// "projects/{project}/global/routes/{route}". SUBNET, STATIC,
+    /// PEERING_SUBNET (only for peering network) and POLICY_BASED routes only.
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Region of the route. DYNAMIC, PEERING_DYNAMIC, POLICY_BASED and ADVERTISED
@@ -866,7 +882,8 @@ pub struct RouteInfo {
     #[deprecated]
     #[prost(string, tag = "4")]
     pub next_hop: ::prost::alloc::string::String,
-    /// URI of a VPC network where route is located.
+    /// URI of a VPC network where route is located in format
+    /// "projects/{project}/global/networks/{network}".
     #[prost(string, tag = "5")]
     pub network_uri: ::prost::alloc::string::String,
     /// Priority of the route.
@@ -887,16 +904,21 @@ pub struct RouteInfo {
     /// Protocols of the route. POLICY_BASED routes only.
     #[prost(string, repeated, tag = "13")]
     pub protocols: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// URI of the NCC Hub the route is advertised by. PEERING_SUBNET and
+    /// URI of the NCC Hub the route is advertised by in format
+    /// "projects/{project}/locations/global/hubs/{hub}". PEERING_SUBNET and
     /// PEERING_DYNAMIC routes that are advertised by NCC Hub only.
     #[prost(string, optional, tag = "15")]
     pub ncc_hub_uri: ::core::option::Option<::prost::alloc::string::String>,
-    /// URI of the destination NCC Spoke. PEERING_SUBNET and PEERING_DYNAMIC routes
-    /// that are advertised by NCC Hub only.
+    /// URI of the destination NCC Spoke in format
+    /// "projects/{project}/locations/{location}/spokes/{spoke}" (regional) or
+    /// "projects/{project}/locations/global/spokes/{spoke}" (global).
+    /// PEERING_SUBNET and PEERING_DYNAMIC routes that are advertised by NCC Hub
+    /// only.
     #[prost(string, optional, tag = "16")]
     pub ncc_spoke_uri: ::core::option::Option<::prost::alloc::string::String>,
     /// For ADVERTISED dynamic routes, the URI of the Cloud Router that advertised
-    /// the corresponding IP prefix.
+    /// the corresponding IP prefix in format
+    /// "projects/{project}/regions/{region}/routers/{router}".
     #[prost(string, optional, tag = "17")]
     pub advertised_route_source_router_uri: ::core::option::Option<
         ::prost::alloc::string::String,
@@ -914,11 +936,13 @@ pub struct RouteInfo {
     /// URI of the next hop resource.
     #[prost(string, tag = "20")]
     pub next_hop_uri: ::prost::alloc::string::String,
-    /// URI of a VPC network where the next hop resource is located.
+    /// URI of a VPC network where the next hop resource is located in format
+    /// "projects/{project}/global/networks/{network}".
     #[prost(string, tag = "21")]
     pub next_hop_network_uri: ::prost::alloc::string::String,
     /// For PEERING_SUBNET and PEERING_STATIC routes, the URI of the originating
     /// SUBNET/STATIC route.
+    /// Format: `projects/{project_id}/global/routes/{route_id}`
     #[prost(string, tag = "22")]
     pub originating_route_uri: ::prost::alloc::string::String,
     /// For PEERING_SUBNET, PEERING_STATIC and PEERING_DYNAMIC routes, the name of
@@ -927,6 +951,8 @@ pub struct RouteInfo {
     pub originating_route_display_name: ::prost::alloc::string::String,
     /// For PEERING_SUBNET and PEERING_DYNAMIC routes that are advertised by NCC
     /// Hub, the URI of the corresponding route in NCC Hub's routing table.
+    /// Format:
+    /// `projects/{project_id}/locations/global/hubs/{hub_id}/routeTables/{route_table_id}/routes/{route_id}`
     #[prost(string, tag = "24")]
     pub ncc_hub_route_uri: ::prost::alloc::string::String,
 }
@@ -1246,7 +1272,10 @@ pub struct ForwardingRuleInfo {
     /// Name of the forwarding rule.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of the forwarding rule.
+    /// URI of the forwarding rule in format
+    /// "projects/{project}/global/forwardingRules/{forwarding_rule}" (global) or
+    /// "projects/{project}/regions/{region}/forwardingRules/{forwarding_rule}"
+    /// (regional).
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Protocol defined in the forwarding rule that matches the packet.
@@ -1261,7 +1290,8 @@ pub struct ForwardingRuleInfo {
     /// Target type of the forwarding rule.
     #[prost(string, tag = "5")]
     pub target: ::prost::alloc::string::String,
-    /// Network URI.
+    /// URI of a VPC network where the forwarding rule is located in format
+    /// "projects/{project}/global/networks/{network}".
     #[prost(string, tag = "7")]
     pub network_uri: ::prost::alloc::string::String,
     /// Region of the forwarding rule. Set only for regional forwarding rules.
@@ -1272,7 +1302,8 @@ pub struct ForwardingRuleInfo {
     #[prost(string, tag = "9")]
     pub load_balancer_name: ::prost::alloc::string::String,
     /// URI of the PSC service attachment this forwarding rule targets (if
-    /// applicable).
+    /// applicable) in format
+    /// "projects/{project}/regions/{region}/serviceAttachments/{service_attachment}".
     #[prost(string, tag = "10")]
     pub psc_service_attachment_uri: ::prost::alloc::string::String,
     /// PSC Google API target this forwarding rule targets (if applicable).
@@ -1298,7 +1329,13 @@ pub struct LoadBalancerInfo {
     /// Type of load balancer's backend configuration.
     #[prost(enumeration = "load_balancer_info::BackendType", tag = "4")]
     pub backend_type: i32,
-    /// Backend configuration URI.
+    /// URI of the backend associated with the load balancer.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/regions/{region}/backendServices/{backend_service_id}`
+    /// * `projects/{project_id}/global/backendServices/{backend_service_id}`
+    /// * `projects/{project_id}/regions/{region}/targetPools/{target_pool_id}`
+    /// * `projects/{project_id}/zones/{zone}/targetInstances/{target_instance_id}`
     #[prost(string, tag = "5")]
     pub backend_uri: ::prost::alloc::string::String,
 }
@@ -1416,7 +1453,16 @@ pub struct LoadBalancerBackend {
     /// Name of a Compute Engine instance or network endpoint.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Compute Engine instance or network endpoint.
+    /// URI of the backend instance or network endpoint.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/zones/{zone}/instances/{instance_id}` (instance)
+    /// * `projects/{project_id}/zones/{zone}/networkEndpointGroups/{neg_id}`
+    ///   (zonal NEG)
+    /// * `projects/{project_id}/regions/{region}/networkEndpointGroups/{neg_id}`
+    ///   (regional NEG)
+    /// * `projects/{project_id}/global/networkEndpointGroups/{neg_id}` (global
+    ///   NEG)
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// State of the health check firewall configuration.
@@ -1492,7 +1538,9 @@ pub struct HybridSubnetInfo {
     /// Name of a hybrid subnet.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a hybrid subnet.
+    /// URI of the hybrid subnet.
+    /// Format:
+    /// `projects/{project_id}/regions/{region}/subnetworks/{subnetwork_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Name of a Google Cloud region where the hybrid subnet is configured.
@@ -1506,18 +1554,25 @@ pub struct VpnGatewayInfo {
     /// Name of a VPN gateway.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a VPN gateway.
+    /// URI of the VPN gateway.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/regions/{region}/vpnGateways/{vpn_gateway_id}` (HA
+    ///   VPN gateway)
+    /// * `projects/{project_id}/regions/{region}/targetVpnGateways/{target_vpn_gateway_id}` (Classic VPN gateway)
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
-    /// URI of a Compute Engine network where the VPN gateway is configured.
+    /// URI of the VPC network where the VPN gateway is configured.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "3")]
     pub network_uri: ::prost::alloc::string::String,
     /// IP address of the VPN gateway.
     #[prost(string, tag = "4")]
     pub ip_address: ::prost::alloc::string::String,
-    /// A VPN tunnel that is associated with this VPN gateway.
+    /// URI of the VPN tunnel associated with the VPN gateway.
     /// There may be multiple VPN tunnels configured on a VPN gateway, and only
     /// the one relevant to the test is displayed.
+    /// Format: `projects/{project_id}/regions/{region}/vpnTunnels/{vpn_tunnel_id}`
     #[prost(string, tag = "5")]
     pub vpn_tunnel_uri: ::prost::alloc::string::String,
     /// Name of a Google Cloud region where this VPN gateway is configured.
@@ -1531,13 +1586,25 @@ pub struct VpnTunnelInfo {
     /// Name of a VPN tunnel.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a VPN tunnel.
+    /// URI of the VPN tunnel.
+    /// Format: `projects/{project_id}/regions/{region}/vpnTunnels/{vpn_tunnel_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// URI of the VPN gateway at local end of the tunnel.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/regions/{region}/vpnGateways/{vpn_gateway_id}` (HA
+    ///   VPN gateway)
+    /// * `projects/{project_id}/regions/{region}/targetVpnGateways/{target_vpn_gateway_id}` (Classic VPN gateway)
     #[prost(string, tag = "3")]
     pub source_gateway: ::prost::alloc::string::String,
     /// URI of a VPN gateway at remote end of the tunnel.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/regions/{region}/vpnGateways/{vpn_gateway_id}`
+    ///   (GCP HA VPN gateway)
+    /// * `projects/{project_id}/global/peerVpnGateways/{peer_vpn_gateway_id}` (GCP
+    ///   peer VPN gateway)
     #[prost(string, tag = "4")]
     pub remote_gateway: ::prost::alloc::string::String,
     /// Remote VPN gateway's IP address.
@@ -1546,7 +1613,8 @@ pub struct VpnTunnelInfo {
     /// Local VPN gateway's IP address.
     #[prost(string, tag = "6")]
     pub source_gateway_ip: ::prost::alloc::string::String,
-    /// URI of a Compute Engine network where the VPN tunnel is configured.
+    /// URI of the VPC network where the VPN tunnel is configured.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "7")]
     pub network_uri: ::prost::alloc::string::String,
     /// Name of a Google Cloud region where this VPN tunnel is configured.
@@ -1615,11 +1683,13 @@ pub struct InterconnectAttachmentInfo {
     /// Name of an Interconnect attachment.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of an Interconnect attachment.
+    /// URI of the Interconnect attachment.
+    /// Format:
+    /// `projects/{project_id}/regions/{region}/interconnectAttachments/{attachment_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
-    /// URI of the Interconnect where the Interconnect attachment is
-    /// configured.
+    /// URI of the Interconnect.
+    /// Format: `projects/{project_id}/global/interconnects/{interconnect_id}`
     #[prost(string, tag = "3")]
     pub interconnect_uri: ::prost::alloc::string::String,
     /// Name of a Google Cloud region where the Interconnect attachment is
@@ -1627,6 +1697,7 @@ pub struct InterconnectAttachmentInfo {
     #[prost(string, tag = "4")]
     pub region: ::prost::alloc::string::String,
     /// URI of the Cloud Router to be used for dynamic routing.
+    /// Format: `projects/{project_id}/regions/{region}/routers/{router_id}`
     #[prost(string, tag = "5")]
     pub cloud_router_uri: ::prost::alloc::string::String,
     /// The type of interconnect attachment this is.
@@ -1713,9 +1784,11 @@ pub struct EndpointInfo {
     #[prost(int32, tag = "5")]
     pub destination_port: i32,
     /// URI of the network where this packet originates from.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "6")]
     pub source_network_uri: ::prost::alloc::string::String,
     /// URI of the network where this packet is sent to.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "7")]
     pub destination_network_uri: ::prost::alloc::string::String,
     /// URI of the source telemetry agent this packet originates from.
@@ -1730,6 +1803,10 @@ pub struct DeliverInfo {
     #[prost(enumeration = "deliver_info::Target", tag = "1")]
     pub target: i32,
     /// URI of the resource that the packet is delivered to.
+    /// For example:
+    ///
+    /// * `"projects/{project}/zones/{zone}/instances/{instance}"`
+    /// * `"projects/{project}/regions/{region}/networkEndpointGroups/{network_endpoint_group}"`
     #[prost(string, tag = "2")]
     pub resource_uri: ::prost::alloc::string::String,
     /// IP address of the target (if applicable).
@@ -1952,6 +2029,12 @@ pub struct ForwardInfo {
     #[prost(enumeration = "forward_info::Target", tag = "1")]
     pub target: i32,
     /// URI of the resource that the packet is forwarded to.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/global/networks/{network_id}` (VPC peering
+    ///   network)
+    /// * `projects/{project_id}/regions/{region}/vpnGateways/{vpn_gateway_id}`
+    ///   (VPN gateway)
     #[prost(string, tag = "2")]
     pub resource_uri: ::prost::alloc::string::String,
     /// IP address of the target (if applicable).
@@ -2051,6 +2134,11 @@ pub struct AbortInfo {
     #[prost(enumeration = "abort_info::Cause", tag = "1")]
     pub cause: i32,
     /// URI of the resource that caused the abort.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/global/networks/{network_id}` (VPC network)
+    /// * `projects/{project_id}/zones/{zone}/instances/{instance_id}` (VM
+    ///   instance)
     #[prost(string, tag = "2")]
     pub resource_uri: ::prost::alloc::string::String,
     /// IP address that caused the abort.
@@ -2418,6 +2506,10 @@ pub struct DropInfo {
     #[prost(enumeration = "drop_info::Cause", tag = "1")]
     pub cause: i32,
     /// URI of the resource that caused the drop.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/global/firewalls/{firewall_id}` (firewall rule)
+    /// * `projects/{project_id}/global/routes/{route_id}` (route)
     #[prost(string, tag = "2")]
     pub resource_uri: ::prost::alloc::string::String,
     /// Source IP address of the dropped packet (if relevant).
@@ -3267,10 +3359,17 @@ pub mod drop_info {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GkeMasterInfo {
-    /// URI of a GKE cluster.
+    /// URI of the GKE cluster.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/locations/{location}/clusters/{cluster_id}`
+    ///   (regional cluster)
+    /// * `projects/{project_id}/zones/{zone}/clusters/{cluster_id}` (zonal
+    ///   cluster)
     #[prost(string, tag = "2")]
     pub cluster_uri: ::prost::alloc::string::String,
-    /// URI of a GKE cluster network.
+    /// URI of the GKE cluster network.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "4")]
     pub cluster_network_uri: ::prost::alloc::string::String,
     /// Internal IP address of a GKE cluster control plane.
@@ -3300,6 +3399,7 @@ pub struct GkePodInfo {
     #[prost(string, tag = "2")]
     pub ip_address: ::prost::alloc::string::String,
     /// URI of the network containing the GKE Pod.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "3")]
     pub network_uri: ::prost::alloc::string::String,
 }
@@ -3514,11 +3614,12 @@ pub struct CloudSqlInstanceInfo {
     /// Name of a Cloud SQL instance.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Cloud SQL instance.
+    /// URI of a Cloud SQL instance in format
+    /// "projects/{project}/instances/{instance}"
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// URI of a Cloud SQL instance network or empty string if the instance does
-    /// not have one.
+    /// not have one. In format "projects/{project}/global/networks/{network}".
     #[prost(string, tag = "4")]
     pub network_uri: ::prost::alloc::string::String,
     /// Internal IP address of a Cloud SQL instance.
@@ -3538,10 +3639,12 @@ pub struct RedisInstanceInfo {
     /// Name of a Cloud Redis Instance.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Cloud Redis Instance.
+    /// URI of a Cloud Redis Instance in format
+    /// "projects/{project}/locations/{location}/instances/{instance}"
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
-    /// URI of a Cloud Redis Instance network.
+    /// URI of a Cloud Redis Instance network in format
+    /// "projects/{project}/global/networks/{network}".
     #[prost(string, tag = "3")]
     pub network_uri: ::prost::alloc::string::String,
     /// Primary endpoint IP address of a Cloud Redis Instance.
@@ -3587,7 +3690,9 @@ pub struct CloudFunctionInfo {
     /// Name of a Cloud Function.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Cloud Function.
+    /// URI of the Cloud Function.
+    /// Format:
+    /// `projects/{project_id}/locations/{location}/functions/{function_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Location in which the Cloud Function is deployed.
@@ -3604,13 +3709,17 @@ pub struct CloudRunRevisionInfo {
     /// Name of a Cloud Run revision.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Cloud Run revision.
+    /// URI of the Cloud Run revision.
+    /// Format:
+    /// `projects/{project_id}/locations/{location}/revisions/{revision_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Location in which this revision is deployed.
     #[prost(string, tag = "4")]
     pub location: ::prost::alloc::string::String,
     /// URI of Cloud Run service this revision belongs to.
+    /// Format: `projects/{project_id}/locations/{location}/services/{service_id}`
+    /// Mutually exclusive with `worker_pool_uri`.
     #[prost(string, tag = "5")]
     pub service_uri: ::prost::alloc::string::String,
 }
@@ -3621,7 +3730,8 @@ pub struct CloudRunJobInfo {
     /// Name of a Cloud Run job.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Cloud Run job.
+    /// URI of the Cloud Run job.
+    /// Format: `projects/{project_id}/locations/{location}/jobs/{job_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Location in which this job is deployed.
@@ -3635,7 +3745,8 @@ pub struct AppEngineVersionInfo {
     /// Name of an App Engine version.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of an App Engine version.
+    /// URI of the App Engine version.
+    /// Format: `apps/{app_id}/services/{service_id}/versions/{version_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Runtime of the App Engine version.
@@ -3653,6 +3764,8 @@ pub struct VpcConnectorInfo {
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
     /// URI of a VPC connector.
+    /// Format:
+    /// `projects/{project_id}/locations/{location}/connectors/{connector_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Location in which the VPC connector is deployed.
@@ -3664,10 +3777,13 @@ pub struct VpcConnectorInfo {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DirectVpcEgressConnectionInfo {
-    /// URI of direct access network.
+    /// URI of the VPC network for direct egress.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "1")]
     pub network_uri: ::prost::alloc::string::String,
-    /// URI of direct access subnetwork.
+    /// URI of the subnetwork for direct egress.
+    /// Format:
+    /// `projects/{project_id}/regions/{region}/subnetworks/{subnetwork_id}`
     #[prost(string, tag = "2")]
     pub subnetwork_uri: ::prost::alloc::string::String,
     /// Selected IP range.
@@ -3698,7 +3814,8 @@ pub struct NatInfo {
     /// IP protocol in string format, for example: "TCP", "UDP", "ICMP".
     #[prost(string, tag = "2")]
     pub protocol: ::prost::alloc::string::String,
-    /// URI of the network where NAT translation takes place.
+    /// URI of the VPC network where NAT translation takes place.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "3")]
     pub network_uri: ::prost::alloc::string::String,
     /// Source IP address before NAT translation.
@@ -3727,7 +3844,8 @@ pub struct NatInfo {
     /// UDP.
     #[prost(int32, tag = "11")]
     pub new_destination_port: i32,
-    /// Uri of the Cloud Router. Only valid when type is CLOUD_NAT.
+    /// URI of the Cloud Router. Only valid when type is CLOUD_NAT.
+    /// Format: `projects/{project_id}/regions/{region}/routers/{router_id}`
     #[prost(string, tag = "12")]
     pub router_uri: ::prost::alloc::string::String,
     /// The name of Cloud NAT Gateway. Only valid when type is CLOUD_NAT.
@@ -3886,10 +4004,13 @@ pub struct ProxyConnectionInfo {
     /// UDP.
     #[prost(int32, tag = "9")]
     pub new_destination_port: i32,
-    /// Uri of proxy subnet.
+    /// URI of the proxy subnet.
+    /// Format:
+    /// `projects/{project_id}/regions/{region}/subnetworks/{subnetwork_id}`
     #[prost(string, tag = "10")]
     pub subnet_uri: ::prost::alloc::string::String,
-    /// URI of the network where connection is proxied.
+    /// URI of the VPC network where connection is proxied.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "11")]
     pub network_uri: ::prost::alloc::string::String,
 }
@@ -3902,30 +4023,52 @@ pub struct LoadBalancerBackendInfo {
     /// endpoint group backends.
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
-    /// URI of the backend instance (if applicable). Populated for instance group
-    /// backends, and zonal NEG backends.
+    /// URI of the backend instance (if applicable) in format
+    /// "projects/{project}/zones/{zone}/instances/{instance}". Populated for
+    /// instance group backends, and zonal NEG backends.
     #[prost(string, tag = "2")]
     pub instance_uri: ::prost::alloc::string::String,
-    /// URI of the backend service this backend belongs to (if applicable).
+    /// URI of the backend service this backend belongs to (if applicable) in
+    /// format
+    /// "projects/{project}/regions/{region}/backendServices/{backend_service}"
+    /// (regional) or "projects/{project}/global/backendServices/{backend_service}"
+    /// (global).
     #[prost(string, tag = "3")]
     pub backend_service_uri: ::prost::alloc::string::String,
-    /// URI of the instance group this backend belongs to (if applicable).
+    /// URI of the instance group this backend belongs to (if applicable) in
+    /// format "projects/{project}/zones/{zone}/instanceGroups/{instance_group}".
     #[prost(string, tag = "4")]
     pub instance_group_uri: ::prost::alloc::string::String,
-    /// URI of the network endpoint group this backend belongs to (if applicable).
+    /// URI of the network endpoint group this backend belongs to (if applicable)
+    /// Format:
+    ///
+    /// * `projects/{project_id}/zones/{zone}/networkEndpointGroups/{neg_id}`
+    ///   (zonal NEG)
+    /// * `projects/{project_id}/regions/{region}/networkEndpointGroups/{neg_id}`
+    ///   (regional NEG)
+    /// * `projects/{project_id}/global/networkEndpointGroups/{neg_id}` (global
+    ///   NEG)
     #[prost(string, tag = "5")]
     pub network_endpoint_group_uri: ::prost::alloc::string::String,
-    /// URI of the backend bucket this backend targets (if applicable).
+    /// URI of the backend bucket this backend targets (if applicable) in format
+    /// "projects/{project}/global/backendBuckets/{backend_bucket}".
     #[prost(string, tag = "8")]
     pub backend_bucket_uri: ::prost::alloc::string::String,
     /// URI of the PSC service attachment this PSC NEG backend targets (if
-    /// applicable).
+    /// applicable) in format
+    /// "projects/{project}/regions/{region}/serviceAttachments/{service_attachment}".
     #[prost(string, tag = "9")]
     pub psc_service_attachment_uri: ::prost::alloc::string::String,
     /// PSC Google API target this PSC NEG backend targets (if applicable).
     #[prost(string, tag = "10")]
     pub psc_google_api_target: ::prost::alloc::string::String,
     /// URI of the health check attached to this backend (if applicable).
+    /// Format:
+    ///
+    /// * `projects/{project_id}/global/healthChecks/{health_check_id}`
+    /// * `projects/{project_id}/regions/{region}/healthChecks/{health_check_id}`
+    /// * `projects/{project_id}/global/httpHealthChecks/{health_check_id}`
+    ///   (legacy)
     #[prost(string, tag = "6")]
     pub health_check_uri: ::prost::alloc::string::String,
     /// Output only. Health check firewalls configuration state for the backend.
@@ -4020,7 +4163,8 @@ pub struct StorageBucketInfo {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ServerlessNegInfo {
-    /// URI of the serverless network endpoint group.
+    /// URI of the serverless network endpoint group in format
+    /// "projects/{project}/regions/{region}/networkEndpointGroups/{network_endpoint_group}".
     #[prost(string, tag = "1")]
     pub neg_uri: ::prost::alloc::string::String,
 }
@@ -4031,6 +4175,8 @@ pub struct ServerlessNegInfo {
 pub struct NgfwPacketInspectionInfo {
     /// URI of the security profile group associated with this firewall packet
     /// inspection.
+    /// Format:
+    /// `organizations/{organization_id}/locations/global/securityProfileGroups/{security_profile_group_id}`
     #[prost(string, tag = "1")]
     pub security_profile_group_uri: ::prost::alloc::string::String,
 }

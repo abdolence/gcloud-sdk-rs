@@ -2386,7 +2386,7 @@ pub struct SearchVehiclesRequest {
     /// Required. Represents the type of proposed trip. Must include exactly one
     /// type. `UNKNOWN_TRIP_TYPE` is not allowed. Restricts the search to only
     /// those vehicles that can support that trip type.
-    #[prost(enumeration = "TripType", repeated, packed = "false", tag = "9")]
+    #[prost(enumeration = "TripType", repeated, tag = "9")]
     pub trip_types: ::prost::alloc::vec::Vec<i32>,
     /// Restricts the search to only those vehicles that have sent location updates
     /// to Fleet Engine within the specified duration. Stationary vehicles still
@@ -2667,12 +2667,7 @@ pub struct ListVehiclesRequest {
     pub maximum_staleness: ::core::option::Option<::prost_types::Duration>,
     /// Required. Restricts the response to vehicles with one of the specified type
     /// categories. `UNKNOWN` is not allowed.
-    #[prost(
-        enumeration = "vehicle::vehicle_type::Category",
-        repeated,
-        packed = "false",
-        tag = "9"
-    )]
+    #[prost(enumeration = "vehicle::vehicle_type::Category", repeated, tag = "9")]
     pub vehicle_type_categories: ::prost::alloc::vec::Vec<i32>,
     /// Callers can form complex logical operations using any combination of the
     /// `required_attributes`, `required_one_of_attributes`, and

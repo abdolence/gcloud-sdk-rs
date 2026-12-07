@@ -703,12 +703,7 @@ pub struct Suggestion {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SurfaceCapabilities {
     /// Required. The capabilities of the surface making a request to the Action.
-    #[prost(
-        enumeration = "surface_capabilities::Capability",
-        repeated,
-        packed = "false",
-        tag = "1"
-    )]
+    #[prost(enumeration = "surface_capabilities::Capability", repeated, tag = "1")]
     pub capabilities: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `SurfaceCapabilities`.

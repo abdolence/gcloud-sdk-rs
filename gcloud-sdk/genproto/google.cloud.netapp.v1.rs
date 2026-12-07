@@ -1066,10 +1066,10 @@ pub struct UpdateBackupVaultRequest {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LocationMetadata {
     /// Output only. Supported service levels in a location.
-    #[prost(enumeration = "ServiceLevel", repeated, packed = "false", tag = "1")]
+    #[prost(enumeration = "ServiceLevel", repeated, tag = "1")]
     pub supported_service_levels: ::prost::alloc::vec::Vec<i32>,
     /// Output only. Supported flex performance in a location.
-    #[prost(enumeration = "FlexPerformance", repeated, packed = "false", tag = "2")]
+    #[prost(enumeration = "FlexPerformance", repeated, tag = "2")]
     pub supported_flex_performance: ::prost::alloc::vec::Vec<i32>,
     /// Output only. Indicates if the location has VCP support.
     #[prost(bool, tag = "3")]
@@ -2486,10 +2486,10 @@ pub struct Volume {
     #[prost(message, optional, tag = "11")]
     pub export_policy: ::core::option::Option<ExportPolicy>,
     /// Required. Protocols required for the volume
-    #[prost(enumeration = "Protocols", repeated, packed = "false", tag = "12")]
+    #[prost(enumeration = "Protocols", repeated, tag = "12")]
     pub protocols: ::prost::alloc::vec::Vec<i32>,
     /// Optional. SMB share settings for the volume.
-    #[prost(enumeration = "SmbSettings", repeated, packed = "false", tag = "13")]
+    #[prost(enumeration = "SmbSettings", repeated, tag = "13")]
     pub smb_settings: ::prost::alloc::vec::Vec<i32>,
     /// Output only. Mount options of this volume
     #[prost(message, repeated, tag = "14")]
@@ -2553,7 +2553,7 @@ pub struct Volume {
     #[prost(message, optional, tag = "30")]
     pub backup_config: ::core::option::Option<BackupConfig>,
     /// Optional. List of actions that are restricted on this volume.
-    #[prost(enumeration = "RestrictedAction", repeated, packed = "false", tag = "31")]
+    #[prost(enumeration = "RestrictedAction", repeated, tag = "31")]
     pub restricted_actions: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Flag indicating if the volume will be a large capacity volume or
     /// a regular volume. This field is used for legacy FILE pools. For Unified

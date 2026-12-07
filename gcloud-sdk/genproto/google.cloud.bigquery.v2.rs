@@ -1155,6 +1155,17 @@ pub struct Dataset {
     pub default_encryption_configuration: ::core::option::Option<
         EncryptionConfiguration,
     >,
+    /// Optional. The list of replicas in a cross region replicated or disaster
+    /// recovery dataset.
+    #[prost(message, repeated, tag = "36")]
+    pub replicas: ::prost::alloc::vec::Vec<Replica>,
+    /// Optional. The failover reservation associated with the dataset, in
+    /// regionless format. For example, `{admin_project}.{failover_reservation}`.
+    /// To learn about failover reservations, see
+    /// [Managed disaster recovery
+    /// overview](<https://cloud.google.com/bigquery/docs/managed-disaster-recovery#overview>).
+    #[prost(string, optional, tag = "38")]
+    pub failover_reservation_id: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. Reserved for future use.
     #[prost(message, optional, tag = "17")]
     pub satisfies_pzs: ::core::option::Option<bool>,
@@ -1329,6 +1340,133 @@ pub struct LinkedDatasetSource {
     #[prost(message, optional, tag = "1")]
     pub source_dataset: ::core::option::Option<DatasetReference>,
 }
+/// The replica metadata of the dataset. If the dataset has two or more replicas,
+/// it's considered a cross-region replicated (CRR) dataset.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Replica {
+    /// Required. The user-visible string identifier for this dataset replica.
+    /// For example, `us-east4-replica`.
+    #[prost(string, optional, tag = "1")]
+    pub id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Required. The logical BigQuery region where this replica is located.
+    /// This is uppercase if "US" or "EU", otherwise a lowercase cloud region
+    /// like "asia-northeast1". For more information, see
+    /// [Dataset locations](<https://cloud.google.com/bigquery/docs/locations>).
+    #[prost(string, optional, tag = "2")]
+    pub location: ::core::option::Option<::prost::alloc::string::String>,
+    /// Output only. The time at which the replica was assigned primary. Only one
+    /// replica has this field populated at any point.
+    #[prost(message, optional, tag = "3")]
+    pub primary_assignment_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. After a new primary assignment is made, this is the time that
+    /// the dataset's data has been fully replicated to the replica, and after
+    /// which the system uses current reads in the new primary replica.
+    #[prost(message, optional, tag = "4")]
+    pub primary_assignment_completion_time: ::core::option::Option<
+        ::prost_types::Timestamp,
+    >,
+    /// Output only. The current replication state of the replica.
+    #[prost(enumeration = "replica::ReplicaState", optional, tag = "12")]
+    pub replica_state: ::core::option::Option<i32>,
+    /// Output only. The timestamp when the replica was created. For any dataset's
+    /// first replica, this matches the dataset's `creation_time`.
+    #[prost(message, optional, tag = "5")]
+    pub creation_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The time when the backfill was completed and the replica is
+    /// ready to use.
+    #[prost(message, optional, tag = "6")]
+    pub backfill_completion_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The failover reservation resource name for the replica's
+    /// region if this replica is used for disaster recovery (DR). Fully-qualified
+    /// format, for example:
+    /// "projects/{project}/locations/{location}/reservations/{reservation}".
+    /// The location portion of the format is uppercase if "US" or "EU",
+    /// otherwise a lowercase cloud region like "asia-northeast1".
+    #[prost(string, optional, tag = "7")]
+    pub failover_reservation_uri: ::core::option::Option<::prost::alloc::string::String>,
+    /// Optional. Contains modification options for the replica, such as setting a
+    /// Cloud KMS key.
+    #[prost(message, optional, tag = "8")]
+    pub replica_options: ::core::option::Option<replica::ReplicaOptions>,
+}
+/// Nested message and enum types in `Replica`.
+pub mod replica {
+    /// Options set by the user when creating the replica. These include
+    /// region-specific dataset values, for example default KMS key name. When a
+    /// resource is replicated, the destination region's replica contains values
+    /// that should be overwritten in the destination region.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct ReplicaOptions {
+        /// Optional. The default Cloud KMS encryption key resource name for the
+        /// replica.
+        #[prost(string, optional, tag = "1")]
+        pub default_kms_key_name: ::core::option::Option<::prost::alloc::string::String>,
+    }
+    /// Specifies the replication state of the replica.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum ReplicaState {
+        /// Should never be set.
+        Unspecified = 0,
+        /// The replica is the primary. All routing by default goes to the primary,
+        /// and only the primary is writable.
+        Primary = 1,
+        /// The replica is the secondary and is read-only.
+        Secondary = 2,
+        /// The replica where the new primary is going to be. At most one replica
+        /// can have this value, and it's only present when the dataset has a primary
+        /// switch in progress.
+        AssignedPrimary = 3,
+        /// The replica that was previously the primary, but is no longer assigned as
+        /// the primary. All routing still goes to this replica, but it is no longer
+        /// writable. Only set on the old primary during a primary switch. At most
+        /// one replica at any moment can have this value.
+        PreviouslyAssignedPrimary = 4,
+        /// The replica is not queryable yet since it's still backfilling.
+        Backfilling = 5,
+    }
+    impl ReplicaState {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "REPLICA_STATE_UNSPECIFIED",
+                Self::Primary => "PRIMARY",
+                Self::Secondary => "SECONDARY",
+                Self::AssignedPrimary => "ASSIGNED_PRIMARY",
+                Self::PreviouslyAssignedPrimary => "PREVIOUSLY_ASSIGNED_PRIMARY",
+                Self::Backfilling => "BACKFILLING",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "REPLICA_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "PRIMARY" => Some(Self::Primary),
+                "SECONDARY" => Some(Self::Secondary),
+                "ASSIGNED_PRIMARY" => Some(Self::AssignedPrimary),
+                "PREVIOUSLY_ASSIGNED_PRIMARY" => Some(Self::PreviouslyAssignedPrimary),
+                "BACKFILLING" => Some(Self::Backfilling),
+                _ => None,
+            }
+        }
+    }
+}
 /// Metadata about the Linked Dataset.
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1448,7 +1586,7 @@ pub mod get_dataset_request {
     #[repr(i32)]
     pub enum DatasetView {
         /// The default value.
-        /// Default to the FULL view.
+        /// Defaults to the BASIC view.
         Unspecified = 0,
         /// View metadata information for the dataset, such as friendlyName,
         /// description, labels, etc.
@@ -1456,8 +1594,14 @@ pub mod get_dataset_request {
         /// View ACL information for the dataset, which defines dataset access
         /// for one or more entities.
         Acl = 2,
-        /// View both dataset metadata and ACL information.
+        /// Includes everything from BASIC_REPLICA_METADATA_VIEW plus full replica
+        /// information.
         Full = 3,
+        /// View both dataset metadata and ACL information.
+        Basic = 4,
+        /// Includes everything from the BASIC view plus basic replication metadata,
+        /// excluding fields that require cross-region requests.
+        BasicReplicaMetadataView = 5,
     }
     impl DatasetView {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -1470,6 +1614,8 @@ pub mod get_dataset_request {
                 Self::Metadata => "METADATA",
                 Self::Acl => "ACL",
                 Self::Full => "FULL",
+                Self::Basic => "BASIC",
+                Self::BasicReplicaMetadataView => "BASIC_REPLICA_METADATA_VIEW",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1479,6 +1625,8 @@ pub mod get_dataset_request {
                 "METADATA" => Some(Self::Metadata),
                 "ACL" => Some(Self::Acl),
                 "FULL" => Some(Self::Full),
+                "BASIC" => Some(Self::Basic),
+                "BASIC_REPLICA_METADATA_VIEW" => Some(Self::BasicReplicaMetadataView),
                 _ => None,
             }
         }
@@ -4828,7 +4976,7 @@ pub struct Model {
     /// [hyperparameter
     /// tuning](<https://cloud.google.com/bigquery-ml/docs/reference/standard-sql/bigqueryml-syntax-hp-tuning-overview>)
     /// models, it contains all Pareto optimal trials sorted by trial_id.
-    #[prost(int64, repeated, packed = "false", tag = "22")]
+    #[prost(int64, repeated, tag = "22")]
     pub optimal_trial_ids: ::prost::alloc::vec::Vec<i64>,
     /// Output only. Remote model info
     #[prost(message, optional, tag = "25")]
@@ -9468,7 +9616,7 @@ pub struct JobStatistics4 {
     /// Output only. Number of files per destination URI or URI pattern
     /// specified in the extract configuration. These values will be in the same
     /// order as the URIs specified in the 'destinationUris' field.
-    #[prost(int64, repeated, packed = "false", tag = "1")]
+    #[prost(int64, repeated, tag = "1")]
     pub destination_uri_file_counts: ::prost::alloc::vec::Vec<i64>,
     /// Output only. Number of user bytes extracted into the result. This is the
     /// byte count as computed by BigQuery for billing purposes

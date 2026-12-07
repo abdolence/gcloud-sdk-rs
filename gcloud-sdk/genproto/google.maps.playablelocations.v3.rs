@@ -8,12 +8,7 @@ pub struct PlayerReport {
     #[prost(string, tag = "1")]
     pub location_name: ::prost::alloc::string::String,
     /// Required. One or more reasons why this playable location is considered bad.
-    #[prost(
-        enumeration = "player_report::BadLocationReason",
-        repeated,
-        packed = "false",
-        tag = "2"
-    )]
+    #[prost(enumeration = "player_report::BadLocationReason", repeated, tag = "2")]
     pub reasons: ::prost::alloc::vec::Vec<i32>,
     /// Required. A free-form description detailing why the playable location is
     /// considered bad.

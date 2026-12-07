@@ -14,7 +14,7 @@ pub struct GetDefaultServiceAccountRequest {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DefaultServiceAccount {
     /// Identifier. Format:
-    /// `projects/{project}/locations/{location}/defaultServiceAccount`
+    /// `projects/{project}/locations/{location}/defaultServiceAccount`.
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
     /// Output only. The email address of the service account identity that will be
@@ -265,7 +265,7 @@ pub struct ConnectedRepository {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Source {
     /// Location of source.
-    #[prost(oneof = "source::Source", tags = "2, 3, 5, 8, 9")]
+    #[prost(oneof = "source::Source", tags = "2, 3, 5, 8, 9, 10")]
     pub source: ::core::option::Option<source::Source>,
 }
 /// Nested message and enum types in `Source`.
@@ -293,7 +293,27 @@ pub mod source {
         /// Build repository resource.
         #[prost(message, tag = "9")]
         ConnectedRepository(super::ConnectedRepository),
+        /// If provided, get the source from this Developer Connect config.
+        #[prost(message, tag = "10")]
+        DeveloperConnectConfig(super::DeveloperConnectConfig),
     }
+}
+/// This config defines the location of a source through Developer Connect.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeveloperConnectConfig {
+    /// Required. The Developer Connect Git repository link, formatted as
+    /// `projects/*/locations/*/connections/*/gitRepositoryLink/*`.
+    #[prost(string, tag = "1")]
+    pub git_repository_link: ::prost::alloc::string::String,
+    /// Required. Directory, relative to the source root, in which to run the
+    /// build.
+    #[prost(string, tag = "2")]
+    pub dir: ::prost::alloc::string::String,
+    /// Required. The revision to fetch from the Git repository such as a branch, a
+    /// tag, a commit SHA, or any Git ref.
+    #[prost(string, tag = "3")]
+    pub revision: ::prost::alloc::string::String,
 }
 /// An image built by the pipeline.
 #[allow(clippy::all)]
@@ -312,6 +332,61 @@ pub struct BuiltImage {
     /// Output only. Path to the artifact in Artifact Registry.
     #[prost(string, tag = "5")]
     pub artifact_registry_package: ::prost::alloc::string::String,
+    /// Output only. The OCI media type of the artifact. Non-OCI images, such as
+    /// Docker images, will have an unspecified value.
+    #[prost(enumeration = "built_image::OciMediaType", tag = "6")]
+    pub oci_media_type: i32,
+}
+/// Nested message and enum types in `BuiltImage`.
+pub mod built_image {
+    /// Possible values for the OCI media type of the artifact.
+    /// See <https://specs.opencontainers.org/image-spec/media-types/> for more
+    /// details.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum OciMediaType {
+        /// Default value.
+        Unspecified = 0,
+        /// The artifact is an image manifest, which represents a single image with
+        /// all its layers.
+        ImageManifest = 1,
+        /// The artifact is an image index, which can contain a list of image
+        /// manifests.
+        ImageIndex = 2,
+    }
+    impl OciMediaType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "OCI_MEDIA_TYPE_UNSPECIFIED",
+                Self::ImageManifest => "IMAGE_MANIFEST",
+                Self::ImageIndex => "IMAGE_INDEX",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "OCI_MEDIA_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "IMAGE_MANIFEST" => Some(Self::ImageManifest),
+                "IMAGE_INDEX" => Some(Self::ImageIndex),
+                _ => None,
+            }
+        }
+    }
 }
 /// Artifact uploaded using the PythonPackage directive.
 #[allow(clippy::all)]
@@ -381,6 +456,31 @@ pub struct UploadedNpmPackage {
     pub push_timing: ::core::option::Option<TimeSpan>,
     /// Output only. Path to the artifact in Artifact Registry.
     #[prost(string, tag = "7")]
+    pub artifact_registry_package: ::prost::alloc::string::String,
+}
+/// A generic artifact uploaded to Artifact Registry using the GenericArtifact
+/// directive.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UploadedGenericArtifact {
+    /// Output only. URI of the uploaded artifact. Ex:
+    /// projects/p1/locations/us/repositories/r1/packages/p1/versions/v1
+    #[prost(string, tag = "1")]
+    pub uri: ::prost::alloc::string::String,
+    /// Output only. The hash of the whole artifact.
+    #[prost(message, optional, tag = "2")]
+    pub artifact_fingerprint: ::core::option::Option<FileHashes>,
+    /// Output only. The file hashes that make up the generic artifact.
+    #[prost(map = "string, message", tag = "3")]
+    pub file_hashes: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        FileHashes,
+    >,
+    /// Output only. Stores timing information for pushing the specified artifact.
+    #[prost(message, optional, tag = "4")]
+    pub push_timing: ::core::option::Option<TimeSpan>,
+    /// Output only. Path to the artifact in Artifact Registry.
+    #[prost(string, tag = "5")]
     pub artifact_registry_package: ::prost::alloc::string::String,
 }
 /// A step in the build pipeline.
@@ -504,6 +604,23 @@ pub struct BuildStep {
     /// in BuildOption.
     #[prost(bool, optional, tag = "20")]
     pub automap_substitutions: ::core::option::Option<bool>,
+    /// Declaration of results for this build step.
+    #[prost(message, repeated, tag = "21")]
+    pub results: ::prost::alloc::vec::Vec<StepResult>,
+}
+/// StepResult is the declaration of a result for a build step.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StepResult {
+    /// Required. The name of the result.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. The content of the attestation to be generated.
+    #[prost(string, tag = "2")]
+    pub attestation_content: ::prost::alloc::string::String,
+    /// Optional. The type of attestation to be generated.
+    #[prost(string, tag = "3")]
+    pub attestation_type: ::prost::alloc::string::String,
 }
 /// Volume describes a Docker container volume which is mounted into build steps
 /// in order to persist files across build step execution.
@@ -551,6 +668,13 @@ pub struct Results {
     /// read-only and can't be substituted.
     #[prost(bytes = "vec", repeated, tag = "6")]
     pub build_step_outputs: ::prost::alloc::vec::Vec<::prost::alloc::vec::Vec<u8>>,
+    /// Results for build steps.
+    /// step_id -> \<key, value>
+    #[prost(map = "string, message", tag = "15")]
+    pub build_step_results: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        BuildStepResults,
+    >,
     /// Time to push all non-container artifacts to Cloud Storage.
     #[prost(message, optional, tag = "7")]
     pub artifact_timing: ::core::option::Option<TimeSpan>,
@@ -567,6 +691,50 @@ pub struct Results {
     /// Npm packages uploaded to Artifact Registry at the end of the build.
     #[prost(message, repeated, tag = "12")]
     pub npm_packages: ::prost::alloc::vec::Vec<UploadedNpmPackage>,
+    /// Output only. Generic artifacts uploaded to Artifact Registry at the end of
+    /// the build.
+    #[prost(message, repeated, tag = "17")]
+    pub generic_artifacts: ::prost::alloc::vec::Vec<UploadedGenericArtifact>,
+    /// Output only. Aggregated metrics for the build.
+    #[prost(message, optional, tag = "18")]
+    pub resource_usage: ::core::option::Option<BuildResourceUsage>,
+}
+/// Aggregated/summary metrics over the entire build lifecycle.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct BuildResourceUsage {
+    /// Output only. Total CPU execution time consumed across all cores during
+    /// build execution.
+    #[prost(message, optional, tag = "1")]
+    pub total_cpu_duration: ::core::option::Option<::prost_types::Duration>,
+    /// Output only. The average CPU utilization ratio across all vCPUs over the
+    /// duration of the build, expressed as a fraction in the range \[0.0, 1.0\].
+    #[prost(float, tag = "2")]
+    pub average_cpu_utilization: f32,
+    /// Output only. The highest CPU utilization ratio across all vCPUs observed
+    /// over the duration of the build, expressed as a fraction in the range
+    /// \[0.0, 1.0\].
+    #[prost(float, tag = "3")]
+    pub peak_cpu_utilization: f32,
+    /// Output only. The average memory utilization ratio over the duration of the
+    /// build, expressed as a fraction in the range \[0.0, 1.0\].
+    #[prost(float, tag = "4")]
+    pub average_memory_utilization: f32,
+    /// Output only. The highest memory utilization ratio observed over the
+    /// duration of the build, expressed as a fraction in the range \[0.0, 1.0\].
+    #[prost(float, tag = "5")]
+    pub peak_memory_utilization: f32,
+}
+/// Results for a build step.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BuildStepResults {
+    /// Results for a build step.
+    #[prost(map = "string, string", tag = "1")]
+    pub results: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
 }
 /// An artifact that was uploaded during a build. This
 /// is a single record in the artifact manifest JSON file.
@@ -968,11 +1136,24 @@ pub mod build {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Dependency {
     /// The type of dependency to fetch.
-    #[prost(oneof = "dependency::Dep", tags = "1, 2")]
+    #[prost(oneof = "dependency::Dep", tags = "1, 2, 3")]
     pub dep: ::core::option::Option<dependency::Dep>,
 }
 /// Nested message and enum types in `Dependency`.
 pub mod dependency {
+    /// Represents a generic artifact as a build dependency.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct GenericArtifactDependency {
+        /// Required. The location to download the artifact files from. Ex:
+        /// projects/p1/locations/us/repositories/r1/packages/p1/versions/v1
+        #[prost(string, tag = "1")]
+        pub resource: ::prost::alloc::string::String,
+        /// Optional. Where the artifact files should be placed on the worker.
+        /// Required when specified in `Build.dependencies`.
+        #[prost(string, tag = "2")]
+        pub dest_path: ::prost::alloc::string::String,
+    }
     /// Represents a git repository as a build dependency.
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1034,6 +1215,9 @@ pub mod dependency {
         /// Represents a git repository as a build dependency.
         #[prost(message, tag = "2")]
         GitSource(GitSourceDependency),
+        /// Represents a generic artifact as a build dependency.
+        #[prost(message, tag = "3")]
+        GenericArtifact(GenericArtifactDependency),
     }
 }
 /// GitConfig is a configuration for git operations.
@@ -1122,6 +1306,22 @@ pub struct Artifacts {
     /// If any packages fail to be pushed, the build is marked FAILURE.
     #[prost(message, repeated, tag = "6")]
     pub npm_packages: ::prost::alloc::vec::Vec<artifacts::NpmPackage>,
+    /// Optional. A list of OCI images to be uploaded to Artifact Registry upon
+    /// successful completion of all build steps.
+    ///
+    /// OCI images in the specified paths will be uploaded
+    /// to the specified Artifact Registry repository using the builder service
+    /// account's credentials.
+    ///
+    /// If any images fail to be pushed, the build is marked FAILURE.
+    #[prost(message, repeated, tag = "8")]
+    pub oci: ::prost::alloc::vec::Vec<artifacts::Oci>,
+    /// Optional. A list of generic artifacts to be uploaded to Artifact Registry
+    /// upon successful completion of all build steps.
+    ///
+    /// If any artifacts fail to be pushed, the build is marked FAILURE.
+    #[prost(message, repeated, tag = "9")]
+    pub generic_artifacts: ::prost::alloc::vec::Vec<artifacts::GenericArtifact>,
 }
 /// Nested message and enum types in `Artifacts`.
 pub mod artifacts {
@@ -1177,6 +1377,12 @@ pub mod artifacts {
         /// Registry.
         #[prost(string, tag = "5")]
         pub version: ::prost::alloc::string::String,
+        /// Optional. Path to a folder containing the files to upload to Artifact
+        /// Registry. This can be either an absolute path, e.g.
+        /// `/workspace/my-app/target/`, or a relative path from /workspace, e.g.
+        /// `my-app/target/`. This field is mutually exclusive with the `path` field.
+        #[prost(string, tag = "7")]
+        pub deploy_folder: ::prost::alloc::string::String,
     }
     /// Go module to upload to Artifact Registry upon successful completion of all
     /// build steps. A module refers to all dependencies in a go.mod file.
@@ -1251,6 +1457,38 @@ pub mod artifacts {
         /// Only one of `archive` or `package_path` can be specified.
         #[prost(string, tag = "2")]
         pub package_path: ::prost::alloc::string::String,
+    }
+    /// OCI image to upload to Artifact Registry upon successful completion of all
+    /// build steps.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct Oci {
+        /// Required. Path on the local file system where to find the container to
+        /// upload. e.g. /workspace/my-image.tar
+        #[prost(string, tag = "1")]
+        pub file: ::prost::alloc::string::String,
+        /// Required. Registry path to upload the container to.
+        /// e.g. us-east1-docker.pkg.dev/my-project/my-repo/my-image
+        #[prost(string, tag = "2")]
+        pub registry_path: ::prost::alloc::string::String,
+        /// Optional. Tags to apply to the uploaded image.
+        /// e.g. latest, 1.0.0
+        #[prost(string, repeated, tag = "3")]
+        pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    }
+    /// Generic artifact to upload to Artifact Registry upon successful completion
+    /// of all build steps.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct GenericArtifact {
+        /// Required. Registry path to upload the generic artifact to, in the form
+        /// projects/$PROJECT/locations/$LOCATION/repositories/$REPO/packages/$PACKAGE/versions/$VERSION
+        #[prost(string, tag = "1")]
+        pub registry_path: ::prost::alloc::string::String,
+        /// Required. Path to the generic artifact in the build's workspace to be
+        /// uploaded to Artifact Registry.
+        #[prost(string, tag = "2")]
+        pub folder: ::prost::alloc::string::String,
     }
 }
 /// Start and end times for a build execution phase.
@@ -1361,6 +1599,8 @@ pub mod hash {
         GoModuleH1 = 3,
         /// Use a sha512 hash.
         Sha512 = 4,
+        /// Use a dirsum_sha256 hash.
+        DirsumSha256 = 5,
     }
     impl HashType {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -1374,6 +1614,7 @@ pub mod hash {
                 Self::Md5 => "MD5",
                 Self::GoModuleH1 => "GO_MODULE_H1",
                 Self::Sha512 => "SHA512",
+                Self::DirsumSha256 => "DIRSUM_SHA256",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1384,6 +1625,7 @@ pub mod hash {
                 "MD5" => Some(Self::Md5),
                 "GO_MODULE_H1" => Some(Self::GoModuleH1),
                 "SHA512" => Some(Self::Sha512),
+                "DIRSUM_SHA256" => Some(Self::DirsumSha256),
                 _ => None,
             }
         }
@@ -1729,7 +1971,7 @@ pub struct GitRepoSource {
     pub source: ::core::option::Option<git_repo_source::Source>,
     /// The resource name of the enterprise config that should be applied
     /// to this source.
-    #[prost(oneof = "git_repo_source::EnterpriseConfig", tags = "4")]
+    #[prost(oneof = "git_repo_source::EnterpriseConfig", tags = "4, 5")]
     pub enterprise_config: ::core::option::Option<git_repo_source::EnterpriseConfig>,
 }
 /// Nested message and enum types in `GitRepoSource`.
@@ -1755,6 +1997,11 @@ pub mod git_repo_source {
         /// `projects/{project}/githubEnterpriseConfigs/{id}`.
         #[prost(string, tag = "4")]
         GithubEnterpriseConfig(::prost::alloc::string::String),
+        /// The full resource name of the bitbucket server config.
+        /// Format:
+        /// `projects/{project}/locations/{location}/bitbucketServerConfigs/{id}`.
+        #[prost(string, tag = "5")]
+        BitbucketServerConfig(::prost::alloc::string::String),
     }
 }
 /// GitFileSource describes a file within a (possibly remote) code repository.
@@ -1786,7 +2033,7 @@ pub struct GitFileSource {
     pub source: ::core::option::Option<git_file_source::Source>,
     /// The resource name of the enterprise config that should be applied
     /// to this source.
-    #[prost(oneof = "git_file_source::EnterpriseConfig", tags = "5")]
+    #[prost(oneof = "git_file_source::EnterpriseConfig", tags = "5, 6")]
     pub enterprise_config: ::core::option::Option<git_file_source::EnterpriseConfig>,
 }
 /// Nested message and enum types in `GitFileSource`.
@@ -1819,6 +2066,8 @@ pub mod git_file_source {
         BitbucketServer = 3,
         /// A GitLab-hosted repo.
         Gitlab = 4,
+        /// A Bitbucket Cloud-hosted repo.
+        BitbucketCloud = 5,
     }
     impl RepoType {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -1832,6 +2081,7 @@ pub mod git_file_source {
                 Self::Github => "GITHUB",
                 Self::BitbucketServer => "BITBUCKET_SERVER",
                 Self::Gitlab => "GITLAB",
+                Self::BitbucketCloud => "BITBUCKET_CLOUD",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1842,6 +2092,7 @@ pub mod git_file_source {
                 "GITHUB" => Some(Self::Github),
                 "BITBUCKET_SERVER" => Some(Self::BitbucketServer),
                 "GITLAB" => Some(Self::Gitlab),
+                "BITBUCKET_CLOUD" => Some(Self::BitbucketCloud),
                 _ => None,
             }
         }
@@ -1868,6 +2119,11 @@ pub mod git_file_source {
         /// `projects/{project}/githubEnterpriseConfigs/{id}`.
         #[prost(string, tag = "5")]
         GithubEnterpriseConfig(::prost::alloc::string::String),
+        /// The full resource name of the bitbucket server config.
+        /// Format:
+        /// `projects/{project}/locations/{location}/bitbucketServerConfigs/{id}`.
+        #[prost(string, tag = "6")]
+        BitbucketServerConfig(::prost::alloc::string::String),
     }
 }
 /// Configuration for an automated build in response to source repository
@@ -1920,6 +2176,12 @@ pub struct BuildTrigger {
     /// creates a build whenever a webhook is sent to a trigger's webhook URL.
     #[prost(message, optional, tag = "31")]
     pub webhook_config: ::core::option::Option<WebhookConfig>,
+    /// BitbucketServerTriggerConfig describes the configuration of a trigger that
+    /// creates a build whenever a Bitbucket Server event is received.
+    #[prost(message, optional, tag = "32")]
+    pub bitbucket_server_trigger_config: ::core::option::Option<
+        BitbucketServerTriggerConfig,
+    >,
     /// Output only. Time when the trigger was created.
     #[prost(message, optional, tag = "5")]
     pub create_time: ::core::option::Option<::prost_types::Timestamp>,
@@ -1954,9 +2216,6 @@ pub struct BuildTrigger {
     /// then we do not trigger a build.
     #[prost(string, repeated, tag = "16")]
     pub included_files: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Optional. A Common Expression Language string.
-    #[prost(string, tag = "30")]
-    pub filter: ::prost::alloc::string::String,
     /// The repo and ref of the repository from which to build. This field
     /// is used only for those triggers that do not respond to SCM events.
     /// Triggers that respond to such events build source at whatever commit
@@ -1969,18 +2228,38 @@ pub struct BuildTrigger {
     /// BuildTrigger.
     #[prost(message, optional, tag = "28")]
     pub approval_config: ::core::option::Option<ApprovalConfig>,
+    /// A Common Expression Language string.
+    #[prost(string, tag = "30")]
+    pub filter: ::prost::alloc::string::String,
     /// The service account used for all user-controlled operations including
     /// UpdateBuildTrigger, RunBuildTrigger, CreateBuild, and CancelBuild.
     /// If no service account is set and the legacy Cloud Build service account
-    /// (`\[PROJECT_NUM\]@cloudbuild.gserviceaccount.com`) is the default for the
+    /// (\[PROJECT_NUM\]@cloudbuild.gserviceaccount.com) is the default for the
     /// project then it will be used instead.
     /// Format: `projects/{PROJECT_ID}/serviceAccounts/{ACCOUNT_ID_OR_EMAIL}`
     #[prost(string, tag = "33")]
     pub service_account: ::prost::alloc::string::String,
+    /// EventType allows the user to explicitly set the type of event
+    /// to which this BuildTrigger should respond. This field will be validated
+    /// against the rest of the configuration if it is set.
+    #[prost(enumeration = "EventType", tag = "37")]
+    pub event_type: i32,
+    /// If set to INCLUDE_BUILD_LOGS_WITH_STATUS, log url will be shown on GitHub
+    /// page when build status is final. Setting this field to
+    /// INCLUDE_BUILD_LOGS_WITH_STATUS for non GitHub triggers results in
+    /// INVALID_ARGUMENT error.
+    #[prost(enumeration = "build_trigger::IncludeBuildLogs", tag = "38")]
+    pub include_build_logs: i32,
     /// The configuration of a trigger that creates a build whenever an event from
     /// Repo API is received.
     #[prost(message, optional, tag = "39")]
     pub repository_event_config: ::core::option::Option<RepositoryEventConfig>,
+    /// Optional. The configuration of a trigger that creates a build whenever an
+    /// event from the DeveloperConnect API is received.
+    #[prost(message, optional, tag = "40")]
+    pub developer_connect_event_config: ::core::option::Option<
+        DeveloperConnectEventConfig,
+    >,
     /// Template describing the Build request to make when the trigger is matched.
     /// At least one of the template fields must be provided.
     #[prost(oneof = "build_trigger::BuildTemplate", tags = "18, 4, 8, 24")]
@@ -1988,6 +2267,46 @@ pub struct BuildTrigger {
 }
 /// Nested message and enum types in `BuildTrigger`.
 pub mod build_trigger {
+    /// The options of enabling showing build logs on GitHub.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum IncludeBuildLogs {
+        /// Build logs will not be shown on GitHub.
+        Unspecified = 0,
+        /// Build logs will be shown on GitHub.
+        WithStatus = 1,
+    }
+    impl IncludeBuildLogs {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "INCLUDE_BUILD_LOGS_UNSPECIFIED",
+                Self::WithStatus => "INCLUDE_BUILD_LOGS_WITH_STATUS",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "INCLUDE_BUILD_LOGS_UNSPECIFIED" => Some(Self::Unspecified),
+                "INCLUDE_BUILD_LOGS_WITH_STATUS" => Some(Self::WithStatus),
+                _ => None,
+            }
+        }
+    }
     /// Template describing the Build request to make when the trigger is matched.
     /// At least one of the template fields must be provided.
     #[allow(clippy::all)]
@@ -2056,6 +2375,10 @@ pub mod repository_event_config {
         GithubEnterprise = 2,
         /// The SCM repo is GITLAB Enterprise.
         GitlabEnterprise = 3,
+        /// The SCM repo is BITBUCKET Data Center.
+        BitbucketDataCenter = 4,
+        /// The SCM repo is BITBUCKET Cloud.
+        BitbucketCloud = 5,
     }
     impl RepositoryType {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -2068,6 +2391,8 @@ pub mod repository_event_config {
                 Self::Github => "GITHUB",
                 Self::GithubEnterprise => "GITHUB_ENTERPRISE",
                 Self::GitlabEnterprise => "GITLAB_ENTERPRISE",
+                Self::BitbucketDataCenter => "BITBUCKET_DATA_CENTER",
+                Self::BitbucketCloud => "BITBUCKET_CLOUD",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -2077,6 +2402,8 @@ pub mod repository_event_config {
                 "GITHUB" => Some(Self::Github),
                 "GITHUB_ENTERPRISE" => Some(Self::GithubEnterprise),
                 "GITLAB_ENTERPRISE" => Some(Self::GitlabEnterprise),
+                "BITBUCKET_DATA_CENTER" => Some(Self::BitbucketDataCenter),
+                "BITBUCKET_CLOUD" => Some(Self::BitbucketCloud),
                 _ => None,
             }
         }
@@ -2089,6 +2416,99 @@ pub mod repository_event_config {
         #[prost(message, tag = "3")]
         PullRequest(super::PullRequestFilter),
         /// Filter to match changes in refs like branches, tags.
+        #[prost(message, tag = "4")]
+        Push(super::PushFilter),
+    }
+}
+/// The configuration of a trigger that creates a build whenever an event from
+/// the DeveloperConnect API is received.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeveloperConnectEventConfig {
+    /// Required. The Developer Connect Git repository link, formatted as
+    /// `projects/*/locations/*/connections/*/gitRepositoryLink/*`.
+    #[prost(string, tag = "1")]
+    pub git_repository_link: ::prost::alloc::string::String,
+    /// Output only. The type of DeveloperConnect GitRepositoryLink.
+    #[prost(
+        enumeration = "developer_connect_event_config::GitRepositoryLinkType",
+        tag = "2"
+    )]
+    pub git_repository_link_type: i32,
+    /// The types of filter to trigger a build.
+    #[prost(oneof = "developer_connect_event_config::Filter", tags = "3, 4")]
+    pub filter: ::core::option::Option<developer_connect_event_config::Filter>,
+}
+/// Nested message and enum types in `DeveloperConnectEventConfig`.
+pub mod developer_connect_event_config {
+    /// All possible SCM repo types from DeveloperConnect
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum GitRepositoryLinkType {
+        /// If unspecified, GitRepositoryLinkType defaults to GITHUB.
+        Unspecified = 0,
+        /// The SCM repo is GITHUB.
+        Github = 1,
+        /// The SCM repo is GITHUB_ENTERPRISE.
+        GithubEnterprise = 2,
+        /// The SCM repo is GITLAB.
+        Gitlab = 3,
+        /// The SCM repo is GITLAB_ENTERPRISE.
+        GitlabEnterprise = 4,
+        /// The SCM repo is BITBUCKET_DATA_CENTER.
+        BitbucketDataCenter = 5,
+        /// The SCM repo is BITBUCKET_CLOUD.
+        BitbucketCloud = 6,
+    }
+    impl GitRepositoryLinkType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "GIT_REPOSITORY_LINK_TYPE_UNSPECIFIED",
+                Self::Github => "GITHUB",
+                Self::GithubEnterprise => "GITHUB_ENTERPRISE",
+                Self::Gitlab => "GITLAB",
+                Self::GitlabEnterprise => "GITLAB_ENTERPRISE",
+                Self::BitbucketDataCenter => "BITBUCKET_DATA_CENTER",
+                Self::BitbucketCloud => "BITBUCKET_CLOUD",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "GIT_REPOSITORY_LINK_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "GITHUB" => Some(Self::Github),
+                "GITHUB_ENTERPRISE" => Some(Self::GithubEnterprise),
+                "GITLAB" => Some(Self::Gitlab),
+                "GITLAB_ENTERPRISE" => Some(Self::GitlabEnterprise),
+                "BITBUCKET_DATA_CENTER" => Some(Self::BitbucketDataCenter),
+                "BITBUCKET_CLOUD" => Some(Self::BitbucketCloud),
+                _ => None,
+            }
+        }
+    }
+    /// The types of filter to trigger a build.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Filter {
+        /// Filter to match changes in pull requests.
+        #[prost(message, tag = "3")]
+        PullRequest(super::PullRequestFilter),
+        /// Filter to match changes in refs like branches and tags.
         #[prost(message, tag = "4")]
         Push(super::PushFilter),
     }
@@ -2111,6 +2531,12 @@ pub struct GitHubEventsConfig {
     /// <https://github.com/googlecloudplatform/cloud-builders> is "cloud-builders".
     #[prost(string, tag = "7")]
     pub name: ::prost::alloc::string::String,
+    /// The resource name of the github enterprise config that should be
+    /// applied to this installation.
+    /// For example:
+    /// "projects/{$project_id}/locations/{$location_id}/githubEnterpriseConfigs/{$config_id}"
+    #[prost(string, tag = "10")]
+    pub enterprise_config_resource_name: ::prost::alloc::string::String,
     /// Filter describing the types of events to trigger a build.
     /// Currently supported event types: push, pull_request.
     #[prost(oneof = "git_hub_events_config::Event", tags = "4, 5")]
@@ -2275,6 +2701,50 @@ pub mod webhook_config {
         /// Required. Resource name for the secret required as a URL parameter.
         #[prost(string, tag = "3")]
         Secret(::prost::alloc::string::String),
+    }
+}
+/// BitbucketServerTriggerConfig describes the configuration of a trigger that
+/// creates a build whenever a Bitbucket Server event is received.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BitbucketServerTriggerConfig {
+    /// Required. Slug of the repository.
+    /// A repository slug is a URL-friendly version of a repository name,
+    /// automatically generated by Bitbucket for use in the URL. For example, if
+    /// the repository name is 'test repo', in the URL it would become 'test-repo'
+    /// as in <https://mybitbucket.server/projects/TEST/repos/test-repo.>
+    #[prost(string, tag = "1")]
+    pub repo_slug: ::prost::alloc::string::String,
+    /// Required. Key of the project that the repo is in. For example: The key for
+    /// <https://mybitbucket.server/projects/TEST/repos/test-repo> is "TEST".
+    #[prost(string, tag = "2")]
+    pub project_key: ::prost::alloc::string::String,
+    /// Required. The Bitbucket server config resource that this trigger config
+    /// maps to.
+    #[prost(string, tag = "5")]
+    pub bitbucket_server_config_resource: ::prost::alloc::string::String,
+    /// Output only. The BitbucketServerConfig specified in the
+    /// bitbucket_server_config_resource field.
+    #[prost(message, optional, tag = "6")]
+    pub bitbucket_server_config: ::core::option::Option<BitbucketServerConfig>,
+    /// Filter describing the types of events to trigger a build.
+    /// Currently supported event types: push, pull_request.
+    #[prost(oneof = "bitbucket_server_trigger_config::Event", tags = "3, 4")]
+    pub event: ::core::option::Option<bitbucket_server_trigger_config::Event>,
+}
+/// Nested message and enum types in `BitbucketServerTriggerConfig`.
+pub mod bitbucket_server_trigger_config {
+    /// Filter describing the types of events to trigger a build.
+    /// Currently supported event types: push, pull_request.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Event {
+        /// Filter to match changes in pull requests.
+        #[prost(message, tag = "3")]
+        PullRequest(super::PullRequestFilter),
+        /// Filter to match changes in refs like branches, tags.
+        #[prost(message, tag = "4")]
+        Push(super::PushFilter),
     }
 }
 /// PullRequestFilter contains filter properties for matching GitHub Pull
@@ -2601,6 +3071,10 @@ pub struct BuildOptions {
     /// If true, JSON-formatted logs are parsed as structured logs.
     #[prost(bool, tag = "23")]
     pub enable_structured_logging: bool,
+    /// Optional. Option to specify the Pub/Sub topic to receive build status
+    /// updates.
+    #[prost(string, tag = "24")]
+    pub pubsub_topic: ::prost::alloc::string::String,
     /// Optional. Option to specify which release or release channel
     /// (rapid|regular|stable) to use to run this build.
     #[prost(string, tag = "25")]
@@ -2608,6 +3082,12 @@ pub struct BuildOptions {
     /// Output only. Worker release resolved from the release channel.
     #[prost(string, tag = "26")]
     pub resolved_worker_release: ::prost::alloc::string::String,
+    /// Optional. Deprecated: Use
+    /// \[PrivatePoolV1Config.WorkerConfig.ranked_machine_series\]\[google.devtools.cloudbuild.v1.PrivatePoolV1Config.WorkerConfig.ranked_machine_series\]
+    /// instead. This field has no effect.
+    #[deprecated]
+    #[prost(enumeration = "MachineSeries", repeated, tag = "30")]
+    pub ranked_machine_series: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `BuildOptions`.
 pub mod build_options {
@@ -2665,6 +3145,9 @@ pub mod build_options {
         NotVerified = 0,
         /// Build must be verified.
         Verified = 1,
+        /// Build verification is best effort. If provenance generation fails, the
+        /// build will still succeed.
+        BestEffort = 3,
     }
     impl VerifyOption {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -2675,6 +3158,7 @@ pub mod build_options {
             match self {
                 Self::NotVerified => "NOT_VERIFIED",
                 Self::Verified => "VERIFIED",
+                Self::BestEffort => "BEST_EFFORT",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -2682,6 +3166,7 @@ pub mod build_options {
             match value {
                 "NOT_VERIFIED" => Some(Self::NotVerified),
                 "VERIFIED" => Some(Self::Verified),
+                "BEST_EFFORT" => Some(Self::BestEffort),
                 _ => None,
             }
         }
@@ -2920,7 +3405,9 @@ pub mod build_options {
         /// build. The builder service account must have access to create and write
         /// to Cloud Storage buckets in the build project.
         RegionalUserOwnedBucket = 1,
-        /// Bucket is located in a Google-owned project and is not regionalized.
+        /// Deprecated: Use `REGIONAL_USER_OWNED_BUCKET` instead. Bucket is located
+        /// in a Google-owned project and is not regionalized.
+        #[deprecated]
         LegacyBucket = 2,
     }
     impl DefaultLogsBucketBehavior {
@@ -2932,6 +3419,7 @@ pub mod build_options {
             match self {
                 Self::Unspecified => "DEFAULT_LOGS_BUCKET_BEHAVIOR_UNSPECIFIED",
                 Self::RegionalUserOwnedBucket => "REGIONAL_USER_OWNED_BUCKET",
+                #[allow(deprecated)]
                 Self::LegacyBucket => "LEGACY_BUCKET",
             }
         }
@@ -2940,11 +3428,38 @@ pub mod build_options {
             match value {
                 "DEFAULT_LOGS_BUCKET_BEHAVIOR_UNSPECIFIED" => Some(Self::Unspecified),
                 "REGIONAL_USER_OWNED_BUCKET" => Some(Self::RegionalUserOwnedBucket),
-                "LEGACY_BUCKET" => Some(Self::LegacyBucket),
+                "LEGACY_BUCKET" => Some(#[allow(deprecated)] Self::LegacyBucket),
                 _ => None,
             }
         }
     }
+}
+/// RPC request object accepted by the ReceiveWebhook RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WebhookRequest {
+    /// HTTP request body.
+    #[prost(message, optional, tag = "2")]
+    pub body: ::core::option::Option<super::super::super::api::HttpBody>,
+    /// For GitHub Enterprise webhooks, this key is used to associate the webhook
+    /// request with the GitHubEnterpriseConfig to use for validation.
+    #[prost(string, tag = "3")]
+    pub webhook_key: ::prost::alloc::string::String,
+}
+/// RPC request object accepted by the ReceiveRegionalWebhook RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RegionalWebhookRequest {
+    /// Required. The location where the webhook should be sent.
+    #[prost(string, tag = "1")]
+    pub location: ::prost::alloc::string::String,
+    /// HTTP request body.
+    #[prost(message, optional, tag = "2")]
+    pub body: ::core::option::Option<super::super::super::api::HttpBody>,
+    /// For GitHub Enterprise webhooks, this key is used to associate the webhook
+    /// request with the GitHubEnterpriseConfig to use for validation.
+    #[prost(string, tag = "3")]
+    pub webhook_key: ::prost::alloc::string::String,
 }
 /// ReceiveTriggerWebhookRequest \[Experimental\] is the request object accepted by
 /// the ReceiveTriggerWebhook method.
@@ -2973,12 +3488,337 @@ pub struct ReceiveTriggerWebhookRequest {
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReceiveTriggerWebhookResponse {}
+/// BitbucketServerConfig represents the configuration for a Bitbucket Server.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BitbucketServerConfig {
+    /// Identifier. The resource name for the config.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Immutable. The URI of the Bitbucket Server host.
+    /// Once this field has been set, it cannot be changed.
+    /// If you need to change it, please create another BitbucketServerConfig.
+    #[prost(string, tag = "2")]
+    pub host_uri: ::prost::alloc::string::String,
+    /// Required. Secret Manager secrets needed by the config.
+    #[prost(message, optional, tag = "3")]
+    pub secrets: ::core::option::Option<BitbucketServerSecrets>,
+    /// Time when the config was created.
+    #[prost(message, optional, tag = "4")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Username of the account Cloud Build will use on Bitbucket Server.
+    #[prost(string, tag = "5")]
+    pub username: ::prost::alloc::string::String,
+    /// Output only. UUID included in webhook requests. The UUID is used to look up
+    /// the corresponding config.
+    #[prost(string, tag = "6")]
+    pub webhook_key: ::prost::alloc::string::String,
+    /// Required. Immutable. API Key that will be attached to webhook.
+    /// Once this field has been set, it cannot be changed.
+    /// If you need to change it, please create another BitbucketServerConfig.
+    #[prost(string, tag = "7")]
+    pub api_key: ::prost::alloc::string::String,
+    /// Output only. Connected Bitbucket Server repositories for this config.
+    #[prost(message, repeated, tag = "8")]
+    pub connected_repositories: ::prost::alloc::vec::Vec<BitbucketServerRepositoryId>,
+    /// Optional. The network to be used when reaching out to the Bitbucket Server
+    /// instance. The VPC network must be enabled for private service connection.
+    /// This should be set if the Bitbucket Server instance is hosted on-premises
+    /// and not reachable by public internet.
+    /// If this field is left empty, no network peering will occur and calls to
+    /// the Bitbucket Server instance will be made over the public internet.
+    /// Must be in the format
+    /// `projects/{project}/global/networks/{network}`, where {project}
+    /// is a project number or id and {network} is the name of a
+    /// VPC network in the project.
+    #[prost(string, tag = "9")]
+    pub peered_network: ::prost::alloc::string::String,
+    /// Optional. SSL certificate to use for requests to Bitbucket Server.
+    /// The format should be PEM format but the extension can be one of .pem, .cer,
+    /// or .crt.
+    #[prost(string, tag = "12")]
+    pub ssl_ca: ::prost::alloc::string::String,
+    /// Immutable. IP range within the peered network. This is specified in CIDR
+    /// notation with a slash and the subnet prefix size. You can optionally
+    /// specify an IP address before the subnet prefix value. e.g. `192.168.0.0/29`
+    /// would specify an IP range starting at 192.168.0.0 with a 29 bit prefix
+    /// size. `/16` would specify a prefix size of 16 bits, with an automatically
+    /// determined IP within the peered VPC. If unspecified, a value of `/24` will
+    /// be used. The field only has an effect if peered_network is set.
+    #[prost(string, tag = "13")]
+    pub peered_network_ip_range: ::prost::alloc::string::String,
+}
+/// BitbucketServerSecrets represents the secrets in Secret Manager for a
+/// Bitbucket Server.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BitbucketServerSecrets {
+    /// Required. The resource name for the admin access token's secret version.
+    #[prost(string, tag = "1")]
+    pub admin_access_token_version_name: ::prost::alloc::string::String,
+    /// Required. The resource name for the read access token's secret version.
+    #[prost(string, tag = "2")]
+    pub read_access_token_version_name: ::prost::alloc::string::String,
+    /// Required. Immutable. The resource name for the webhook secret's secret
+    /// version. Once this field has been set, it cannot be changed. If you need to
+    /// change it, please create another BitbucketServerConfig.
+    #[prost(string, tag = "3")]
+    pub webhook_secret_version_name: ::prost::alloc::string::String,
+}
+/// RPC request object accepted by the CreateBitbucketServerConfig RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateBitbucketServerConfigRequest {
+    /// Required. Name of the parent resource.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. The Bitbucket Server configuration. Name should not be set.
+    #[prost(message, optional, tag = "2")]
+    pub bitbucket_server_config: ::core::option::Option<BitbucketServerConfig>,
+    /// Optional. The ID to use for the BitbucketServerConfig, which will become
+    /// the final component of the BitbucketServerConfig's resource name.
+    ///
+    /// bitbucket_server_config_id must meet the following requirements:
+    ///
+    /// * They must contain only alphanumeric characters and dashes.
+    /// * They can be 1-64 characters long.
+    /// * They must begin and end with an alphanumeric character.
+    #[prost(string, tag = "3")]
+    pub bitbucket_server_config_id: ::prost::alloc::string::String,
+}
+/// RPC request object accepted by the UpdateBitbucketServerConfig RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateBitbucketServerConfigRequest {
+    /// Required. The config to update. Name is used to identify the config to
+    /// update.
+    #[prost(message, optional, tag = "1")]
+    pub bitbucket_server_config: ::core::option::Option<BitbucketServerConfig>,
+    /// Update mask for the resource. If this is set, the server will only update
+    /// the fields specified in the field mask. Otherwise, a full update of the
+    /// mutable resource fields will be performed.
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// RPC request object accepted by the GetBitbucketServerConfig RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetBitbucketServerConfigRequest {
+    /// Required. The config resource name.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// RPC request object accepted by ListBitbucketServerConfigs RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListBitbucketServerConfigsRequest {
+    /// Required. Name of the parent resource.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// The maximum number of configs to return. The service may return fewer than
+    /// this value.
+    /// If unspecified, at most 50 configs will be returned.
+    /// The maximum value is 1000; values above 1000 will be coerced to 1000.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// A page token, received from a previous `ListBitbucketServerConfigsRequest`
+    /// call. Provide this to retrieve the subsequent page.
+    ///
+    /// When paginating, all other parameters provided to
+    /// `ListBitbucketServerConfigsRequest` must match the call that provided the
+    /// page token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// RPC response object returned by ListBitbucketServerConfigs RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListBitbucketServerConfigsResponse {
+    /// A list of BitbucketServerConfigs
+    #[prost(message, repeated, tag = "1")]
+    pub bitbucket_server_configs: ::prost::alloc::vec::Vec<BitbucketServerConfig>,
+    /// A token that can be sent as `page_token` to retrieve the next page.
+    /// If this field is omitted, there are no subsequent pages.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// RPC request object accepted by RemoveBitbucketServerConnectedRepository RPC
+/// method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemoveBitbucketServerConnectedRepositoryRequest {
+    /// Required. The name of the `BitbucketServerConfig` to remove a connected
+    /// repository. Format:
+    /// `projects/{project}/locations/{location}/bitbucketServerConfigs/{config}`
+    #[prost(string, tag = "1")]
+    pub config: ::prost::alloc::string::String,
+    /// The connected repository to remove.
+    #[prost(message, optional, tag = "2")]
+    pub connected_repository: ::core::option::Option<BitbucketServerRepositoryId>,
+}
+/// RPC request object accepted by DeleteGitHubEnterpriseConfig RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteBitbucketServerConfigRequest {
+    /// Required. The config resource name.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// RPC request object accepted by
+/// BatchCreateBitbucketServerConnectedRepositories RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchCreateBitbucketServerConnectedRepositoriesRequest {
+    /// The name of the `BitbucketServerConfig` that added connected repository.
+    /// Format:
+    /// `projects/{project}/locations/{location}/bitbucketServerConfigs/{config}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. Requests to connect Bitbucket Server repositories.
+    #[prost(message, repeated, tag = "2")]
+    pub requests: ::prost::alloc::vec::Vec<
+        CreateBitbucketServerConnectedRepositoryRequest,
+    >,
+}
+/// Request to connect a repository from a connected Bitbucket Server host.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateBitbucketServerConnectedRepositoryRequest {
+    /// Required. The name of the `BitbucketServerConfig` that added connected
+    /// repository. Format:
+    /// `projects/{project}/locations/{location}/bitbucketServerConfigs/{config}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. The Bitbucket Server repository to connect.
+    #[prost(message, optional, tag = "2")]
+    pub bitbucket_server_connected_repository: ::core::option::Option<
+        BitbucketServerConnectedRepository,
+    >,
+}
+/// Response of BatchCreateBitbucketServerConnectedRepositories RPC method
+/// including all successfully connected Bitbucket Server repositories.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchCreateBitbucketServerConnectedRepositoriesResponse {
+    /// The connected Bitbucket Server repositories.
+    #[prost(message, repeated, tag = "1")]
+    pub bitbucket_server_connected_repositories: ::prost::alloc::vec::Vec<
+        BitbucketServerConnectedRepository,
+    >,
+}
+/// / BitbucketServerConnectedRepository represents a connected Bitbucket Server
+/// / repository.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BitbucketServerConnectedRepository {
+    /// The name of the `BitbucketServerConfig` that added connected repository.
+    /// Format:
+    /// `projects/{project}/locations/{location}/bitbucketServerConfigs/{config}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// The Bitbucket Server repositories to connect.
+    #[prost(message, optional, tag = "2")]
+    pub repo: ::core::option::Option<BitbucketServerRepositoryId>,
+    /// Output only. The status of the repo connection request.
+    #[prost(message, optional, tag = "3")]
+    pub status: ::core::option::Option<super::super::super::rpc::Status>,
+}
+/// Metadata for `BatchCreateBitbucketServerConnectedRepositories` operation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata {
+    /// The name of the `BitbucketServerConfig` that added connected repositories.
+    /// Format:
+    /// `projects/{project}/locations/{location}/bitbucketServerConfigs/{config}`
+    #[prost(string, tag = "1")]
+    pub config: ::prost::alloc::string::String,
+    /// Time the operation was created.
+    #[prost(message, optional, tag = "2")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Time the operation was completed.
+    #[prost(message, optional, tag = "3")]
+    pub complete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// BitbucketServerRepositoryId identifies a specific repository hosted on a
+/// Bitbucket Server.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BitbucketServerRepositoryId {
+    /// Required. Identifier for the project storing the repository.
+    #[prost(string, tag = "1")]
+    pub project_key: ::prost::alloc::string::String,
+    /// Required. Identifier for the repository.
+    #[prost(string, tag = "2")]
+    pub repo_slug: ::prost::alloc::string::String,
+    /// Output only. The ID of the webhook that was created for receiving events
+    /// from this repo. We only create and manage a single webhook for each repo.
+    #[prost(int32, tag = "3")]
+    pub webhook_id: i32,
+}
+/// BitbucketServerRepository represents a repository hosted on a Bitbucket
+/// Server.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BitbucketServerRepository {
+    /// The resource name of the repository.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Display name of the repository.
+    #[prost(string, tag = "2")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Description of the repository.
+    #[prost(string, tag = "3")]
+    pub description: ::prost::alloc::string::String,
+    /// Link to the browse repo page on the Bitbucket Server instance.
+    #[prost(string, tag = "4")]
+    pub browse_uri: ::prost::alloc::string::String,
+    /// Identifier for a repository hosted on a Bitbucket Server.
+    #[prost(message, optional, tag = "7")]
+    pub repo_id: ::core::option::Option<BitbucketServerRepositoryId>,
+}
+/// RPC request object accepted by ListBitbucketServerRepositories RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListBitbucketServerRepositoriesRequest {
+    /// Required. Name of the parent resource.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// The maximum number of configs to return. The service may return fewer than
+    /// this value.
+    /// The maximum value is 1000; values above 1000 will be coerced to 1000.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// A page token, received from a previous
+    /// `ListBitbucketServerRepositoriesRequest` call. Provide this to retrieve
+    /// the subsequent page.
+    ///
+    /// When paginating, all other parameters provided to
+    /// `ListBitbucketServerConfigsRequest` must match the call that provided the
+    /// page token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// RPC response object returned by the ListBitbucketServerRepositories RPC
+/// method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListBitbucketServerRepositoriesResponse {
+    /// List of Bitbucket Server repositories.
+    #[prost(message, repeated, tag = "1")]
+    pub bitbucket_server_repositories: ::prost::alloc::vec::Vec<
+        BitbucketServerRepository,
+    >,
+    /// A token that can be sent as `page_token` to retrieve the next page.
+    /// If this field is omitted, there are no subsequent pages.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
 /// GitHubEnterpriseConfig represents a configuration for a GitHub Enterprise
 /// server.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GitHubEnterpriseConfig {
-    /// The full resource name for the GitHubEnterpriseConfig
+    /// Identifier. The full resource name for the GitHubEnterpriseConfig
     /// For example:
     /// "projects/{$project_id}/locations/{$location_id}/githubEnterpriseConfigs/{$config_id}"
     #[prost(string, tag = "7")]
@@ -3025,6 +3865,22 @@ pub struct GitHubEnterpriseConfig {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GitHubEnterpriseSecrets {
+    /// The resource name for the private key secret.
+    #[deprecated]
+    #[prost(string, tag = "1")]
+    pub private_key_name: ::prost::alloc::string::String,
+    /// The resource name for the webhook secret in Secret Manager.
+    #[deprecated]
+    #[prost(string, tag = "2")]
+    pub webhook_secret_name: ::prost::alloc::string::String,
+    /// The resource name for the OAuth secret in Secret Manager.
+    #[deprecated]
+    #[prost(string, tag = "3")]
+    pub oauth_secret_name: ::prost::alloc::string::String,
+    /// The resource name for the OAuth client ID secret in Secret Manager.
+    #[deprecated]
+    #[prost(string, tag = "4")]
+    pub oauth_client_id_name: ::prost::alloc::string::String,
     /// The resource name for the private key secret version.
     #[prost(string, tag = "5")]
     pub private_key_version_name: ::prost::alloc::string::String,
@@ -3037,6 +3893,106 @@ pub struct GitHubEnterpriseSecrets {
     /// The resource name for the OAuth client ID secret version in Secret Manager.
     #[prost(string, tag = "8")]
     pub oauth_client_id_version_name: ::prost::alloc::string::String,
+}
+/// RPC request object accepted by CreateGitHubEnterpriseConfig RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateGitHubEnterpriseConfigRequest {
+    /// ID of the project.
+    #[deprecated]
+    #[prost(string, tag = "1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Name of the parent project.
+    /// For example: projects/{$project_number} or projects/{$project_id}
+    #[prost(string, tag = "3")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. The GitHubEnterprise configuration. Name should not be set.
+    #[prost(message, optional, tag = "2")]
+    pub config: ::core::option::Option<GitHubEnterpriseConfig>,
+    /// Optional. The ID to use for the GithubEnterpriseConfig, which will become
+    /// the final component of the GithubEnterpriseConfig's resource name.
+    ///
+    /// ghe_config_id must meet the following requirements:
+    ///
+    /// * They must contain only alphanumeric characters and dashes.
+    /// * They can be 1-64 characters long.
+    /// * They must begin and end with an alphanumeric character
+    #[prost(string, tag = "4")]
+    pub ghe_config_id: ::prost::alloc::string::String,
+}
+/// RPC request object accepted by UpdateGitHubEnterpriseConfigRequest RPC
+/// method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateGitHubEnterpriseConfigRequest {
+    /// Required. The `GitHubEnterpriseConfig` to update.
+    /// The `name` field is used to identify the `GitHubEnterpriseConfig`
+    /// to be updated.
+    /// Format: "projects/project-1/githubEnterpriseConfigs/id"
+    #[prost(message, optional, tag = "1")]
+    pub github_enterprise_config: ::core::option::Option<GitHubEnterpriseConfig>,
+    /// Update mask for the resource. If this is set,
+    /// the server will only update the fields specified in the field mask.
+    /// Otherwise, a full update of the mutable resource fields will be performed.
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// RPC request object accepted by GetGitHubEnterpriseConfig RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetGitHubEnterpriseConfigRequest {
+    /// ID of the project
+    #[deprecated]
+    #[prost(string, tag = "1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Unique identifier of the `GitHubEnterpriseConfig`
+    #[deprecated]
+    #[prost(string, tag = "2")]
+    pub config_id: ::prost::alloc::string::String,
+    /// This field should contain the name of the enterprise config resource.
+    /// For example:
+    /// "projects/{$project_id}/locations/{$location_id}/githubEnterpriseConfigs/{$config_id}"
+    #[prost(string, tag = "3")]
+    pub name: ::prost::alloc::string::String,
+}
+/// RPC request object accepted by ListGithubEnterpriseConfigs RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListGithubEnterpriseConfigsRequest {
+    /// ID of the project
+    #[deprecated]
+    #[prost(string, tag = "1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Name of the parent project.
+    /// For example: projects/{$project_number} or projects/{$project_id}
+    #[prost(string, tag = "3")]
+    pub parent: ::prost::alloc::string::String,
+}
+/// RPC response object returned by ListGithubEnterpriseConfigs RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListGithubEnterpriseConfigsResponse {
+    /// A list of GitHubEnterpriseConfigs
+    #[prost(message, repeated, tag = "1")]
+    pub configs: ::prost::alloc::vec::Vec<GitHubEnterpriseConfig>,
+}
+/// RPC request object accepted by DeleteGitHubEnterpriseConfig RPC method.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteGitHubEnterpriseConfigRequest {
+    /// ID of the project
+    #[deprecated]
+    #[prost(string, tag = "1")]
+    pub project_id: ::prost::alloc::string::String,
+    /// Unique identifier of the `GitHubEnterpriseConfig`
+    #[deprecated]
+    #[prost(string, tag = "2")]
+    pub config_id: ::prost::alloc::string::String,
+    /// This field should contain the name of the enterprise config resource.
+    /// For example:
+    /// "projects/{$project_id}/locations/{$location_id}/githubEnterpriseConfigs/{$config_id}"
+    #[prost(string, tag = "3")]
+    pub name: ::prost::alloc::string::String,
 }
 /// Configuration for a `WorkerPool`.
 ///
@@ -3176,7 +4132,9 @@ pub struct PrivatePoolV1Config {
     /// Network configuration for the pool.
     #[prost(message, optional, tag = "2")]
     pub network_config: ::core::option::Option<private_pool_v1_config::NetworkConfig>,
-    /// Immutable. Private Service Connect(PSC) Network configuration for the pool.
+    /// Immutable. Deprecated: Private Service Connect is no longer supported.
+    /// Private Service Connect(PSC) Network configuration for the pool.
+    #[deprecated]
     #[prost(message, optional, tag = "5")]
     pub private_service_connect: ::core::option::Option<
         private_pool_v1_config::PrivateServiceConnect,
@@ -3195,6 +4153,14 @@ pub mod private_pool_v1_config {
         /// If left blank, Cloud Build will use a sensible default.
         #[prost(string, tag = "1")]
         pub machine_type: ::prost::alloc::string::String,
+        /// Optional. Ranked list (earlier items have higher priority) of Machine
+        /// Series to consider when provisioning worker VMs. The pool's requirements
+        /// will be matched to a [pre-sized machine
+        /// type](/compute/docs/general-purpose-machines)
+        /// which is available in the pool's region. If left blank, Cloud Build will
+        /// use a sensible default.
+        #[prost(enumeration = "super::MachineSeries", repeated, tag = "6")]
+        pub ranked_machine_series: ::prost::alloc::vec::Vec<i32>,
         /// Size of the disk attached to the worker, in GB.
         /// See [Worker pool config
         /// file](<https://cloud.google.com/build/docs/private-pools/worker-pool-config-file-schema>).
@@ -3288,6 +4254,7 @@ pub mod private_pool_v1_config {
             }
         }
     }
+    /// Deprecated: Private Service Connect is no longer supported.
     /// Defines the Private Service Connect network configuration for the pool.
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -3471,6 +4438,206 @@ pub struct DeleteWorkerPoolOperationMetadata {
     #[prost(message, optional, tag = "3")]
     pub complete_time: ::core::option::Option<::prost_types::Timestamp>,
 }
+/// Metadata for `CreateGithubEnterpriseConfig` operation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateGitHubEnterpriseConfigOperationMetadata {
+    /// The resource name of the GitHubEnterprise to be created.
+    /// Format:
+    /// `projects/{project}/locations/{location}/githubEnterpriseConfigs/{id}`.
+    #[prost(string, tag = "1")]
+    pub github_enterprise_config: ::prost::alloc::string::String,
+    /// Time the operation was created.
+    #[prost(message, optional, tag = "2")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Time the operation was completed.
+    #[prost(message, optional, tag = "3")]
+    pub complete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Metadata for `UpdateGitHubEnterpriseConfig` operation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateGitHubEnterpriseConfigOperationMetadata {
+    /// The resource name of the GitHubEnterprise to be updated.
+    /// Format:
+    /// `projects/{project}/locations/{location}/githubEnterpriseConfigs/{id}`.
+    #[prost(string, tag = "1")]
+    pub github_enterprise_config: ::prost::alloc::string::String,
+    /// Time the operation was created.
+    #[prost(message, optional, tag = "2")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Time the operation was completed.
+    #[prost(message, optional, tag = "3")]
+    pub complete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Metadata for `DeleteGitHubEnterpriseConfig` operation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteGitHubEnterpriseConfigOperationMetadata {
+    /// The resource name of the GitHubEnterprise to be deleted.
+    /// Format:
+    /// `projects/{project}/locations/{location}/githubEnterpriseConfigs/{id}`.
+    #[prost(string, tag = "1")]
+    pub github_enterprise_config: ::prost::alloc::string::String,
+    /// Time the operation was created.
+    #[prost(message, optional, tag = "2")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Time the operation was completed.
+    #[prost(message, optional, tag = "3")]
+    pub complete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Metadata for `ProcessAppManifestCallback` operation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ProcessAppManifestCallbackOperationMetadata {
+    /// The resource name of the GitHubEnterprise to be created.
+    /// Format:
+    /// `projects/{project}/locations/{location}/githubEnterpriseConfigs/{id}`.
+    #[prost(string, tag = "1")]
+    pub github_enterprise_config: ::prost::alloc::string::String,
+    /// Time the operation was created.
+    #[prost(message, optional, tag = "2")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Time the operation was completed.
+    #[prost(message, optional, tag = "3")]
+    pub complete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Metadata for `CreateBitbucketServerConfig` operation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateBitbucketServerConfigOperationMetadata {
+    /// The resource name of the BitbucketServerConfig to be created.
+    /// Format:
+    /// `projects/{project}/locations/{location}/bitbucketServerConfigs/{id}`.
+    #[prost(string, tag = "1")]
+    pub bitbucket_server_config: ::prost::alloc::string::String,
+    /// Time the operation was created.
+    #[prost(message, optional, tag = "2")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Time the operation was completed.
+    #[prost(message, optional, tag = "3")]
+    pub complete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Metadata for `UpdateBitbucketServerConfig` operation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateBitbucketServerConfigOperationMetadata {
+    /// The resource name of the BitbucketServerConfig to be updated.
+    /// Format:
+    /// `projects/{project}/locations/{location}/bitbucketServerConfigs/{id}`.
+    #[prost(string, tag = "1")]
+    pub bitbucket_server_config: ::prost::alloc::string::String,
+    /// Time the operation was created.
+    #[prost(message, optional, tag = "2")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Time the operation was completed.
+    #[prost(message, optional, tag = "3")]
+    pub complete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Metadata for `DeleteBitbucketServerConfig` operation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteBitbucketServerConfigOperationMetadata {
+    /// The resource name of the BitbucketServerConfig to be deleted.
+    /// Format:
+    /// `projects/{project}/locations/{location}/bitbucketServerConfigs/{id}`.
+    #[prost(string, tag = "1")]
+    pub bitbucket_server_config: ::prost::alloc::string::String,
+    /// Time the operation was created.
+    #[prost(message, optional, tag = "2")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Time the operation was completed.
+    #[prost(message, optional, tag = "3")]
+    pub complete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// EventType represents the type of event to which
+/// a BuildTrigger responds.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EventType {
+    /// EVENT_TYPE_UNSPECIFIED event_types are ignored.
+    Unspecified = 0,
+    /// REPO corresponds to the supported VCS
+    /// integrations.
+    Repo = 1,
+    /// WEBHOOK corresponds to webhook triggers.
+    Webhook = 2,
+    /// PUBSUB corresponds to pubsub triggers.
+    Pubsub = 3,
+    /// MANUAL corresponds to manual-only invoked
+    /// triggers.
+    Manual = 4,
+}
+impl EventType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EVENT_TYPE_UNSPECIFIED",
+            Self::Repo => "REPO",
+            Self::Webhook => "WEBHOOK",
+            Self::Pubsub => "PUBSUB",
+            Self::Manual => "MANUAL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EVENT_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "REPO" => Some(Self::Repo),
+            "WEBHOOK" => Some(Self::Webhook),
+            "PUBSUB" => Some(Self::Pubsub),
+            "MANUAL" => Some(Self::Manual),
+            _ => None,
+        }
+    }
+}
+/// A collection of VM machine types. Each series includes all machine
+/// generations and processor variants for that machine type. For example,
+/// `MACHINE_SERIES_N` includes N4 (Intel), N4D (AMD), N4A (Axion), and older
+/// generations like N2 and N2D.
+///
+/// This enum is not frozen; new values may be added in the future.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum MachineSeries {
+    /// Should not be used.
+    Unspecified = 0,
+    /// Cost-optimized machines such as E2.
+    E = 1,
+    /// General-purpose machines such as N4.
+    N = 2,
+    /// Performance-optimized machines such as C4.
+    C = 3,
+}
+impl MachineSeries {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "MACHINE_SERIES_UNSPECIFIED",
+            Self::E => "MACHINE_SERIES_E",
+            Self::N => "MACHINE_SERIES_N",
+            Self::C => "MACHINE_SERIES_C",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "MACHINE_SERIES_UNSPECIFIED" => Some(Self::Unspecified),
+            "MACHINE_SERIES_E" => Some(Self::E),
+            "MACHINE_SERIES_N" => Some(Self::N),
+            "MACHINE_SERIES_C" => Some(Self::C),
+            _ => None,
+        }
+    }
+}
 /// Generated client implementations.
 pub mod cloud_build_client {
     #![allow(
@@ -3575,6 +4742,11 @@ pub mod cloud_build_client {
         /// This method returns a long-running `Operation`, which includes the build
         /// ID. Pass the build ID to `GetBuild` to determine the build status (such as
         /// `SUCCESS` or `FAILURE`).
+        ///
+        /// Note: This method only creates builds in the "global" region when using the
+        /// legacy resource path projects/{project_id}/builds. For all regions,
+        /// use the regional resource path:
+        /// `projects/{project_id}/locations/{location}/builds`.
         pub async fn create_build(
             &mut self,
             request: impl tonic::IntoRequest<super::CreateBuildRequest>,
@@ -3608,6 +4780,12 @@ pub mod cloud_build_client {
         ///
         /// The `Build` that is returned includes its status (such as `SUCCESS`,
         /// `FAILURE`, or `WORKING`), and timing information.
+        ///
+        /// Note: This method only gets builds in the "global" region when using
+        /// the legacy resource path projects/{project_id}/builds/{id}. For all
+        /// regions,
+        /// use the regional resource path:
+        /// `projects/{project_id}/locations/{location}/builds/{id}`.
         pub async fn get_build(
             &mut self,
             request: impl tonic::IntoRequest<super::GetBuildRequest>,
@@ -3638,6 +4816,11 @@ pub mod cloud_build_client {
         ///
         /// Previously requested builds may still be in-progress, or may have finished
         /// successfully or unsuccessfully.
+        ///
+        /// Note: This method only lists builds in the "global" region when using the
+        /// legacy resource path projects/{project_id}/builds. For all regions,
+        /// use the regional resource path:
+        /// `projects/{project_id}/locations/{location}/builds`.
         pub async fn list_builds(
             &mut self,
             request: impl tonic::IntoRequest<super::ListBuildsRequest>,
@@ -3668,6 +4851,11 @@ pub mod cloud_build_client {
             self.inner.unary(req, path, codec).await
         }
         /// Cancels a build in progress.
+        ///
+        /// Note: This method only cancels builds in the "global" region when using the
+        /// legacy resource path projects/{project_id}/builds/{id}:cancel. For all
+        /// regions, use the regional resource path:
+        /// `projects/{project_id}/locations/{location}/builds/{id}:cancel`.
         pub async fn cancel_build(
             &mut self,
             request: impl tonic::IntoRequest<super::CancelBuildRequest>,
@@ -3695,6 +4883,11 @@ pub mod cloud_build_client {
             self.inner.unary(req, path, codec).await
         }
         /// Creates a new build based on the specified build.
+        ///
+        /// Note: This method only creates builds in the "global" region when using the
+        /// legacy resource path projects/{project_id}/builds/{id}:retry. For all
+        /// regions, use the regional resource path:
+        /// `projects/{project_id}/locations/{location}/builds/{id}:retry`.
         ///
         /// This method creates a new build using the original build request, which may
         /// or may not result in an identical build.
@@ -3756,6 +4949,12 @@ pub mod cloud_build_client {
         /// the LRO returned from a CreateBuild call.
         ///
         /// If rejected, the returned LRO will be immediately done.
+        ///
+        /// Note: This method only approves or rejects builds in the "global" region
+        /// when using the legacy resource path
+        /// projects/{project_id}/builds/{id}:approve. For all regions, use the
+        /// regional resource path:
+        /// `projects/{project_id}/locations/{location}/builds/{id}:approve`.
         pub async fn approve_build(
             &mut self,
             request: impl tonic::IntoRequest<super::ApproveBuildRequest>,
@@ -3786,6 +4985,11 @@ pub mod cloud_build_client {
             self.inner.unary(req, path, codec).await
         }
         /// Creates a new `BuildTrigger`.
+        ///
+        /// Note: This method only creates triggers in the "global" region when using
+        /// the legacy resource path projects/{project_id}/triggers. For all regions,
+        /// use the regional resource path:
+        /// `projects/{project_id}/locations/{location}/triggers`.
         pub async fn create_build_trigger(
             &mut self,
             request: impl tonic::IntoRequest<super::CreateBuildTriggerRequest>,
@@ -3813,6 +5017,11 @@ pub mod cloud_build_client {
             self.inner.unary(req, path, codec).await
         }
         /// Returns information about a `BuildTrigger`.
+        ///
+        /// Note: This method only gets triggers in the "global" region when using the
+        /// legacy resource path projects/{project_id}/triggers/{trigger_id}. For all
+        /// regions, use the regional resource path:
+        /// `projects/{project_id}/locations/{location}/triggers/{trigger_id}`.
         pub async fn get_build_trigger(
             &mut self,
             request: impl tonic::IntoRequest<super::GetBuildTriggerRequest>,
@@ -3840,6 +5049,11 @@ pub mod cloud_build_client {
             self.inner.unary(req, path, codec).await
         }
         /// Lists existing `BuildTrigger`s.
+        ///
+        /// Note: This method only lists triggers in the "global" region when using the
+        /// legacy resource path projects/{project_id}/triggers. For all regions,
+        /// use the regional resource path:
+        /// `projects/{project_id}/locations/{location}/triggers`.
         pub async fn list_build_triggers(
             &mut self,
             request: impl tonic::IntoRequest<super::ListBuildTriggersRequest>,
@@ -3870,6 +5084,11 @@ pub mod cloud_build_client {
             self.inner.unary(req, path, codec).await
         }
         /// Deletes a `BuildTrigger` by its project ID and trigger ID.
+        ///
+        /// Note: This method only deletes triggers in the "global" region when using
+        /// the legacy resource path projects/{project_id}/triggers/{trigger_id}. For
+        /// all regions, use the regional resource path:
+        /// `projects/{project_id}/locations/{location}/triggers/{trigger_id}`.
         pub async fn delete_build_trigger(
             &mut self,
             request: impl tonic::IntoRequest<super::DeleteBuildTriggerRequest>,
@@ -3897,6 +5116,11 @@ pub mod cloud_build_client {
             self.inner.unary(req, path, codec).await
         }
         /// Updates a `BuildTrigger` by its project ID and trigger ID.
+        ///
+        /// Note: This method only updates triggers in the "global" region when using
+        /// the legacy resource path projects/{project_id}/triggers/{trigger_id}. For
+        /// all regions, use the regional resource path:
+        /// `projects/{project_id}/locations/{location}/triggers/{trigger_id}`.
         pub async fn update_build_trigger(
             &mut self,
             request: impl tonic::IntoRequest<super::UpdateBuildTriggerRequest>,
@@ -3959,6 +5183,89 @@ pub mod cloud_build_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// ReceiveGitHubDotComWebhook is called when the API receives a github.com
+        /// webhook.
+        pub async fn receive_git_hub_dot_com_webhook(
+            &mut self,
+            request: impl tonic::IntoRequest<super::WebhookRequest>,
+        ) -> std::result::Result<tonic::Response<()>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/ReceiveGitHubDotComWebhook",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "ReceiveGitHubDotComWebhook",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// ReceiveRegionalWebhook is called when the API receives a regional GitHub
+        /// webhook.
+        pub async fn receive_regional_webhook(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RegionalWebhookRequest>,
+        ) -> std::result::Result<tonic::Response<()>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/ReceiveRegionalWebhook",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "ReceiveRegionalWebhook",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// ReceiveWebhook is called when the API receives a GitHub webhook.
+        pub async fn receive_webhook(
+            &mut self,
+            request: impl tonic::IntoRequest<super::WebhookRequest>,
+        ) -> std::result::Result<tonic::Response<()>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/ReceiveWebhook",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "ReceiveWebhook",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         /// ReceiveTriggerWebhook \[Experimental\] is called when the API receives a
         /// webhook request targeted at a specific trigger.
         pub async fn receive_trigger_webhook(
@@ -3986,6 +5293,414 @@ pub mod cloud_build_client {
                     GrpcMethod::new(
                         "google.devtools.cloudbuild.v1.CloudBuild",
                         "ReceiveTriggerWebhook",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Creates a new `BitbucketServerConfig`.
+        ///
+        /// This API is experimental.
+        pub async fn create_bitbucket_server_config(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateBitbucketServerConfigRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/CreateBitbucketServerConfig",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "CreateBitbucketServerConfig",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Updates an existing `BitbucketServerConfig`.
+        ///
+        /// This API is experimental.
+        pub async fn update_bitbucket_server_config(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateBitbucketServerConfigRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/UpdateBitbucketServerConfig",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "UpdateBitbucketServerConfig",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Retrieve a `BitbucketServerConfig`.
+        ///
+        /// This API is experimental.
+        pub async fn get_bitbucket_server_config(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetBitbucketServerConfigRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::BitbucketServerConfig>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/GetBitbucketServerConfig",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "GetBitbucketServerConfig",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// List all `BitbucketServerConfigs` for a given project.
+        ///
+        /// This API is experimental.
+        pub async fn list_bitbucket_server_configs(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListBitbucketServerConfigsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListBitbucketServerConfigsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/ListBitbucketServerConfigs",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "ListBitbucketServerConfigs",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Delete a `BitbucketServerConfig`.
+        ///
+        /// This API is experimental.
+        pub async fn delete_bitbucket_server_config(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteBitbucketServerConfigRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/DeleteBitbucketServerConfig",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "DeleteBitbucketServerConfig",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// List all repositories for a given `BitbucketServerConfig`.
+        ///
+        /// This API is experimental.
+        pub async fn list_bitbucket_server_repositories(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ListBitbucketServerRepositoriesRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ListBitbucketServerRepositoriesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/ListBitbucketServerRepositories",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "ListBitbucketServerRepositories",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Remove a Bitbucket Server repository from a given
+        /// BitbucketServerConfig's connected repositories.
+        ///
+        /// This API is experimental.
+        pub async fn remove_bitbucket_server_connected_repository(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::RemoveBitbucketServerConnectedRepositoryRequest,
+            >,
+        ) -> std::result::Result<tonic::Response<()>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/RemoveBitbucketServerConnectedRepository",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "RemoveBitbucketServerConnectedRepository",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Batch connecting Bitbucket Server repositories to Cloud Build.
+        pub async fn batch_create_bitbucket_server_connected_repositories(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::BatchCreateBitbucketServerConnectedRepositoriesRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/BatchCreateBitbucketServerConnectedRepositories",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "BatchCreateBitbucketServerConnectedRepositories",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Create an association between a GCP project and a GitHub Enterprise server.
+        pub async fn create_git_hub_enterprise_config(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateGitHubEnterpriseConfigRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/CreateGitHubEnterpriseConfig",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "CreateGitHubEnterpriseConfig",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Update an association between a GCP project and a GitHub Enterprise server.
+        pub async fn update_git_hub_enterprise_config(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateGitHubEnterpriseConfigRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/UpdateGitHubEnterpriseConfig",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "UpdateGitHubEnterpriseConfig",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Retrieve a GitHubEnterpriseConfig.
+        pub async fn get_git_hub_enterprise_config(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetGitHubEnterpriseConfigRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GitHubEnterpriseConfig>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/GetGitHubEnterpriseConfig",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "GetGitHubEnterpriseConfig",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// List all GitHubEnterpriseConfigs for a given project.
+        pub async fn list_git_hub_enterprise_configs(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListGithubEnterpriseConfigsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListGithubEnterpriseConfigsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/ListGitHubEnterpriseConfigs",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "ListGitHubEnterpriseConfigs",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Delete an association between a GCP project and a GitHub Enterprise server.
+        pub async fn delete_git_hub_enterprise_config(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteGitHubEnterpriseConfigRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.devtools.cloudbuild.v1.CloudBuild/DeleteGitHubEnterpriseConfig",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.devtools.cloudbuild.v1.CloudBuild",
+                        "DeleteGitHubEnterpriseConfig",
                     ),
                 );
             self.inner.unary(req, path, codec).await

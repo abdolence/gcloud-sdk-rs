@@ -332,7 +332,7 @@ pub struct CanaryDeployment {
     /// 0 \<= n \< 100.
     /// If the GatewayServiceMesh is configured for Kubernetes, then the range for
     /// n is 0 \<= n \<= 100.
-    #[prost(int32, repeated, packed = "false", tag = "1")]
+    #[prost(int32, repeated, tag = "1")]
     pub percentages: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Whether to run verify tests after each percentage deployment via
     /// `skaffold verify`.
@@ -952,7 +952,6 @@ pub struct ExecutionConfig {
     #[prost(
         enumeration = "execution_config::ExecutionEnvironmentUsage",
         repeated,
-        packed = "false",
         tag = "1"
     )]
     pub usages: ::prost::alloc::vec::Vec<i32>,
@@ -1874,21 +1873,11 @@ pub struct RolloutRestriction {
     pub id: ::prost::alloc::string::String,
     /// Optional. What invoked the action. If left empty, all invoker types will be
     /// restricted.
-    #[prost(
-        enumeration = "deploy_policy::Invoker",
-        repeated,
-        packed = "false",
-        tag = "2"
-    )]
+    #[prost(enumeration = "deploy_policy::Invoker", repeated, tag = "2")]
     pub invokers: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Rollout actions to be restricted as part of the policy. If left
     /// empty, all actions will be restricted.
-    #[prost(
-        enumeration = "rollout_restriction::RolloutActions",
-        repeated,
-        packed = "false",
-        tag = "3"
-    )]
+    #[prost(enumeration = "rollout_restriction::RolloutActions", repeated, tag = "3")]
     pub actions: ::prost::alloc::vec::Vec<i32>,
     /// Required. Time window within which actions are restricted.
     #[prost(message, optional, tag = "4")]
@@ -2007,12 +1996,7 @@ pub struct OneTimeWindow {
 pub struct WeeklyWindow {
     /// Optional. Days of week. If left empty, all days of the week will be
     /// included.
-    #[prost(
-        enumeration = "super::super::super::r#type::DayOfWeek",
-        repeated,
-        packed = "false",
-        tag = "1"
-    )]
+    #[prost(enumeration = "super::super::super::r#type::DayOfWeek", repeated, tag = "1")]
     pub days_of_week: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Start time (inclusive). Use 00:00 for the beginning of the day.
     /// If you specify start_time you must also specify end_time. If left empty,

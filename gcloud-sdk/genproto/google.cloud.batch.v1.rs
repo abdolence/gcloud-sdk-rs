@@ -1062,6 +1062,13 @@ pub struct AllocationPolicy {
     /// [RFC1035](<https://www.ietf.org/rfc/rfc1035.txt>).
     #[prost(string, repeated, tag = "11")]
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Optional. The instance flexibility policy for the job. This configuration
+    /// overrides the `instances` configuration. Only allowed in job level. Not
+    /// allowed in task group level.
+    #[prost(message, optional, tag = "12")]
+    pub instance_flexibility_policy: ::core::option::Option<
+        allocation_policy::InstanceFlexibilityPolicy,
+    >,
 }
 /// Nested message and enum types in `AllocationPolicy`.
 pub mod allocation_policy {
@@ -1440,6 +1447,57 @@ pub mod allocation_policy {
         /// Not yet implemented
         #[prost(int64, tag = "2")]
         pub max_distance: i64,
+    }
+    /// Allows creating VMs from multiple types of machines. Instance flexibility
+    /// configuration overrides instances configuration.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
+    pub struct InstanceFlexibilityPolicy {
+        /// Required. Named instance selections configuring properties that the group
+        /// will use when creating new VMs. The map key is a user-specified name for
+        /// the instance selection. The key must be 1-63 characters long, and comply
+        /// with [RFC1035](<https://www.ietf.org/rfc/rfc1035.txt>). Specifically, the
+        /// key must consist of lowercase letters, numbers, and hyphens. The first
+        /// character must be a lowercase letter, and the last character must be a
+        /// lowercase letter or number.
+        /// The maximum number of instance selections is 50. Exceeding this limit
+        /// results in a validation error with code `INVALID_ARGUMENT`.
+        #[prost(map = "string, message", tag = "1")]
+        pub instance_selections: ::std::collections::HashMap<
+            ::prost::alloc::string::String,
+            InstanceSelection,
+        >,
+    }
+    /// Defines an instance selection for a given instance flexibility policy.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
+    pub struct InstanceSelection {
+        /// Required. The Compute Engine machine type IDs.
+        /// Only the machine type ID is supported, such as `n1-standard-16`.
+        /// Full or partial URLs are not accepted.
+        /// The total maximum number of machine types across all instance selections
+        /// is 200. Exceeding this limit results in a validation error with code
+        /// `INVALID_ARGUMENT`.
+        #[prost(string, repeated, tag = "1")]
+        pub machine_types: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+        /// Optional. Indicates the preference of this instance selection. Lower
+        /// number means higher preference. First try is to create a VM based on the
+        /// machine-type with lowest rank and fallback to next rank based on
+        /// availability. Machine types and instance selections with the same rank
+        /// have the same preference.
+        #[prost(int32, optional, tag = "2")]
+        pub rank: ::core::option::Option<i32>,
+        /// Optional. List of disks to be attached to instances created from this
+        /// selection. They override the disks specified in the instance properties.
+        #[prost(message, repeated, tag = "3")]
+        pub disks: ::prost::alloc::vec::Vec<AttachedDisk>,
+        /// Optional. Boot disk to be created and attached to instances created from
+        /// this selection. It overrides the boot disk specified in the instance
+        /// properties.
+        /// (e.g., overriding `boot` disk type to Hyperdisk for 4th-gen machine
+        /// types)
+        #[prost(message, optional, tag = "4")]
+        pub boot_disk: ::core::option::Option<Disk>,
     }
     /// Compute Engine VM instance provisioning model.
     #[allow(clippy::all)]

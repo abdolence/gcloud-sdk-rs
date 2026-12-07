@@ -980,10 +980,14 @@ pub struct UpdateCloudDatabaseAction {
     /// Cloud database name (not full path), e.g. "db0".
     #[prost(string, tag = "3")]
     pub database_name: ::prost::alloc::string::String,
-    /// Updated value of enable_drop_protection, this is the only field that has
-    /// supported to be updated.
+    /// Updated value of enable_drop_protection.
     #[prost(bool, tag = "4")]
     pub enable_drop_protection: bool,
+    /// Optional encryption config for key changes.
+    #[prost(message, optional, tag = "5")]
+    pub encryption_config: ::core::option::Option<
+        super::super::admin::database::v1::EncryptionConfig,
+    >,
 }
 /// Action that drops a Cloud Spanner database.
 #[allow(clippy::all)]

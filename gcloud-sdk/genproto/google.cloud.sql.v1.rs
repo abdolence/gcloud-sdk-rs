@@ -1912,6 +1912,9 @@ pub mod operation {
         SwitchoverBlueGreenDeployment = 57,
         /// Deletes a Blue-Green deployment.
         DeleteBlueGreenDeployment = 58,
+        /// Reconciles network infrastructure (e.g. Private Service Connect,
+        /// Automated DNS Records).
+        ReconcileNetworking = 64,
     }
     impl SqlOperationType {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -1985,6 +1988,7 @@ pub mod operation {
                 Self::CreateBlueGreenDeployment => "CREATE_BLUE_GREEN_DEPLOYMENT",
                 Self::SwitchoverBlueGreenDeployment => "SWITCHOVER_BLUE_GREEN_DEPLOYMENT",
                 Self::DeleteBlueGreenDeployment => "DELETE_BLUE_GREEN_DEPLOYMENT",
+                Self::ReconcileNetworking => "RECONCILE_NETWORKING",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -2055,6 +2059,7 @@ pub mod operation {
                     Some(Self::SwitchoverBlueGreenDeployment)
                 }
                 "DELETE_BLUE_GREEN_DEPLOYMENT" => Some(Self::DeleteBlueGreenDeployment),
+                "RECONCILE_NETWORKING" => Some(Self::ReconcileNetworking),
                 _ => None,
             }
         }
@@ -2352,6 +2357,14 @@ pub struct Settings {
     /// Insights configuration, for now relevant only for Postgres.
     #[prost(message, optional, tag = "25")]
     pub insights_config: ::core::option::Option<InsightsConfig>,
+    /// Optional. Enables Microsoft Distributed Transaction Coordinator (MSDTC) for
+    /// SQL Server.
+    #[prost(bool, optional, tag = "58")]
+    pub msdtc_enabled: ::core::option::Option<bool>,
+    /// Optional. RPC authentication mode for Microsoft Distributed Transaction
+    /// Coordinator (MSDTC).
+    #[prost(enumeration = "settings::MsdtcRpcAuthMode", optional, tag = "60")]
+    pub msdtc_rpc_auth_mode: ::core::option::Option<i32>,
     /// The local user password validation policy of the instance for PostgreSQL
     /// and MySQL.
     #[prost(message, optional, tag = "27")]
@@ -2445,6 +2458,10 @@ pub struct Settings {
     /// metrics during high load situations.
     #[prost(message, optional, tag = "54")]
     pub performance_capture_config: ::core::option::Option<PerformanceCaptureConfig>,
+    /// Optional. Input only. Users to be created on the instance during instance
+    /// creation.
+    #[prost(message, optional, tag = "55")]
+    pub initial_users_config: ::core::option::Option<InitialUsersConfig>,
 }
 /// Nested message and enum types in `Settings`.
 pub mod settings {
@@ -2494,6 +2511,67 @@ pub mod settings {
                 "ALWAYS" => Some(Self::Always),
                 "NEVER" => Some(Self::Never),
                 "ON_DEMAND" => Some(#[allow(deprecated)] Self::OnDemand),
+                _ => None,
+            }
+        }
+    }
+    /// RPC authentication modes for Microsoft Distributed Transaction Coordinator
+    /// (MSDTC).
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum MsdtcRpcAuthMode {
+        /// Unspecified RPC authentication mode.
+        Unspecified = 0,
+        /// Allow only secure RPC calls. Both servers (caller and receiver) must
+        /// successfully verify each other's identities, typically using Active
+        /// Directory machine accounts and Kerberos Service Principal Names (SPNs).
+        /// This is equivalent to Mutual Authentication in Microsoft SQL Server on
+        /// Windows.
+        AllowOnlySecureRpcCalls = 1,
+        /// Similar to Incoming authentication mode in Microsoft SQL Server on
+        /// Windows, the caller authenticates to the receiver.
+        /// The receiver verifies the caller's identity, but the Receiver does not
+        /// authenticate itself back to the caller.
+        FallbackToUnsecureRpcIfNecessary = 2,
+        /// No authentication. Highly insecure and thus should only be used on
+        /// already secure networks and never over public IP.
+        TurnOffRpcSecurity = 3,
+    }
+    impl MsdtcRpcAuthMode {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "MSDTC_RPC_AUTH_MODE_UNSPECIFIED",
+                Self::AllowOnlySecureRpcCalls => "ALLOW_ONLY_SECURE_RPC_CALLS",
+                Self::FallbackToUnsecureRpcIfNecessary => {
+                    "FALLBACK_TO_UNSECURE_RPC_IF_NECESSARY"
+                }
+                Self::TurnOffRpcSecurity => "TURN_OFF_RPC_SECURITY",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "MSDTC_RPC_AUTH_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+                "ALLOW_ONLY_SECURE_RPC_CALLS" => Some(Self::AllowOnlySecureRpcCalls),
+                "FALLBACK_TO_UNSECURE_RPC_IF_NECESSARY" => {
+                    Some(Self::FallbackToUnsecureRpcIfNecessary)
+                }
+                "TURN_OFF_RPC_SECURITY" => Some(Self::TurnOffRpcSecurity),
                 _ => None,
             }
         }
@@ -2896,6 +2974,58 @@ pub struct SslCertDetail {
     #[prost(string, tag = "2")]
     pub cert_private_key: ::prost::alloc::string::String,
 }
+/// DNS Entry for the primary instance in a replication topology.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DnsEntry {
+    /// Required. The DNS name.
+    #[prost(string, tag = "1")]
+    pub dns: ::prost::alloc::string::String,
+    /// Required. The IP address.
+    #[prost(string, tag = "2")]
+    pub ipv4_address: ::prost::alloc::string::String,
+}
+/// A single certificate or key in a customer managed certificate bundle.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CustomerManagedCertificate {
+    /// Required. The certificate type.
+    #[prost(enumeration = "CertificateType", tag = "1")]
+    pub certificate_type: i32,
+    /// Required. Input only. The PEM-encoded certificate or key content in base64
+    /// format.
+    #[prost(bytes = "vec", tag = "2")]
+    pub content: ::prost::alloc::vec::Vec<u8>,
+    /// Output only. File path of the PEM-encoded certificate or key content on the
+    /// database virtual machine. This path can be used by database extensions or
+    /// plugins (for example, to configure `pglogical` in PostgreSQL) that need to
+    /// reference the certificate or key file directly on the VM's filesystem, ex:
+    /// certs/c1/server-ca.pem
+    #[prost(string, tag = "4")]
+    pub file_path: ::prost::alloc::string::String,
+}
+/// Customer managed certificate SSL configuration.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CustomerManagedCertificateConfig {
+    /// Output only. The name of the customer managed certificate configuration.
+    /// This name will be used to identify a certificate bundle.
+    #[prost(string, tag = "1")]
+    pub bundle: ::prost::alloc::string::String,
+    /// Required. The intent for this customer managed certificate configuration.
+    #[prost(enumeration = "Intent", tag = "2")]
+    pub intent: i32,
+    /// DNS name associated with the primary instance in a replication topology.
+    /// This is needed to insert a DNS entry in a replica VM.
+    #[prost(message, optional, tag = "3")]
+    pub primary_dns_record: ::core::option::Option<DnsEntry>,
+    /// Required. The server CA certificate, client key and client certificate. You
+    /// can specify up to 3 certificates in a bundle.
+    #[prost(message, repeated, tag = "4")]
+    pub customer_managed_certificates: ::prost::alloc::vec::Vec<
+        CustomerManagedCertificate,
+    >,
+}
 /// Active Directory configuration, relevant only for Cloud SQL for SQL Server.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -3012,6 +3142,116 @@ pub struct SqlServerEntraIdConfig {
     /// Optional. The application ID for the Entra ID configuration.
     #[prost(string, tag = "3")]
     pub application_id: ::prost::alloc::string::String,
+}
+/// Configuration for users created during instance creation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InitialUsersConfig {
+    /// Optional. List of IAM users to be created during instance creation.
+    /// A maximum of 5 users are allowed.
+    #[prost(message, repeated, tag = "1")]
+    pub initial_users: ::prost::alloc::vec::Vec<initial_users_config::InitialUser>,
+}
+/// Nested message and enum types in `InitialUsersConfig`.
+pub mod initial_users_config {
+    /// Configuration for an IAM user created during instance creation.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct InitialUser {
+        /// Required. The name of the user in the Cloud SQL instance.
+        #[prost(string, tag = "1")]
+        pub name: ::prost::alloc::string::String,
+        /// Required. The user type. Cannot be BUILT_IN.
+        #[prost(enumeration = "initial_user::SqlUserType", tag = "2")]
+        pub r#type: i32,
+        /// Optional. The database roles to be assigned to the user. If empty, will
+        /// grant role `cloudsqlsuperuser`.
+        #[prost(string, repeated, tag = "3")]
+        pub roles: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    }
+    /// Nested message and enum types in `InitialUser`.
+    pub mod initial_user {
+        /// The user type.
+        #[allow(clippy::all)]
+        #[derive(
+            Clone,
+            Copy,
+            Debug,
+            PartialEq,
+            Eq,
+            Hash,
+            PartialOrd,
+            Ord,
+            ::prost::Enumeration
+        )]
+        #[repr(i32)]
+        pub enum SqlUserType {
+            /// The database's built-in user type. Not supported for initial user
+            /// creation.
+            BuiltIn = 0,
+            /// Cloud IAM user.
+            /// MySQL will truncate the @ and domain when it stores the user.
+            CloudIamUser = 1,
+            /// Cloud IAM service account.
+            /// For PostgreSQL, omit the .gserviceaccount.com suffix.
+            /// MySQL will truncate the @ and domain when it stores the user.
+            CloudIamServiceAccount = 2,
+            /// Cloud IAM group.
+            CloudIamGroup = 3,
+            /// Login for a user that belongs to the Cloud IAM group. Not supported for
+            /// initial user creation.
+            CloudIamGroupUser = 4,
+            /// Login for a service account that belongs to the
+            /// Cloud IAM group. Not supported for initial user creation.
+            CloudIamGroupServiceAccount = 5,
+            /// Cloud IAM workforce identity.
+            CloudIamWorkforceIdentity = 6,
+            /// Microsoft Entra ID user. Not supported for initial user creation.
+            EntraidUser = 7,
+            /// Active Directory user. Not supported for initial user creation.
+            ActiveDirectoryUser = 8,
+        }
+        impl SqlUserType {
+            /// String value of the enum field names used in the ProtoBuf definition.
+            ///
+            /// The values are not transformed in any way and thus are considered stable
+            /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+            pub fn as_str_name(&self) -> &'static str {
+                match self {
+                    Self::BuiltIn => "BUILT_IN",
+                    Self::CloudIamUser => "CLOUD_IAM_USER",
+                    Self::CloudIamServiceAccount => "CLOUD_IAM_SERVICE_ACCOUNT",
+                    Self::CloudIamGroup => "CLOUD_IAM_GROUP",
+                    Self::CloudIamGroupUser => "CLOUD_IAM_GROUP_USER",
+                    Self::CloudIamGroupServiceAccount => {
+                        "CLOUD_IAM_GROUP_SERVICE_ACCOUNT"
+                    }
+                    Self::CloudIamWorkforceIdentity => "CLOUD_IAM_WORKFORCE_IDENTITY",
+                    Self::EntraidUser => "ENTRAID_USER",
+                    Self::ActiveDirectoryUser => "ACTIVE_DIRECTORY_USER",
+                }
+            }
+            /// Creates an enum from field names used in the ProtoBuf definition.
+            pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+                match value {
+                    "BUILT_IN" => Some(Self::BuiltIn),
+                    "CLOUD_IAM_USER" => Some(Self::CloudIamUser),
+                    "CLOUD_IAM_SERVICE_ACCOUNT" => Some(Self::CloudIamServiceAccount),
+                    "CLOUD_IAM_GROUP" => Some(Self::CloudIamGroup),
+                    "CLOUD_IAM_GROUP_USER" => Some(Self::CloudIamGroupUser),
+                    "CLOUD_IAM_GROUP_SERVICE_ACCOUNT" => {
+                        Some(Self::CloudIamGroupServiceAccount)
+                    }
+                    "CLOUD_IAM_WORKFORCE_IDENTITY" => {
+                        Some(Self::CloudIamWorkforceIdentity)
+                    }
+                    "ENTRAID_USER" => Some(Self::EntraidUser),
+                    "ACTIVE_DIRECTORY_USER" => Some(Self::ActiveDirectoryUser),
+                    _ => None,
+                }
+            }
+        }
+    }
 }
 /// Acquire SSRS lease context.
 #[allow(clippy::all)]
@@ -3250,6 +3490,10 @@ pub struct StartWorkloadReplayContext {
     /// ID to start executing the recorded SQL queries.
     #[prost(string, tag = "2")]
     pub workload_id: ::prost::alloc::string::String,
+    /// Output only. The name of the source Cloud SQL instance where the workload
+    /// was captured, excluding the project ID (for example, `my-source-instance`).
+    #[prost(string, tag = "3")]
+    pub source_instance: ::prost::alloc::string::String,
 }
 /// The context for the `StopWorkloadReplay` operation, which represents an
 /// operation that stops an active workload replay on a target Cloud SQL replay
@@ -3385,6 +3629,86 @@ impl SqlMaintenanceType {
             "REPLICA_INCLUDED_SELF_SERVICE_MAINTENANCE" => {
                 Some(Self::ReplicaIncludedSelfServiceMaintenance)
             }
+            _ => None,
+        }
+    }
+}
+/// Certificate type for customer managed certificates.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum CertificateType {
+    /// Unspecified certificate type.
+    Unspecified = 0,
+    /// The x509 PEM-encoded certificate of the CA that signed the source database
+    /// server's certificate.
+    PeerServerCa = 1,
+    /// The unencrypted PKCS#1 or PKCS#8 PEM-encoded private key associated with
+    /// the Client Certificate.
+    PeerClientKey = 2,
+    /// The x509 PEM-encoded certificate used by the client to authenticate
+    /// against the source database server.
+    PeerClientCertificate = 3,
+}
+impl CertificateType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "CERTIFICATE_TYPE_UNSPECIFIED",
+            Self::PeerServerCa => "CERTIFICATE_TYPE_PEER_SERVER_CA",
+            Self::PeerClientKey => "CERTIFICATE_TYPE_PEER_CLIENT_KEY",
+            Self::PeerClientCertificate => "CERTIFICATE_TYPE_PEER_CLIENT_CERTIFICATE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "CERTIFICATE_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "CERTIFICATE_TYPE_PEER_SERVER_CA" => Some(Self::PeerServerCa),
+            "CERTIFICATE_TYPE_PEER_CLIENT_KEY" => Some(Self::PeerClientKey),
+            "CERTIFICATE_TYPE_PEER_CLIENT_CERTIFICATE" => {
+                Some(Self::PeerClientCertificate)
+            }
+            _ => None,
+        }
+    }
+}
+/// Intent for the customer managed certificate configuration.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum Intent {
+    /// Unspecified intent.
+    Unspecified = 0,
+    /// Configures customer-managed certificates for pg_logical extension to
+    /// achieve mTLS authentication.
+    PgLogical = 1,
+    /// Configures customer-managed certificates for built-in PostgreSQL native
+    /// replication to achieve mTLS authentication. Supported for Cloud SQL for
+    /// PostgreSQL 10 and later.
+    NativeReplication = 2,
+}
+impl Intent {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "INTENT_UNSPECIFIED",
+            Self::PgLogical => "PG_LOGICAL",
+            Self::NativeReplication => "NATIVE_REPLICATION",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "INTENT_UNSPECIFIED" => Some(Self::Unspecified),
+            "PG_LOGICAL" => Some(Self::PgLogical),
+            "NATIVE_REPLICATION" => Some(Self::NativeReplication),
             _ => None,
         }
     }
@@ -4869,6 +5193,38 @@ pub struct SqlInstancesRestartRequest {
     #[prost(string, tag = "3")]
     pub location: ::prost::alloc::string::String,
 }
+/// Instance start request.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SqlInstancesStartRequest {
+    /// Required. Cloud SQL instance ID. This does not include the project ID.
+    #[prost(string, tag = "1")]
+    pub instance: ::prost::alloc::string::String,
+    /// Required. Project ID of the project that contains the instance to be
+    /// started.
+    #[prost(string, tag = "2")]
+    pub project: ::prost::alloc::string::String,
+    /// Optional. The region of the Cloud SQL instance, for example `us-central1`.
+    /// If omitted, the region is determined from the instance.
+    #[prost(string, tag = "3")]
+    pub location: ::prost::alloc::string::String,
+}
+/// Instance stop request.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SqlInstancesStopRequest {
+    /// Required. Cloud SQL instance ID. This does not include the project ID.
+    #[prost(string, tag = "1")]
+    pub instance: ::prost::alloc::string::String,
+    /// Required. Project ID of the project that contains the instance to be
+    /// stopped.
+    #[prost(string, tag = "2")]
+    pub project: ::prost::alloc::string::String,
+    /// Optional. The region of the Cloud SQL instance, for example `us-central1`.
+    /// If omitted, the region is determined from the instance.
+    #[prost(string, tag = "3")]
+    pub location: ::prost::alloc::string::String,
+}
 /// Instance restore backup request.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -6055,6 +6411,15 @@ pub struct DatabaseInstance {
         tag = "76"
     )]
     pub database_center_integration: ::core::option::Option<i32>,
+    /// Output only. The workload replay configuration for this instance. This
+    /// field is set only for workload replay instances.
+    #[prost(message, optional, tag = "79")]
+    pub workload_replay_config: ::core::option::Option<WorkloadReplayConfig>,
+    /// Output only. The workload capture configuration for this instance. This
+    /// field is set only when an active workload capture is present on the
+    /// instance.
+    #[prost(message, optional, tag = "80")]
+    pub workload_capture_config: ::core::option::Option<WorkloadCaptureConfig>,
 }
 /// Nested message and enum types in `DatabaseInstance`.
 pub mod database_instance {
@@ -6454,6 +6819,271 @@ pub mod blue_green_deployment_info {
         /// Output only. The target instance for the Blue-Green deployment.
         #[prost(message, tag = "3")]
         Target(TargetRole),
+    }
+}
+/// The workload replay configuration for a Cloud SQL replay instance.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkloadReplayConfig {
+    /// Output only. The ID of the captured workload being replayed.
+    #[prost(string, optional, tag = "1")]
+    pub workload_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Output only. The name of the source instance, excluding the project ID,
+    /// where the workload was captured.
+    #[prost(string, optional, tag = "2")]
+    pub source_instance: ::core::option::Option<::prost::alloc::string::String>,
+    /// Output only. The mode of the workload replay.
+    #[prost(enumeration = "workload_replay_config::ReplayMode", optional, tag = "3")]
+    pub replay_mode: ::core::option::Option<i32>,
+    /// Output only. The state of the workload replay.
+    #[prost(enumeration = "workload_replay_config::State", optional, tag = "4")]
+    pub state: ::core::option::Option<i32>,
+    /// Output only. The start time of the workload replay.
+    #[prost(message, optional, tag = "5")]
+    pub start_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The end time of the workload replay. This field is unset while
+    /// the replay is running.
+    #[prost(message, optional, tag = "6")]
+    pub end_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Nested message and enum types in `WorkloadReplayConfig`.
+pub mod workload_replay_config {
+    /// The mode of workload replay.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum ReplayMode {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// Live workload replay mode.
+        Live = 1,
+        /// Offline (delayed) workload replay mode.
+        Offline = 2,
+    }
+    impl ReplayMode {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "REPLAY_MODE_UNSPECIFIED",
+                Self::Live => "LIVE",
+                Self::Offline => "OFFLINE",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "REPLAY_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+                "LIVE" => Some(Self::Live),
+                "OFFLINE" => Some(Self::Offline),
+                _ => None,
+            }
+        }
+    }
+    /// The state of the workload replay.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// Workload replay is currently running.
+        Running = 1,
+        /// Workload replay completed successfully. Cloud SQL sets this state when
+        /// all captured workload files finish replaying or when you explicitly
+        /// stop the replay.
+        Completed = 2,
+        /// Workload replay failed.
+        Failed = 3,
+        /// Workload replay was terminated automatically. Cloud SQL sets this state
+        /// when it automatically stops the replay because of a conflicting
+        /// operation.
+        Terminated = 4,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Running => "RUNNING",
+                Self::Completed => "COMPLETED",
+                Self::Failed => "FAILED",
+                Self::Terminated => "TERMINATED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "RUNNING" => Some(Self::Running),
+                "COMPLETED" => Some(Self::Completed),
+                "FAILED" => Some(Self::Failed),
+                "TERMINATED" => Some(Self::Terminated),
+                _ => None,
+            }
+        }
+    }
+}
+/// The workload capture configuration for a Cloud SQL primary instance.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WorkloadCaptureConfig {
+    /// Output only. The ID of the captured workload.
+    #[prost(string, optional, tag = "1")]
+    pub workload_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Output only. The mode of the workload capture.
+    #[prost(enumeration = "workload_capture_config::CaptureMode", optional, tag = "2")]
+    pub capture_mode: ::core::option::Option<i32>,
+    /// Output only. The state of the workload capture.
+    #[prost(enumeration = "workload_capture_config::State", optional, tag = "3")]
+    pub state: ::core::option::Option<i32>,
+    /// Output only. The start time of the workload capture.
+    #[prost(message, optional, tag = "4")]
+    pub start_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The end time of the workload capture. This field is unset
+    /// while the capture is running.
+    #[prost(message, optional, tag = "5")]
+    pub end_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The name of the replay instance, excluding the project ID, if
+    /// live replay is enabled.
+    #[prost(string, optional, tag = "6")]
+    pub replay_instance: ::core::option::Option<::prost::alloc::string::String>,
+    /// Output only. The retention period in days for the captured workload.
+    #[prost(int32, optional, tag = "7")]
+    pub retention_days: ::core::option::Option<i32>,
+    /// Output only. The base backup ID associated with the workload capture.
+    #[prost(string, optional, tag = "8")]
+    pub backup_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Output only. The maximum duration for this workload capture.
+    #[prost(message, optional, tag = "13")]
+    pub max_capture_duration: ::core::option::Option<::prost_types::Duration>,
+}
+/// Nested message and enum types in `WorkloadCaptureConfig`.
+pub mod workload_capture_config {
+    /// The mode of workload capture.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum CaptureMode {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// Captures the workload on the primary instance without live replay.
+        CaptureOnly = 1,
+        /// Captures the workload and simultaneously replays it on a live replay
+        /// instance.
+        CaptureAndLiveReplay = 2,
+    }
+    impl CaptureMode {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "CAPTURE_MODE_UNSPECIFIED",
+                Self::CaptureOnly => "CAPTURE_ONLY",
+                Self::CaptureAndLiveReplay => "CAPTURE_AND_LIVE_REPLAY",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "CAPTURE_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CAPTURE_ONLY" => Some(Self::CaptureOnly),
+                "CAPTURE_AND_LIVE_REPLAY" => Some(Self::CaptureAndLiveReplay),
+                _ => None,
+            }
+        }
+    }
+    /// The state of the workload capture.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// Workload capture is currently running.
+        Running = 1,
+        /// Workload capture completed successfully. Cloud SQL sets this state when
+        /// you explicitly stop the capture.
+        Completed = 2,
+        /// Workload capture failed.
+        Failed = 3,
+        /// Workload capture was terminated automatically. Cloud SQL sets this state
+        /// when it automatically stops the capture because of a conflicting
+        /// operation or because the capture reached its maximum duration.
+        Terminated = 4,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Running => "RUNNING",
+                Self::Completed => "COMPLETED",
+                Self::Failed => "FAILED",
+                Self::Terminated => "TERMINATED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "RUNNING" => Some(Self::Running),
+                "COMPLETED" => Some(Self::Completed),
+                "FAILED" => Some(Self::Failed),
+                "TERMINATED" => Some(Self::Terminated),
+                _ => None,
+            }
+        }
     }
 }
 /// Gemini instance configuration.
@@ -7248,6 +7878,24 @@ pub struct ReplicaConfiguration {
     #[prost(message, optional, tag = "5")]
     pub cascadable_replica: ::core::option::Option<bool>,
 }
+/// Execute SQL statements request.
+/// Execute SQL statements in read-only mode request.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SqlInstancesExecuteSqlReadOnlyRequest {
+    /// Required. Database instance ID. This does not include the project ID.
+    #[prost(string, tag = "1")]
+    pub instance: ::prost::alloc::string::String,
+    /// Required. Project ID of the project that contains the instance.
+    #[prost(string, tag = "2")]
+    pub project: ::prost::alloc::string::String,
+    /// Required. The request body.
+    #[prost(message, optional, tag = "100")]
+    pub body: ::core::option::Option<ExecuteSqlReadOnlyPayload>,
+    /// Optional. Region of the Cloud SQL instance.
+    #[prost(string, tag = "3")]
+    pub location: ::prost::alloc::string::String,
+}
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SqlInstancesExecuteSqlRequest {
@@ -7263,6 +7911,55 @@ pub struct SqlInstancesExecuteSqlRequest {
     /// Optional. Region of the Cloud SQL instance.
     #[prost(string, tag = "3")]
     pub location: ::prost::alloc::string::String,
+}
+/// The request payload used to execute SQL statements in read-only mode.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ExecuteSqlReadOnlyPayload {
+    /// Optional. The name of an existing database user to connect to the database.
+    /// When `auto_iam_authn` is set to true, this field is ignored and the API
+    /// caller's IAM user is used.
+    #[prost(string, tag = "1")]
+    pub user: ::prost::alloc::string::String,
+    /// Required. SQL statements to run on the database. It can be a single
+    /// statement or a sequence of statements separated by semicolons.
+    #[prost(string, tag = "2")]
+    pub sql_statement: ::prost::alloc::string::String,
+    /// Optional. Name of the database on which the statement will be executed.
+    /// For Postgres and SQL Server it's required, for MySQL it's optional.
+    #[prost(string, tag = "3")]
+    pub database: ::prost::alloc::string::String,
+    /// Optional. The maximum number of rows returned per SQL statement.
+    #[prost(int64, tag = "10")]
+    pub row_limit: i64,
+    /// Credentials for the database connection.
+    #[prost(oneof = "execute_sql_read_only_payload::UserPassword", tags = "5, 11")]
+    pub user_password: ::core::option::Option<
+        execute_sql_read_only_payload::UserPassword,
+    >,
+}
+/// Nested message and enum types in `ExecuteSqlReadOnlyPayload`.
+pub mod execute_sql_read_only_payload {
+    /// Credentials for the database connection.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum UserPassword {
+        /// Optional. The resource name of the Secret Manager secret holding the
+        /// password for the user to log into the database. The secret should be
+        /// created using the regional endpoint (for API) or from the Regional
+        /// Secrets page (for UI), and stored in the same region as the Cloud SQL
+        /// instance. The expected resource name format is
+        /// `projects/{project}/locations/{location}/secrets/{secret}/versions/{secret_version}`.
+        /// This field is used together with the `user` field.
+        /// The secret resource name will not be stored.
+        #[prost(string, tag = "5")]
+        PasswordSecretVersion(::prost::alloc::string::String),
+        /// Optional. When set to true, the API caller identity associated with the
+        /// request is used for database authentication. The API caller must be an
+        /// IAM user in the database.
+        #[prost(bool, tag = "11")]
+        AutoIamAuthn(bool),
+    }
 }
 /// The request payload used to execute SQL statements.
 #[allow(clippy::all)]
@@ -7368,6 +8065,29 @@ pub mod execute_sql_payload {
         #[prost(bool, tag = "11")]
         AutoIamAuthn(bool),
     }
+}
+/// Execute SQL statements response.
+/// Execute SQL statements in read-only mode response.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SqlInstancesExecuteSqlReadOnlyResponse {
+    /// A list of notices and warnings generated during query execution.
+    /// For PostgreSQL, this includes all notices and warnings.
+    /// For MySQL, this includes warnings generated by the last executed statement.
+    /// To retrieve all warnings for a multi-statement query, `SHOW WARNINGS` must
+    /// be executed after each statement.
+    #[prost(message, repeated, tag = "9")]
+    pub messages: ::prost::alloc::vec::Vec<sql_instances_execute_sql_response::Message>,
+    /// The additional metadata information regarding the execution of the SQL
+    /// statements.
+    #[prost(message, optional, tag = "6")]
+    pub metadata: ::core::option::Option<Metadata>,
+    /// The list of results after executing all the SQL statements.
+    #[prost(message, repeated, tag = "7")]
+    pub results: ::prost::alloc::vec::Vec<QueryResult>,
+    /// Contains the error from the database if the SQL execution failed.
+    #[prost(message, optional, tag = "8")]
+    pub status: ::core::option::Option<super::super::super::rpc::Status>,
 }
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -7536,6 +8256,62 @@ pub struct SqlInstancesPointInTimeRestoreRequest {
     /// Backup and Disaster Recovery managed instance.
     #[prost(message, optional, tag = "100")]
     pub context: ::core::option::Option<PointInTimeRestoreContext>,
+}
+/// Request message for SqlInstancesService.ReconcileNetworking.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SqlInstancesReconcileNetworkingRequest {
+    /// Required. Cloud SQL instance ID.
+    #[prost(string, tag = "1")]
+    pub instance: ::prost::alloc::string::String,
+    /// Required. Project ID of the project that contains the instance.
+    #[prost(string, tag = "2")]
+    pub project: ::prost::alloc::string::String,
+    /// Optional. Region of the Cloud SQL instance.
+    #[prost(string, tag = "4")]
+    pub location: ::prost::alloc::string::String,
+    /// Specific networking reconciliation task.
+    #[prost(
+        oneof = "sql_instances_reconcile_networking_request::ReconcileData",
+        tags = "3"
+    )]
+    pub reconcile_data: ::core::option::Option<
+        sql_instances_reconcile_networking_request::ReconcileData,
+    >,
+}
+/// Nested message and enum types in `SqlInstancesReconcileNetworkingRequest`.
+pub mod sql_instances_reconcile_networking_request {
+    /// Specific networking reconciliation task.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum ReconcileData {
+        /// Request to recreate Private Service Connect DNS write endpoints and
+        /// reconcile Private Service Connect connectivity infrastructure for the
+        /// instance.
+        #[prost(message, tag = "3")]
+        PscDns(super::PscDnsReconcileNetworkingRequest),
+    }
+}
+/// Request parameters specific to PSC DNS networking reconciliation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PscDnsReconcileNetworkingRequest {
+    /// Optional. List of specific consumer VPC networks to reconcile. They must be
+    /// specified as full resource names (e.g.,
+    /// "projects/my-consumer-project/global/networks/prod-vpc"). If empty,
+    /// recreates Write Endpoints for all the consumer networks associated with
+    /// this instance.
+    #[prost(string, repeated, tag = "1")]
+    pub networks: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Optional. Set `true` to force the reset and reapplication of Private
+    /// Service Connect connectivity infrastructure if standard reconciliation does
+    /// not resolve automated DNS issues. This operation might cause a brief
+    /// disruption in network connectivity for connected VPC networks while
+    /// settings are reapplied. Use this option only when standard reconciliation
+    /// fails to resolve networking issues (for example, if connectivity resources
+    /// are stuck in an updating or creating state).
+    #[prost(bool, tag = "2")]
+    pub force: bool,
 }
 /// External Sync parallel level.
 #[allow(clippy::all)]
@@ -8394,6 +9170,54 @@ pub mod sql_instances_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// Starts a Cloud SQL instance.
+        pub async fn start(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SqlInstancesStartRequest>,
+        ) -> std::result::Result<tonic::Response<super::Operation>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.sql.v1.SqlInstancesService/Start",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.cloud.sql.v1.SqlInstancesService", "Start"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Stops a Cloud SQL instance.
+        pub async fn stop(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SqlInstancesStopRequest>,
+        ) -> std::result::Result<tonic::Response<super::Operation>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.sql.v1.SqlInstancesService/Stop",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.cloud.sql.v1.SqlInstancesService", "Stop"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         /// Restores a backup of a Cloud SQL instance. Using this operation might cause
         /// your instance to restart.
         pub async fn restore_backup(
@@ -8858,6 +9682,38 @@ pub mod sql_instances_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// Execute SQL statements in read-only mode.
+        pub async fn execute_sql_read_only(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SqlInstancesExecuteSqlReadOnlyRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::SqlInstancesExecuteSqlReadOnlyResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.sql.v1.SqlInstancesService/ExecuteSqlReadOnly",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.sql.v1.SqlInstancesService",
+                        "ExecuteSqlReadOnly",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         /// Execute SQL statements.
         pub async fn execute_sql(
             &mut self,
@@ -9003,6 +9859,38 @@ pub mod sql_instances_service_client {
                     GrpcMethod::new(
                         "google.cloud.sql.v1.SqlInstancesService",
                         "PointInTimeRestore",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Repairs and recreates networking resources for a Cloud SQL instance. For
+        /// Private Service Connect (PSC), this operation recreates PSC DNS write
+        /// endpoints on specified VPC networks and reconciles Private Service Connect
+        /// connectivity infrastructure for the instance.
+        pub async fn reconcile_networking(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SqlInstancesReconcileNetworkingRequest,
+            >,
+        ) -> std::result::Result<tonic::Response<super::Operation>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.sql.v1.SqlInstancesService/ReconcileNetworking",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.sql.v1.SqlInstancesService",
+                        "ReconcileNetworking",
                     ),
                 );
             self.inner.unary(req, path, codec).await
@@ -10424,12 +11312,7 @@ pub struct ConnectSettings {
     /// representing parts of the MDX protocol that are supported by this instance.
     /// When the list is empty, the instance does not support MDX, so the client
     /// must not send an MDX request. The default is empty.
-    #[prost(
-        enumeration = "connect_settings::MdxProtocolSupport",
-        repeated,
-        packed = "false",
-        tag = "39"
-    )]
+    #[prost(enumeration = "connect_settings::MdxProtocolSupport", repeated, tag = "39")]
     pub mdx_protocol_support: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Output only. Connection name of the Cloud SQL instance used in
     /// connection strings, in the format project:region:instance.
@@ -12207,6 +13090,75 @@ pub struct SslCertsListResponse {
     #[prost(message, repeated, tag = "2")]
     pub items: ::prost::alloc::vec::Vec<SslCert>,
 }
+/// Request message for SqlSslCertsService.UpdateCustomerManagedCertificate.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateCustomerManagedCertificateRequest {
+    /// Required. Cloud SQL instance ID. This does not include the project ID.
+    #[prost(string, tag = "1")]
+    pub instance: ::prost::alloc::string::String,
+    /// Required. Project ID of the project that contains the instance.
+    #[prost(string, tag = "2")]
+    pub project: ::prost::alloc::string::String,
+    /// Required. The customer managed certificate bundle SSL configuration to
+    /// update.
+    #[prost(message, optional, tag = "3")]
+    pub customer_managed_certificate_config: ::core::option::Option<
+        CustomerManagedCertificateConfig,
+    >,
+    /// Optional. The list of fields to be updated.
+    #[prost(message, optional, tag = "4")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+    /// Optional. If set to true, and the customer managed certificate bundle
+    /// configuration is not found, a new customer managed certificate bundle
+    /// configuration will be created. In this situation, `update_mask` is ignored.
+    #[prost(bool, tag = "5")]
+    pub allow_missing: bool,
+    /// Required. Name tag of the customer managed certificate bundle to update. It
+    /// must start with a letter, be alphanumeric, and have a maximum length of 10
+    /// characters.
+    #[prost(string, tag = "6")]
+    pub certificate_bundle: ::prost::alloc::string::String,
+}
+/// Request message for SqlSslCertsService.DeleteCustomerManagedCertificate.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteCustomerManagedCertificateRequest {
+    /// Required. Cloud SQL instance ID. This does not include the project ID.
+    #[prost(string, tag = "1")]
+    pub instance: ::prost::alloc::string::String,
+    /// Required. Project ID of the project that contains the instance.
+    #[prost(string, tag = "2")]
+    pub project: ::prost::alloc::string::String,
+    /// Required. Name tag of the customer managed certificate bundle to delete. It
+    /// must start with a letter, be alphanumeric, and have a maximum length of 10
+    /// characters.
+    #[prost(string, tag = "3")]
+    pub certificate_bundle: ::prost::alloc::string::String,
+}
+/// Request message for SqlSslCertsService.ListCustomerManagedCertificates.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListCustomerManagedCertificatesRequest {
+    /// Required. Cloud SQL instance ID. This does not include the project ID.
+    #[prost(string, tag = "1")]
+    pub instance: ::prost::alloc::string::String,
+    /// Required. Project ID of the project that contains the instance.
+    #[prost(string, tag = "2")]
+    pub project: ::prost::alloc::string::String,
+}
+/// Response message for SqlSslCertsService.ListCustomerManagedCertificates.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListCustomerManagedCertificatesResponse {
+    /// Required. List of customer managed SSL configurations for the instance.
+    /// Note: Sensitive private keys (e.g., PEER_CLIENT_KEY) are redacted in this
+    /// response.
+    #[prost(message, repeated, tag = "1")]
+    pub customer_managed_certificates: ::prost::alloc::vec::Vec<
+        CustomerManagedCertificateConfig,
+    >,
+}
 /// Generated client implementations.
 pub mod sql_ssl_certs_service_client {
     #![allow(
@@ -12403,6 +13355,99 @@ pub mod sql_ssl_certs_service_client {
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new("google.cloud.sql.v1.SqlSslCertsService", "List"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Upload and update customer managed certificate bundle for an existing Cloud
+        /// SQL instance.
+        pub async fn update_customer_managed_certificate(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::UpdateCustomerManagedCertificateRequest,
+            >,
+        ) -> std::result::Result<tonic::Response<super::Operation>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.sql.v1.SqlSslCertsService/UpdateCustomerManagedCertificate",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.sql.v1.SqlSslCertsService",
+                        "UpdateCustomerManagedCertificate",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Delete customer managed certificate bundle for an existing Cloud SQL
+        /// instance.
+        pub async fn delete_customer_managed_certificate(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::DeleteCustomerManagedCertificateRequest,
+            >,
+        ) -> std::result::Result<tonic::Response<super::Operation>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.sql.v1.SqlSslCertsService/DeleteCustomerManagedCertificate",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.sql.v1.SqlSslCertsService",
+                        "DeleteCustomerManagedCertificate",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// List all customer managed certificate bundles for an existing Cloud SQL
+        /// instance.
+        pub async fn list_customer_managed_certificates(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ListCustomerManagedCertificatesRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ListCustomerManagedCertificatesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.sql.v1.SqlSslCertsService/ListCustomerManagedCertificates",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.sql.v1.SqlSslCertsService",
+                        "ListCustomerManagedCertificates",
+                    ),
                 );
             self.inner.unary(req, path, codec).await
         }
@@ -13309,6 +14354,9 @@ pub struct WorkloadCapture {
     /// Output only. The base backup ID associated with the workload capture.
     #[prost(string, optional, tag = "8")]
     pub backup_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Output only. The capture mode of the workload capture.
+    #[prost(enumeration = "workload_capture::WorkloadCaptureMode", tag = "13")]
+    pub capture_mode: i32,
 }
 /// Nested message and enum types in `WorkloadCapture`.
 pub mod workload_capture {
@@ -13363,6 +14411,51 @@ pub mod workload_capture {
                 "COMPLETED" => Some(Self::Completed),
                 "FAILED" => Some(Self::Failed),
                 "TERMINATED" => Some(Self::Terminated),
+                _ => None,
+            }
+        }
+    }
+    /// Specifies the mode of the workload capture.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum WorkloadCaptureMode {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// Records and stores the workload without live replay.
+        CaptureOnly = 1,
+        /// Records the workload and simultaneously replays it on a live replay
+        /// instance.
+        CaptureAndLiveReplay = 2,
+    }
+    impl WorkloadCaptureMode {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "WORKLOAD_CAPTURE_MODE_UNSPECIFIED",
+                Self::CaptureOnly => "CAPTURE_ONLY",
+                Self::CaptureAndLiveReplay => "CAPTURE_AND_LIVE_REPLAY",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "WORKLOAD_CAPTURE_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CAPTURE_ONLY" => Some(Self::CaptureOnly),
+                "CAPTURE_AND_LIVE_REPLAY" => Some(Self::CaptureAndLiveReplay),
                 _ => None,
             }
         }

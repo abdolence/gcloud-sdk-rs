@@ -6897,12 +6897,7 @@ pub mod metadata_feed {
         pub aspect_types: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
         /// Optional. The type of change that you want to listen to.
         /// If not specified, all changes are published.
-        #[prost(
-            enumeration = "filters::ChangeType",
-            repeated,
-            packed = "false",
-            tag = "3"
-        )]
+        #[prost(enumeration = "filters::ChangeType", repeated, tag = "3")]
         pub change_types: ::prost::alloc::vec::Vec<i32>,
     }
     /// Nested message and enum types in `Filters`.
@@ -9512,7 +9507,6 @@ pub struct DataDocumentationSpec {
     #[prost(
         enumeration = "data_documentation_spec::GenerationScope",
         repeated,
-        packed = "false",
         tag = "3"
     )]
     pub generation_scopes: ::prost::alloc::vec::Vec<i32>,
@@ -9575,7 +9569,7 @@ pub mod data_documentation_spec {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct DataDocumentationResult {
     /// The result of the data documentation scan.
-    #[prost(oneof = "data_documentation_result::Result", tags = "7, 8")]
+    #[prost(oneof = "data_documentation_result::Result", tags = "7, 8, 9")]
     pub result: ::core::option::Option<data_documentation_result::Result>,
 }
 /// Nested message and enum types in `DataDocumentationResult`.
@@ -9615,6 +9609,40 @@ pub mod data_documentation_result {
         #[prost(message, repeated, tag = "4")]
         pub queries: ::prost::alloc::vec::Vec<Query>,
     }
+    /// Generated metadata about a data product.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
+    pub struct DataProductResult {
+        /// Output only. A detailed description for the data product.
+        #[prost(string, tag = "1")]
+        pub overview: ::prost::alloc::string::String,
+        /// Output only. Unordered list. Sample SQL queries for the data product.
+        #[prost(message, repeated, tag = "2")]
+        pub queries: ::prost::alloc::vec::Vec<Query>,
+        /// Output only. Unordered list. Generated descriptions for assets in the
+        /// data product. Note that some assets may not have a generated description.
+        /// Such assets will not be included in this list.
+        #[prost(message, repeated, tag = "3")]
+        pub asset_descriptions: ::prost::alloc::vec::Vec<
+            data_product_result::AssetDescription,
+        >,
+    }
+    /// Nested message and enum types in `DataProductResult`.
+    pub mod data_product_result {
+        /// Description for an asset in the data product.
+        #[allow(clippy::all)]
+        #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+        pub struct AssetDescription {
+            /// Output only. The service-qualified full resource name of the asset.
+            /// Example:
+            /// //bigquery.googleapis.com/projects/PROJECT_ID/datasets/DATASET_ID/tables/TABLE_ID
+            #[prost(string, tag = "1")]
+            pub resource: ::prost::alloc::string::String,
+            /// Output only. A generated description for the asset.
+            #[prost(string, tag = "2")]
+            pub overview: ::prost::alloc::string::String,
+        }
+    }
     /// Details of the relationship between the schema of two resources.
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -9632,12 +9660,7 @@ pub mod data_documentation_result {
         #[prost(message, optional, tag = "2")]
         pub right_schema_paths: ::core::option::Option<schema_relationship::SchemaPaths>,
         /// Output only. Sources which generated the schema relation edge.
-        #[prost(
-            enumeration = "schema_relationship::Source",
-            repeated,
-            packed = "false",
-            tag = "4"
-        )]
+        #[prost(enumeration = "schema_relationship::Source", repeated, tag = "4")]
         pub sources: ::prost::alloc::vec::Vec<i32>,
         /// Output only. The type of relationship between the schema paths.
         #[prost(enumeration = "schema_relationship::Type", tag = "6")]
@@ -9795,6 +9818,9 @@ pub mod data_documentation_result {
         /// Output only. Insights for a Table resource.
         #[prost(message, tag = "8")]
         TableResult(TableResult),
+        /// Output only. Insights for a data product.
+        #[prost(message, tag = "9")]
+        DataProductResult(DataProductResult),
     }
 }
 /// A data product is a curated collection of data assets, packaged to address
@@ -11206,7 +11232,7 @@ pub mod data_profile_result {
                     /// this point. Here, the quartiles is provided as an ordered list of
                     /// approximate quartile values for the scanned data, occurring in
                     /// order Q1, median, Q3.
-                    #[prost(int64, repeated, packed = "false", tag = "6")]
+                    #[prost(int64, repeated, tag = "6")]
                     pub quartiles: ::prost::alloc::vec::Vec<i64>,
                     /// Output only. Maximum of non-null values in the scanned data. NaN,
                     /// if the field has a NaN.
@@ -11241,7 +11267,7 @@ pub mod data_profile_result {
                     /// this point. Here, the quartiles is provided as an ordered list of
                     /// quartile values for the scanned data, occurring in order Q1,
                     /// median, Q3.
-                    #[prost(double, repeated, packed = "false", tag = "6")]
+                    #[prost(double, repeated, tag = "6")]
                     pub quartiles: ::prost::alloc::vec::Vec<f64>,
                     /// Output only. Maximum of non-null values in the scanned data. NaN,
                     /// if the field has a NaN.

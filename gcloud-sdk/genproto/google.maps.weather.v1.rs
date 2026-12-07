@@ -8,7 +8,6 @@ pub struct AirPressure {
     pub mean_sea_level_millibars: ::core::option::Option<f32>,
 }
 /// Represents the events related to the sun (e.g. sunrise, sunset).
-/// (-- Next available tag: 3 --)
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SunEvents {
@@ -26,15 +25,10 @@ pub struct SunEvents {
     pub sunset_time: ::core::option::Option<::prost_types::Timestamp>,
 }
 /// Represents the events related to the moon (e.g. moonrise, moonset).
-/// (-- Next available tag: 6 --)
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MoonEvents {
-    /// The moon phase (a.k.a. lunar phase).
-    /// (-- aip.dev/not-precedent: Field type changed to nested enum per atomic
-    /// transition strategy. Wire-compatible; external consumers
-    /// rely exclusively on HTTP REST/JSON where enum strings remain identical.
-    /// --)
+    /// Optional. The moon phase (a.k.a. lunar phase).
     #[prost(enumeration = "moon_events::Phase", tag = "3")]
     pub moon_phase: i32,
     /// The time when the upper limb of the moon appears above the horizon
@@ -137,74 +131,6 @@ pub mod moon_events {
         }
     }
 }
-/// Marks the moon phase (a.k.a. lunar phase).
-/// (-- This is a generic (shared) definition because it maybe used as a
-/// standalone field for other endpoints/new features in the future and it
-/// already contains all the possible moon phases. --)
-/// (-- Next available tag: 9 --)
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum MoonPhase {
-    /// Unspecified moon phase.
-    Unspecified = 0,
-    /// The moon is not illuminated by the sun.
-    NewMoon = 1,
-    /// The moon is lit by 0%-50% on its right side in the northern hemisphere 🌒
-    /// and on its left side in the southern hemisphere 🌘.
-    WaxingCrescent = 2,
-    /// The moon is lit by 50.1% on its right side in the northern hemisphere 🌓
-    /// and on its left side in the southern hemisphere 🌗.
-    FirstQuarter = 3,
-    /// The moon is lit by 50%-100% on its right side in the northern hemisphere 🌔
-    /// and on its left side in the southern hemisphere 🌖.
-    WaxingGibbous = 4,
-    /// The moon is fully illuminated.
-    FullMoon = 5,
-    /// The moon is lit by 50%-100% on its left side in the northern hemisphere 🌖
-    /// and on its right side in the southern hemisphere 🌔.
-    WaningGibbous = 6,
-    /// The moon is lit by 50.1% on its left side in the northern hemisphere 🌗
-    /// and on its right side in the southern hemisphere 🌓.
-    LastQuarter = 7,
-    /// The moon is lit by 0%-50% on its left side in the northern hemisphere 🌘
-    /// and on its right side in the southern hemisphere 🌒.
-    WaningCrescent = 8,
-}
-impl MoonPhase {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "MOON_PHASE_UNSPECIFIED",
-            Self::NewMoon => "NEW_MOON",
-            Self::WaxingCrescent => "WAXING_CRESCENT",
-            Self::FirstQuarter => "FIRST_QUARTER",
-            Self::WaxingGibbous => "WAXING_GIBBOUS",
-            Self::FullMoon => "FULL_MOON",
-            Self::WaningGibbous => "WANING_GIBBOUS",
-            Self::LastQuarter => "LAST_QUARTER",
-            Self::WaningCrescent => "WANING_CRESCENT",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "MOON_PHASE_UNSPECIFIED" => Some(Self::Unspecified),
-            "NEW_MOON" => Some(Self::NewMoon),
-            "WAXING_CRESCENT" => Some(Self::WaxingCrescent),
-            "FIRST_QUARTER" => Some(Self::FirstQuarter),
-            "WAXING_GIBBOUS" => Some(Self::WaxingGibbous),
-            "FULL_MOON" => Some(Self::FullMoon),
-            "WANING_GIBBOUS" => Some(Self::WaningGibbous),
-            "LAST_QUARTER" => Some(Self::LastQuarter),
-            "WANING_CRESCENT" => Some(Self::WaningCrescent),
-            _ => None,
-        }
-    }
-}
 /// Represents ice thickness conditions.
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
@@ -264,42 +190,34 @@ pub mod ice_thickness {
     }
 }
 /// Represents a set of precipitation values at a given location.
-/// (-- Next available tag: 5 --)
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Precipitation {
     /// The probability of precipitation (values from 0 to 100).
     #[prost(message, optional, tag = "1")]
     pub probability: ::core::option::Option<PrecipitationProbability>,
-    /// The amount of snow, measured as liquid water equivalent, that has
-    /// accumulated over a period of time.
-    /// Note: QPF is an abbreviation for Quantitative Precipitation Forecast
-    /// (please see the QuantitativePrecipitationForecast definition for more
-    /// details).
+    /// The amount of snow that is predicted to fall over a period of time,
+    /// assuming no melting or compaction.
+    /// Note: This is the actual snow amount, not its liquid water equivalent. QPF
+    /// is an abbreviation for Quantitative Precipitation Forecast (please see the
+    /// QuantitativePrecipitationForecast definition for more details).
     #[prost(message, optional, tag = "3")]
     pub snow_qpf: ::core::option::Option<QuantitativePrecipitationForecast>,
-    /// The amount of precipitation rain, measured as liquid water
-    /// equivalent, that has accumulated over a period of time. Note: QPF is an
+    /// The total liquid water equivalent of all precipitation (rain, snow, ice,
+    /// etc.) that is predicted to fall over a period of time. Note: QPF is an
     /// abbreviation for Quantitative Precipitation Forecast (please see the
     /// QuantitativePrecipitationForecast definition for more details).
     #[prost(message, optional, tag = "4")]
     pub qpf: ::core::option::Option<QuantitativePrecipitationForecast>,
 }
 /// Represents the probability of precipitation at a given location.
-/// (-- This is a generic (shared) definition because it might be used as a
-/// standalone field for other endpoints/new features in the future. --)
-/// (-- Next available tag: 3 --)
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PrecipitationProbability {
     /// A percentage from 0 to 100 that indicates the chances of precipitation.
     #[prost(int32, optional, tag = "1")]
     pub percent: ::core::option::Option<i32>,
-    /// A code that indicates the type of precipitation.
-    /// (-- aip.dev/not-precedent: Field type changed to nested enum per atomic
-    /// transition strategy. Wire-compatible; external consumers
-    /// rely exclusively on HTTP REST/JSON where enum strings remain identical.
-    /// --)
+    /// Optional. A code that indicates the type of precipitation.
     #[prost(enumeration = "precipitation_probability::Type", tag = "2")]
     pub r#type: i32,
 }
@@ -382,9 +300,6 @@ pub mod precipitation_probability {
 /// specified time period over a specified area (reference:
 /// <https://en.wikipedia.org/wiki/Quantitative_precipitation_forecast>) -
 /// usually abbreviated QPF for short.
-/// (-- This is a generic (shared) definition because it is used also as a
-/// standalone field in the CurrentConditionsHistory message. --)
-/// (-- Next available tag: 3 --)
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct QuantitativePrecipitationForecast {
@@ -401,10 +316,6 @@ pub struct QuantitativePrecipitationForecast {
 pub mod quantitative_precipitation_forecast {
     /// Represents the unit used to measure the amount of accumulated
     /// precipitation.
-    /// (-- These units are private to this definition to avoid conflicts with
-    /// similar length units used in other definitions (i.e.: QPF is measured in
-    /// millimeters while visibility is measured in kilometers). --)
-    /// (-- Next available tag: 4 --)
     #[allow(clippy::all)]
     #[derive(
         Clone,
@@ -449,84 +360,14 @@ pub mod quantitative_precipitation_forecast {
         }
     }
 }
-/// Represents the type of precipitation at a given location.
-/// (-- This is a generic (shared) definition because it might be used as a
-/// standalone field for other endpoints/new features in the future. --)
-/// (-- Next available tag: 10 --)
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum PrecipitationType {
-    /// Unspecified precipitation type.
-    Unspecified = 0,
-    /// No precipitation.
-    None = 8,
-    /// Snow precipitation.
-    Snow = 1,
-    /// Rain precipitation.
-    Rain = 2,
-    /// Light rain precipitation.
-    LightRain = 3,
-    /// Heavy rain precipitation.
-    HeavyRain = 4,
-    /// Both rain and snow precipitations.
-    RainAndSnow = 5,
-    /// Sleet precipitation.
-    Sleet = 6,
-    /// Freezing rain precipitation.
-    FreezingRain = 7,
-    /// Hail precipitation.
-    Hail = 9,
-}
-impl PrecipitationType {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "PRECIPITATION_TYPE_UNSPECIFIED",
-            Self::None => "NONE",
-            Self::Snow => "SNOW",
-            Self::Rain => "RAIN",
-            Self::LightRain => "LIGHT_RAIN",
-            Self::HeavyRain => "HEAVY_RAIN",
-            Self::RainAndSnow => "RAIN_AND_SNOW",
-            Self::Sleet => "SLEET",
-            Self::FreezingRain => "FREEZING_RAIN",
-            Self::Hail => "PRECIPITATION_TYPE_HAIL",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "PRECIPITATION_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
-            "NONE" => Some(Self::None),
-            "SNOW" => Some(Self::Snow),
-            "RAIN" => Some(Self::Rain),
-            "LIGHT_RAIN" => Some(Self::LightRain),
-            "HEAVY_RAIN" => Some(Self::HeavyRain),
-            "RAIN_AND_SNOW" => Some(Self::RainAndSnow),
-            "SLEET" => Some(Self::Sleet),
-            "FREEZING_RAIN" => Some(Self::FreezingRain),
-            "PRECIPITATION_TYPE_HAIL" => Some(Self::Hail),
-            _ => None,
-        }
-    }
-}
 /// Represents a temperature value.
-/// (-- Next available tag: 3 --)
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Temperature {
     /// The temperature value (in degrees) in the specified unit.
     #[prost(float, optional, tag = "1")]
     pub degrees: ::core::option::Option<f32>,
-    /// The code for the unit used to measure the temperature value.
-    /// (-- aip.dev/not-precedent: Field type changed to nested enum per atomic
-    /// transition strategy. Wire-compatible; external consumers
-    /// rely exclusively on HTTP REST/JSON where enum strings remain identical.
-    /// --)
+    /// Optional. The code for the unit used to measure the temperature value.
     #[prost(enumeration = "temperature::Unit", tag = "2")]
     pub unit: i32,
 }
@@ -577,44 +418,6 @@ pub mod temperature {
         }
     }
 }
-/// Represents a unit used to measure temperatures.
-/// (-- This is a generic (shared) definition because it maybe used as a
-/// standalone field for other endpoints/new features in the future and it
-/// already contains all the possible temperature units. --)
-/// (-- Next available tag: 3 --)
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum TemperatureUnit {
-    /// The temperature unit is unspecified.
-    Unspecified = 0,
-    /// The temperature is measured in Celsius.
-    Celsius = 1,
-    /// The temperature is measured in Fahrenheit.
-    Fahrenheit = 2,
-}
-impl TemperatureUnit {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "TEMPERATURE_UNIT_UNSPECIFIED",
-            Self::Celsius => "CELSIUS",
-            Self::Fahrenheit => "FAHRENHEIT",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "TEMPERATURE_UNIT_UNSPECIFIED" => Some(Self::Unspecified),
-            "CELSIUS" => Some(Self::Celsius),
-            "FAHRENHEIT" => Some(Self::Fahrenheit),
-            _ => None,
-        }
-    }
-}
 /// Represents a weather condition for a given location at a given period of
 /// time.
 ///
@@ -632,6 +435,9 @@ pub struct WeatherCondition {
     /// "<https://maps.gstatic.com/weather/v1/dust.svg"> or
     /// "<https://maps.gstatic.com/weather/v1/dust_dark.svg",> where `icon_base_uri`
     /// is "<https://maps.gstatic.com/weather/v1/dust".>
+    ///
+    /// **Note:** For weather condition types returned only in Japan and South
+    /// Korea, `icon_base_uri` returns the `not_available` icon URI.
     #[prost(string, tag = "1")]
     pub icon_base_uri: ::prost::alloc::string::String,
     /// The textual description for this weather condition (localized).
@@ -747,210 +553,307 @@ pub mod weather_condition {
         ScatteredThunderstorms = 40,
         /// Heavy thunderstorm.
         HeavyThunderstorm = 41,
-        /// Clear after fog in the morning.
+        /// Clear after fog in the morning. This value is only returned for locations
+        /// in Japan and South Korea.
         ClearAfterFogInTheMorning = 42,
-        /// Clear but later turning cloudy.
+        /// Clear but later turning cloudy. This value is only returned for locations
+        /// in Japan and South Korea.
         ClearButLaterTurningCloudy = 43,
         /// Clear but later turning to rain and snow, with rain as the main
-        /// constituent.
+        /// constituent. This value is only returned for locations in Japan and South
+        /// Korea.
         ClearButLaterTurningToRainAndSnowMainConstituentRain = 44,
         /// Clear but later turning to snow and rain, with snow as the main
-        /// constituent.
+        /// constituent. This value is only returned for locations in Japan and South
+        /// Korea.
         ClearButLaterTurningToSnowAndRainMainConstituentSnow = 45,
-        /// Clear but thunderstorms later.
+        /// Clear but thunderstorms later. This value is only returned for locations
+        /// in Japan and South Korea.
         ClearButThunderstormsLater = 46,
-        /// Clear in the morning but cloudy in the evening.
+        /// Clear in the morning but cloudy in the evening. This value is only
+        /// returned for locations in Japan and South Korea.
         ClearInTheMorningButCloudyInTheEvening = 47,
-        /// Clear in the morning with brief rain in the evening.
+        /// Clear in the morning with brief rain in the evening. This value is only
+        /// returned for locations in Japan and South Korea.
         ClearInTheMorningWithBriefRainInTheEvening = 48,
-        /// Clear morning with brief rain.
+        /// Clear morning with brief rain. This value is only returned for locations
+        /// in Japan and South Korea.
         ClearMorningWithBriefRain = 49,
-        /// Clear with brief rain.
+        /// Clear with brief rain. This value is only returned for locations in Japan
+        /// and South Korea.
         ClearWithBriefRain = 50,
-        /// Clear with brief rain and snow, with rain as the main constituent.
+        /// Clear with brief rain and snow, with rain as the main constituent. This
+        /// value is only returned for locations in Japan and South Korea.
         ClearWithBriefRainAndSnowRainAsMainConstituent = 51,
-        /// Clear with brief rain later.
+        /// Clear with brief rain later. This value is only returned for locations in
+        /// Japan and South Korea.
         ClearWithBriefRainLater = 52,
-        /// Clear with brief snow.
+        /// Clear with brief snow. This value is only returned for locations in Japan
+        /// and South Korea.
         ClearWithBriefSnow = 53,
-        /// Clear with brief snow and rain, with snow as the main constituent.
+        /// Clear with brief snow and rain, with snow as the main constituent. This
+        /// value is only returned for locations in Japan and South Korea.
         ClearWithBriefSnowAndRainSnowAsMainConstituent = 54,
-        /// Clear with brief snow later.
+        /// Clear with brief snow later. This value is only returned for locations in
+        /// Japan and South Korea.
         ClearWithBriefSnowLater = 55,
-        /// Clear with periodic clouds later.
+        /// Clear with periodic clouds later. This field is only returned for
+        /// locations in Japan and South Korea.
         ClearWithPeriodicCloudsLater = 56,
-        /// Clear with periodic rain.
+        /// Clear with periodic rain. This value is only returned for locations in
+        /// Japan and South Korea.
         ClearWithPeriodicRain = 57,
-        /// Clear with periodic rain accompanied by thunder.
+        /// Clear with periodic rain accompanied by thunder. This value is only
+        /// returned for locations in Japan and South Korea.
         ClearWithPeriodicRainAccompaniedByThunder = 58,
         /// Clear with periodic rain and snow, with rain as the main constituent.
+        /// This value is only returned for locations in Japan and South Korea.
         ClearWithPeriodicRainAndSnowRainAsMainConstituent = 59,
-        /// Clear with periodic rain later.
+        /// Clear with periodic rain later. This value is only returned for locations
+        /// in Japan and South Korea.
         ClearWithPeriodicRainLater = 60,
-        /// Clear with periodic snow.
+        /// Clear with periodic snow. This value is only returned for locations in
+        /// Japan and South Korea.
         ClearWithPeriodicSnow = 61,
         /// Clear with periodic snow and rain, with snow as the main constituent.
+        /// This value is only returned for locations in Japan and South Korea.
         ClearWithPeriodicSnowAndRainSnowAsMainConstituent = 62,
-        /// Clear with periodic snow later.
+        /// Clear with periodic snow later. This value is only returned for locations
+        /// in Japan and South Korea.
         ClearWithPeriodicSnowLater = 63,
-        /// Clear with rain after midnight.
+        /// Clear with rain after midnight. This value is only returned for locations
+        /// in Japan and South Korea.
         ClearWithRainAfterMidnight = 64,
-        /// Clear with rain in the night.
+        /// Clear with rain in the night. This value is only returned for locations
+        /// in Japan and South Korea.
         ClearWithRainInTheNight = 65,
-        /// Clear with rain later.
+        /// Clear with rain later. This value is only returned for locations in Japan
+        /// and South Korea.
         ClearWithRainLater = 66,
-        /// Clear with snow along the mountains.
+        /// Clear with snow along the mountains. This value is only returned for
+        /// locations in Japan and South Korea.
         ClearWithSnowAlongTheMountains = 67,
-        /// Clear with snow later.
+        /// Clear with snow later. This value is only returned for locations in Japan
+        /// and South Korea.
         ClearWithSnowLater = 68,
-        /// Clear with thunderstorms along the mountains.
+        /// Clear with thunderstorms along the mountains. This value is only returned
+        /// for locations in Japan and South Korea.
         ClearWithThunderstormsAlongTheMountains = 69,
-        /// Clear with thunderstorms in the afternoon.
+        /// Clear with thunderstorms in the afternoon. This value is only returned
+        /// for locations in Japan and South Korea.
         ClearWithThunderstormsInTheAfternoon = 70,
-        /// Cloudy but clear later.
+        /// Cloudy but clear later. This value is only returned for locations in
+        /// Japan and South Korea.
         CloudyButClearLater = 71,
         /// Cloudy but later turning to rain and snow, with rain as the main
-        /// constituent.
+        /// constituent. This value is only returned for locations in Japan and South
+        /// Korea.
         CloudyButLaterTurningToRainAndSnowMainConstituentRain = 72,
         /// Cloudy but later turning to snow and rain, with snow as the main
-        /// constituent.
+        /// constituent. This value is only returned for locations in Japan and South
+        /// Korea.
         CloudyButLaterTurningToSnowAndRainMainConstituentSnow = 73,
-        /// Cloudy but periodically clear later.
+        /// Cloudy but periodically clear later. This value is only returned for
+        /// locations in Japan and South Korea.
         CloudyButPeriodicallyClearLater = 74,
-        /// Cloudy but thunderstorms later.
+        /// Cloudy but thunderstorms later. This value is only returned for locations
+        /// in Japan and South Korea.
         CloudyButThunderstormsLater = 75,
-        /// Cloudy morning with brief rain.
+        /// Cloudy morning with brief rain. This value is only returned for locations
+        /// in Japan and South Korea.
         CloudyMorningWithBriefRain = 76,
-        /// Cloudy periodically clear.
+        /// Cloudy periodically clear. This value is only returned for locations in
+        /// Japan and South Korea.
         CloudyPeriodicallyClear = 77,
-        /// Cloudy, with snow in the evening.
+        /// Cloudy, with snow in the evening. This value is only returned for
+        /// locations in Japan and South Korea.
         CloudySnowingInTheEvening = 78,
-        /// Cloudy, with snow at night.
+        /// Cloudy, with snow at night. This value is only returned for locations in
+        /// Japan and South Korea.
         CloudySnowingInTheNight = 79,
-        /// Cloudy with brief rain.
+        /// Cloudy with brief rain. This value is only returned for locations in
+        /// Japan and South Korea.
         CloudyWithBriefRain = 80,
-        /// Cloudy with brief rain and snow, with rain as the main constituent.
+        /// Cloudy with brief rain and snow, with rain as the main constituent. This
+        /// value is only returned for locations in Japan and South Korea.
         CloudyWithBriefRainAndSnowRainAsMainConstituent = 81,
-        /// Cloudy with brief rain later.
+        /// Cloudy with brief rain later. This value is only returned for locations
+        /// in Japan and South Korea.
         CloudyWithBriefRainLater = 82,
-        /// Cloudy with brief snow.
+        /// Cloudy with brief snow. This value is only returned for locations in
+        /// Japan and South Korea.
         CloudyWithBriefSnow = 83,
-        /// Cloudy with brief snow and rain, with snow as the main constituent.
+        /// Cloudy with brief snow and rain, with snow as the main constituent. This
+        /// value is only returned for locations in Japan and South Korea.
         CloudyWithBriefSnowAndRainSnowAsMainConstituent = 84,
-        /// Cloudy with brief snow later.
+        /// Cloudy with brief snow later. This value is only returned for locations
+        /// in Japan and South Korea.
         CloudyWithBriefSnowLater = 85,
-        /// Cloudy with brief thunderstorm.
+        /// Cloudy with brief thunderstorm. This value is only returned for locations
+        /// in Japan and South Korea.
         CloudyWithBriefThunderstorm = 86,
-        /// Cloudy with fog on the ocean and at the seashore.
+        /// Cloudy with fog on the ocean and at the seashore. This value is only
+        /// returned for locations in Japan and South Korea.
         CloudyWithFogOnTheOceanAndAtTheSeashore = 87,
-        /// Cloudy with periodic rain.
+        /// Cloudy with periodic rain. This value is only returned for locations in
+        /// Japan and South Korea.
         CloudyWithPeriodicRain = 88,
-        /// Cloudy with periodic rain accompanied by thunder.
+        /// Cloudy with periodic rain accompanied by thunder. This value is only
+        /// returned for locations in Japan and South Korea.
         CloudyWithPeriodicRainAccompaniedByThunder = 89,
         /// Cloudy with periodic rain and snow, with rain as the main
-        /// constituent.
+        /// constituent. This value is only returned for locations in Japan and South
+        /// Korea.
         CloudyWithPeriodicRainAndSnowRainAsMainConstituent = 90,
-        /// Cloudy with periodic rain later.
+        /// Cloudy with periodic rain later. This value is only returned for
+        /// locations in Japan and South Korea.
         CloudyWithPeriodicRainLater = 91,
-        /// Cloudy with periodic snow.
+        /// Cloudy with periodic snow. This value is only returned for locations in
+        /// Japan and South Korea.
         CloudyWithPeriodicSnow = 92,
-        /// Cloudy with periodic snow accompanied by thunder.
+        /// Cloudy with periodic snow accompanied by thunder. This value is only
+        /// returned for locations in Japan and South Korea.
         CloudyWithPeriodicSnowAccompaniedByThunder = 93,
         /// Cloudy with periodic snow and rain, with snow as the main
-        /// constituent.
+        /// constituent. This value is only returned for locations in Japan and South
+        /// Korea.
         CloudyWithPeriodicSnowAndRainSnowAsMainConstituent = 94,
-        /// Cloudy with periodic snow later.
+        /// Cloudy with periodic snow later. This value is only returned for
+        /// locations in Japan and South Korea.
         CloudyWithPeriodicSnowLater = 95,
-        /// Cloudy with rain after midnight.
+        /// Cloudy with rain after midnight. This value is only returned for
+        /// locations in Japan and South Korea.
         CloudyWithRainAfterMidnight = 96,
-        /// Cloudy with rain from about noon.
+        /// Cloudy with rain from about noon. This value is only returned for
+        /// locations in Japan and South Korea.
         CloudyWithRainFromAboutNoon = 97,
-        /// Cloudy with rain from evening.
+        /// Cloudy with rain from evening. This value is only returned for locations
+        /// in Japan and South Korea.
         CloudyWithRainFromEvening = 98,
-        /// Cloudy with rain later.
+        /// Cloudy with rain later. This value is only returned for locations in
+        /// Japan and South Korea.
         CloudyWithRainLater = 99,
-        /// Cloudy with snow from around noon.
+        /// Cloudy with snow from around noon. This value is only returned for
+        /// locations in Japan and South Korea.
         CloudyWithSnowFromAroundNoon = 100,
-        /// Cloudy with snow later.
+        /// Cloudy with snow later. This value is only returned for locations in
+        /// Japan and South Korea.
         CloudyWithSnowLater = 101,
-        /// Fog.
+        /// Fog. This value is only returned for locations in Japan and South Korea.
         Fog = 102,
         /// Rain-snow mix, later becoming clear, with rain as the main
-        /// constituent.
+        /// constituent. This value is only returned for locations in Japan and South
+        /// Korea.
         RainsnowMixLaterBecomingClearRainAsMain = 103,
-        /// Rain-snow mix, with rain as the main constituent.
+        /// Rain-snow mix, with rain as the main constituent. This value is only
+        /// returned for locations in Japan and South Korea.
         RainsnowMixRainAsMain = 104,
-        /// Rainy but periodically clear.
+        /// Rainy but periodically clear. This value is only returned for locations
+        /// in Japan and South Korea.
         RainyButPeriodicallyClear = 105,
-        /// Rain accompanied by lightning.
+        /// Rain accompanied by lightning. This value is only returned for locations
+        /// in Japan and South Korea.
         RainAccompaniedByLightning = 106,
-        /// Rain accompanied by windstorm.
+        /// Rain accompanied by windstorm. This value is only returned for locations
+        /// in Japan and South Korea.
         RainAccompaniedByWindstorm = 107,
-        /// Rain, clearing at night.
+        /// Rain, clearing at night. This value is only returned for locations in
+        /// Japan and South Korea.
         RainClearAtNight = 108,
-        /// Rain, clearing from around evening.
+        /// Rain, clearing from around evening. This value is only returned for
+        /// locations in Japan and South Korea.
         RainClearFromAroundEvening = 109,
-        /// Rain, clearing from around noon.
+        /// Rain, clearing from around noon. This value is only returned for
+        /// locations in Japan and South Korea.
         RainClearFromAroundNoon = 110,
-        /// Rain, later becoming clear.
+        /// Rain, later becoming clear. This value is only returned for locations in
+        /// Japan and South Korea.
         RainLaterBecomingClear = 111,
-        /// Rain, later becoming cloudy.
+        /// Rain, later becoming cloudy. This value is only returned for locations in
+        /// Japan and South Korea.
         RainLaterBecomingCloudy = 112,
-        /// Rain, later becoming snow.
+        /// Rain, later becoming snow. This value is only returned for locations in
+        /// Japan and South Korea.
         RainLaterBecomingSnow = 113,
-        /// Rain, later with periodic snow.
+        /// Rain, later with periodic snow. This value is only returned for locations
+        /// in Japan and South Korea.
         RainLaterWithPeriodicSnow = 114,
-        /// Rain and snow at night.
+        /// Rain and snow at night. This value is only returned for locations in
+        /// Japan and South Korea.
         RainSnowAtNight = 115,
-        /// Rain and snow in the evening.
+        /// Rain and snow in the evening. This value is only returned for locations
+        /// in Japan and South Korea.
         RainSnowInTheEvening = 116,
-        /// Rain, temporarily becoming sleet.
+        /// Rain, temporarily becoming sleet. This value is only returned for
+        /// locations in Japan and South Korea.
         RainTemporarilyBecomingSleet = 117,
-        /// Rain that periodically stops.
+        /// Rain that periodically stops. This value is only returned for locations
+        /// in Japan and South Korea.
         RainThatPeriodicallyStops = 118,
-        /// Rain with brief snow.
+        /// Rain with brief snow. This value is only returned for locations in Japan
+        /// and South Korea.
         RainWithBriefSnow = 119,
-        /// Rain with periodic snow.
+        /// Rain with periodic snow. This value is only returned for locations in
+        /// Japan and South Korea.
         RainWithPeriodicSnow = 120,
         /// Snow-rain mix, later becoming clear, with snow as the main
-        /// constituent.
+        /// constituent. This value is only returned for locations in Japan and South
+        /// Korea.
         SnowrainMixLaterBecomingClearSnowAsMain = 121,
         /// Snow-rain mix, later becoming cloudy, with snow as the main
-        /// constituent.
+        /// constituent. This value is only returned for locations in Japan and South
+        /// Korea.
         SnowrainMixLaterBecomingCloudySnowAsMain = 122,
-        /// Snow-rain mix, with snow as the main constituent.
+        /// Snow-rain mix, with snow as the main constituent. This value is only
+        /// returned for locations in Japan and South Korea.
         SnowrainMixSnowAsMain = 123,
-        /// Snow accompanied by lightning.
+        /// Snow accompanied by lightning. This value is only returned for locations
+        /// in Japan and South Korea.
         SnowAccompaniedByLightning = 124,
-        /// Snow, becoming sleet.
+        /// Snow, becoming sleet. This value is only returned for locations in Japan
+        /// and South Korea.
         SnowBecomingSleet = 125,
-        /// Snow, later clearing.
+        /// Snow, later clearing. This value is only returned for locations in Japan
+        /// and South Korea.
         SnowLaterClear = 126,
-        /// Snow, later becoming cloudy.
+        /// Snow, later becoming cloudy. This value is only returned for locations in
+        /// Japan and South Korea.
         SnowLaterCloudy = 127,
-        /// Snow, later becoming rain.
+        /// Snow, later becoming rain. This value is only returned for locations in
+        /// Japan and South Korea.
         SnowLaterRain = 128,
-        /// Snow, periodically clearing.
+        /// Snow, periodically clearing. This value is only returned for locations in
+        /// Japan and South Korea.
         SnowPeriodicallyClear = 129,
-        /// Snow that periodically stops.
+        /// Snow that periodically stops. This value is only returned for locations
+        /// in Japan and South Korea.
         SnowThatPeriodicallyStops = 130,
-        /// Snow turning to rain around noon.
+        /// Snow turning to rain around noon. This value is only returned for
+        /// locations in Japan and South Korea.
         SnowTurningToRainAroundNoon = 131,
-        /// Snow turning to rain in the evening.
+        /// Snow turning to rain in the evening. This value is only returned for
+        /// locations in Japan and South Korea.
         SnowTurningToRainInTheEvening = 132,
-        /// Snow turning to rain at night.
+        /// Snow turning to rain at night. This value is only returned for locations
+        /// in Japan and South Korea.
         SnowTurningToRainInTheNight = 133,
-        /// Snow with brief rain.
+        /// Snow with brief rain. This value is only returned for locations in Japan
+        /// and South Korea.
         SnowWithBriefRain = 134,
-        /// Snow with brief sleet.
+        /// Snow with brief sleet. This value is only returned for locations in Japan
+        /// and South Korea.
         SnowWithBriefSleet = 135,
-        /// Snow with periodic rain.
+        /// Snow with periodic rain. This value is only returned for locations in
+        /// Japan and South Korea.
         SnowWithPeriodicRain = 136,
-        /// Very hot.
+        /// Very hot. This value is only returned for locations in Japan and South
+        /// Korea.
         VeryHot = 137,
-        /// Sleet.
+        /// Sleet. This value is only returned for locations in Japan and South
+        /// Korea.
         Sleet = 138,
-        /// Heavy rain to rainstorm.
+        /// Heavy rain to rainstorm. This value is only returned for locations in
+        /// Japan and South Korea.
         HeavyRainToRainstorm = 139,
     }
     impl Type {
@@ -1387,7 +1290,6 @@ pub mod weather_condition {
     }
 }
 /// Represents a set of wind properties.
-/// (-- Next available tag: 4 --)
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Wind {
@@ -1398,25 +1300,22 @@ pub struct Wind {
     #[prost(message, optional, tag = "2")]
     pub speed: ::core::option::Option<WindSpeed>,
     /// The wind gust (sudden increase in the wind speed).
+    ///
+    /// **Note:** Wind gust is not supported for locations in Japan and South Korea
+    /// across the `currentConditions`, `forecast.hours`, and `forecast.days`
+    /// endpoints. It is omitted from the `Wind` object.
     #[prost(message, optional, tag = "3")]
     pub gust: ::core::option::Option<WindSpeed>,
 }
 /// Represents the direction from which the wind originates.
-/// (-- This is a generic (shared) definition because it might be used as a
-/// standalone field for other endpoints/new features in the future. --)
-/// (-- Next available tag: 3 --)
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct WindDirection {
     /// The direction of the wind in degrees (values from 0 to 360).
     #[prost(int32, optional, tag = "1")]
     pub degrees: ::core::option::Option<i32>,
-    /// The code that represents the cardinal direction from which the wind is
-    /// blowing.
-    /// (-- aip.dev/not-precedent: Field type changed to nested enum per atomic
-    /// transition strategy. Wire-compatible; external consumers
-    /// rely exclusively on HTTP REST/JSON where enum strings remain identical.
-    /// --)
+    /// Optional. The code that represents the cardinal direction from which the
+    /// wind is blowing.
     #[prost(enumeration = "wind_direction::Cardinal", tag = "2")]
     pub cardinal: i32,
 }
@@ -1524,20 +1423,13 @@ pub mod wind_direction {
     }
 }
 /// Represents the speed of the wind.
-/// (-- This is a generic (shared) definition because it might be used as a
-/// standalone field for other endpoints/new features in the future. --)
-/// (-- Next available tag: 3 --)
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct WindSpeed {
     /// The value of the wind speed.
     #[prost(float, optional, tag = "1")]
     pub value: ::core::option::Option<f32>,
-    /// The code that represents the unit used to measure the wind speed.
-    /// (-- aip.dev/not-precedent: Field type changed to nested enum per atomic
-    /// transition strategy. Wire-compatible; external consumers
-    /// rely exclusively on HTTP REST/JSON where enum strings remain identical.
-    /// --)
+    /// Optional. The code that represents the unit used to measure the wind speed.
     #[prost(enumeration = "wind_speed::Unit", tag = "2")]
     pub unit: i32,
 }
@@ -1588,147 +1480,20 @@ pub mod wind_speed {
         }
     }
 }
-/// Represents a cardinal direction (including ordinal directions).
-/// (-- This is a generic (shared) definition because it maybe used as a
-/// standalone field for other endpoints/new features in the future and it
-/// already contains all the possible cardinal directions. --)
-/// (-- Next available tag: 17 --)
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum CardinalDirection {
-    /// The cardinal direction is unspecified.
-    Unspecified = 0,
-    /// The north cardinal direction.
-    North = 1,
-    /// The north-northeast secondary intercardinal direction.
-    NorthNortheast = 2,
-    /// The northeast intercardinal direction.
-    Northeast = 3,
-    /// The east-northeast secondary intercardinal direction.
-    EastNortheast = 4,
-    /// The east cardinal direction.
-    East = 5,
-    /// The east-southeast secondary intercardinal direction.
-    EastSoutheast = 6,
-    /// The southeast intercardinal direction.
-    Southeast = 7,
-    /// The south-southeast secondary intercardinal direction.
-    SouthSoutheast = 8,
-    /// The south cardinal direction.
-    South = 9,
-    /// The south-southwest secondary intercardinal direction.
-    SouthSouthwest = 10,
-    /// The southwest intercardinal direction.
-    Southwest = 11,
-    /// The west-southwest secondary intercardinal direction.
-    WestSouthwest = 12,
-    /// The west cardinal direction.
-    West = 13,
-    /// The west-northwest secondary intercardinal direction.
-    WestNorthwest = 14,
-    /// The northwest intercardinal direction.
-    Northwest = 15,
-    /// The north-northwest secondary intercardinal direction.
-    NorthNorthwest = 16,
-}
-impl CardinalDirection {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "CARDINAL_DIRECTION_UNSPECIFIED",
-            Self::North => "NORTH",
-            Self::NorthNortheast => "NORTH_NORTHEAST",
-            Self::Northeast => "NORTHEAST",
-            Self::EastNortheast => "EAST_NORTHEAST",
-            Self::East => "EAST",
-            Self::EastSoutheast => "EAST_SOUTHEAST",
-            Self::Southeast => "SOUTHEAST",
-            Self::SouthSoutheast => "SOUTH_SOUTHEAST",
-            Self::South => "SOUTH",
-            Self::SouthSouthwest => "SOUTH_SOUTHWEST",
-            Self::Southwest => "SOUTHWEST",
-            Self::WestSouthwest => "WEST_SOUTHWEST",
-            Self::West => "WEST",
-            Self::WestNorthwest => "WEST_NORTHWEST",
-            Self::Northwest => "NORTHWEST",
-            Self::NorthNorthwest => "NORTH_NORTHWEST",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "CARDINAL_DIRECTION_UNSPECIFIED" => Some(Self::Unspecified),
-            "NORTH" => Some(Self::North),
-            "NORTH_NORTHEAST" => Some(Self::NorthNortheast),
-            "NORTHEAST" => Some(Self::Northeast),
-            "EAST_NORTHEAST" => Some(Self::EastNortheast),
-            "EAST" => Some(Self::East),
-            "EAST_SOUTHEAST" => Some(Self::EastSoutheast),
-            "SOUTHEAST" => Some(Self::Southeast),
-            "SOUTH_SOUTHEAST" => Some(Self::SouthSoutheast),
-            "SOUTH" => Some(Self::South),
-            "SOUTH_SOUTHWEST" => Some(Self::SouthSouthwest),
-            "SOUTHWEST" => Some(Self::Southwest),
-            "WEST_SOUTHWEST" => Some(Self::WestSouthwest),
-            "WEST" => Some(Self::West),
-            "WEST_NORTHWEST" => Some(Self::WestNorthwest),
-            "NORTHWEST" => Some(Self::Northwest),
-            "NORTH_NORTHWEST" => Some(Self::NorthNorthwest),
-            _ => None,
-        }
-    }
-}
-/// Represents the unit used to measure speed.
-/// (-- This is a generic (shared) definition because it maybe used as a
-/// standalone field for other endpoints/new features in the future and it
-/// already contains all the possible speed units. --)
-/// (-- Next available tag: 3 --)
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum SpeedUnit {
-    /// The speed unit is unspecified.
-    Unspecified = 0,
-    /// The speed is measured in kilometers per hour.
-    KilometersPerHour = 1,
-    /// The speed is measured in miles per hour.
-    MilesPerHour = 2,
-}
-impl SpeedUnit {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "SPEED_UNIT_UNSPECIFIED",
-            Self::KilometersPerHour => "KILOMETERS_PER_HOUR",
-            Self::MilesPerHour => "MILES_PER_HOUR",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SPEED_UNIT_UNSPECIFIED" => Some(Self::Unspecified),
-            "KILOMETERS_PER_HOUR" => Some(Self::KilometersPerHour),
-            "MILES_PER_HOUR" => Some(Self::MilesPerHour),
-            _ => None,
-        }
-    }
-}
 /// Represents a daily forecast record at a given location.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ForecastDay {
     /// The UTC time interval when this forecasted day is starts (inclusive) and
     /// ends (exclusive).
-    /// Note: a day starts at 7am and ends at 7am next day, local time.
-    /// For example: If the local time zone is UTC-7, then the interval will start
+    ///
+    /// A day starts at 7am and ends at 7am next day, local time.
+    /// For example, if the local time zone is UTC-7, then the interval will start
     /// at the time `14:00:00.000Z` and end at the same hour the next day.
+    ///
+    /// **Note:** For locations in Japan and South Korea, `interval` spans the full
+    /// 24-hour day from 12am (midnight) to 12am next day, local time, matching
+    /// `full_day_forecast.interval`.
     #[prost(message, optional, tag = "1")]
     pub interval: ::core::option::Option<super::super::super::r#type::Interval>,
     /// The local date in the time zone of the location (civil time) which this
@@ -1738,10 +1503,16 @@ pub struct ForecastDay {
     pub display_date: ::core::option::Option<super::super::super::r#type::Date>,
     /// The forecasted weather conditions for the daytime part of the day (7am to
     /// 7pm local time).
+    ///
+    /// **Note:** This field is omitted for locations in Japan and South Korea. Use
+    /// `full_day_forecast` instead.
     #[prost(message, optional, tag = "3")]
     pub daytime_forecast: ::core::option::Option<ForecastDayPart>,
     /// The forecasted weather conditions for the nighttime part of the day (7pm to
     /// 7am next day, local time).
+    ///
+    /// **Note:** This field is omitted for locations in Japan and South Korea. Use
+    /// `full_day_forecast` instead.
     #[prost(message, optional, tag = "4")]
     pub nighttime_forecast: ::core::option::Option<ForecastDayPart>,
     /// The maximum (high) temperature throughout the day.
@@ -1751,9 +1522,15 @@ pub struct ForecastDay {
     #[prost(message, optional, tag = "6")]
     pub min_temperature: ::core::option::Option<Temperature>,
     /// The maximum (high) feels-like temperature throughout the day.
+    ///
+    /// **Note:** This field returns an empty object for locations in Japan and
+    /// South Korea.
     #[prost(message, optional, tag = "7")]
     pub feels_like_max_temperature: ::core::option::Option<Temperature>,
     /// The minimum (low) feels-like temperature throughout the day.
+    ///
+    /// **Note:** This field returns an empty object for locations in Japan and
+    /// South Korea.
     #[prost(message, optional, tag = "8")]
     pub feels_like_min_temperature: ::core::option::Option<Temperature>,
     /// The events related to the sun (e.g. sunrise, sunset).
@@ -1763,10 +1540,16 @@ pub struct ForecastDay {
     #[prost(message, optional, tag = "10")]
     pub moon_events: ::core::option::Option<MoonEvents>,
     /// The maximum heat index temperature throughout the day.
+    ///
+    /// **Note:** This field returns an empty object for locations in Japan and
+    /// South Korea.
     #[prost(message, optional, tag = "11")]
     pub max_heat_index: ::core::option::Option<Temperature>,
-    /// The forecasted weather conditions for the full 24-hour day.
-    /// Supports Japan and South Korea.
+    /// Output only. The forecasted weather conditions for the full 24-hour day
+    /// (12am to 12am next day, local time).
+    ///
+    /// **Note:** This field is only populated for locations in Japan and South
+    /// Korea.
     #[prost(message, optional, tag = "13")]
     pub full_day_forecast: ::core::option::Option<ForecastDayPart>,
 }
@@ -1776,11 +1559,17 @@ pub struct ForecastDay {
 pub struct ForecastDayPart {
     /// The UTC date and time when this part of the day starts (inclusive) and ends
     /// (exclusive).
-    /// Note: a part of a day starts at 7am and ends at 7pm the same day, local
-    /// time. For example: If the local time zone is UTC-7, then the daytime
-    /// interval will start at the time `14:00:00.000Z` and end at `02:00:00.000Z`
-    /// the next day and the nighttime interval will start at `02:00:00.000Z` the
-    /// next day and end at `14:00:00.000Z` that same day.
+    ///
+    /// A daytime part starts at 7am and ends at 7pm the same day, local time, and
+    /// a nighttime part starts at 7pm and ends at 7am the next day, local time.
+    /// For example: If the local time zone is UTC-7, then the daytime interval
+    /// will start at the time `14:00:00.000Z` and end at `02:00:00.000Z` the next
+    /// day and the nighttime interval will start at `02:00:00.000Z` the next day
+    /// and end at `14:00:00.000Z` that same day.
+    ///
+    /// **Note:** When returned within `full_day_forecast` (for locations in Japan
+    /// and South Korea), `interval` starts at 12am (midnight) and ends at 12am the
+    /// next day, local time.
     #[prost(message, optional, tag = "1")]
     pub interval: ::core::option::Option<super::super::super::r#type::Interval>,
     /// The forecasted weather condition.
@@ -1796,12 +1585,18 @@ pub struct ForecastDayPart {
     #[prost(message, optional, tag = "5")]
     pub precipitation: ::core::option::Option<Precipitation>,
     /// The average thunderstorm probability.
+    ///
+    /// **Note:** This field is omitted from the response for locations in Japan
+    /// and South Korea.
     #[prost(int32, optional, tag = "6")]
     pub thunderstorm_probability: ::core::option::Option<i32>,
     /// The average wind direction and maximum speed and gust.
     #[prost(message, optional, tag = "7")]
     pub wind: ::core::option::Option<Wind>,
     /// Average cloud cover percent.
+    ///
+    /// **Note:** This field is omitted from the response for locations in Japan
+    /// and South Korea.
     #[prost(int32, optional, tag = "8")]
     pub cloud_cover: ::core::option::Option<i32>,
     /// The accumulated amount of ice for the part of the day.
@@ -1908,6 +1703,9 @@ pub struct ForecastHour {
     #[prost(message, optional, tag = "8")]
     pub heat_index: ::core::option::Option<Temperature>,
     /// The forecasted wind chill, air temperature exposed on the skin.
+    ///
+    /// **Note:** This field returns an empty object for locations in Japan and
+    /// South Korea.
     #[prost(message, optional, tag = "9")]
     pub wind_chill: ::core::option::Option<Temperature>,
     /// The forecasted wet bulb temperature, lowest temperature achievable by
@@ -1925,6 +1723,9 @@ pub struct ForecastHour {
     #[prost(message, optional, tag = "13")]
     pub precipitation: ::core::option::Option<Precipitation>,
     /// The forecasted thunderstorm probability (values from 0 to 100).
+    ///
+    /// **Note:** This field is omitted from the response for locations in Japan
+    /// and South Korea.
     #[prost(int32, optional, tag = "14")]
     pub thunderstorm_probability: ::core::option::Option<i32>,
     /// The forecasted air pressure conditions.
@@ -1934,10 +1735,16 @@ pub struct ForecastHour {
     #[prost(message, optional, tag = "16")]
     pub wind: ::core::option::Option<Wind>,
     /// The forecasted visibility.
+    ///
+    /// **Note:** This field returns an empty object for locations in Japan and
+    /// South Korea.
     #[prost(message, optional, tag = "17")]
     pub visibility: ::core::option::Option<Visibility>,
     /// The forecasted percentage of the sky covered by clouds (values from 0 to
     /// 100).
+    ///
+    /// **Note:** This field is omitted from the response for locations in Japan
+    /// and South Korea.
     #[prost(int32, optional, tag = "18")]
     pub cloud_cover: ::core::option::Option<i32>,
     /// The forecasted ice thickness.
@@ -2023,7 +1830,6 @@ pub mod precipitation_segment {
         }
     }
     /// Precipitation intensity of the segment.
-    /// (-- Next available tag: 8 --)
     #[allow(clippy::all)]
     #[derive(
         Clone,
@@ -2083,186 +1889,6 @@ pub mod precipitation_segment {
                 "MID_LIGHT" => Some(Self::MidLight),
                 "MID_MODERATE" => Some(Self::MidModerate),
                 "MID_HEAVY" => Some(Self::MidHeavy),
-                _ => None,
-            }
-        }
-    }
-}
-/// Contains high resolution forecast data for precipitation events.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct PrecipitationEvent {
-    /// The localized title for the nowcast prediction event.
-    #[prost(string, tag = "1")]
-    pub title: ::prost::alloc::string::String,
-    /// The localized subtitle for the nowcast prediction event.
-    #[prost(string, tag = "2")]
-    pub subtitle: ::prost::alloc::string::String,
-    /// The timeframe relevant to the event and the textual representations (title
-    /// and sub title).
-    #[prost(message, optional, tag = "3")]
-    pub time_frame: ::core::option::Option<super::super::super::r#type::Interval>,
-    /// The precipitation intervals in minutes resolution.
-    #[prost(message, repeated, tag = "4")]
-    pub intervals: ::prost::alloc::vec::Vec<PrecipitationsInterval>,
-}
-/// Represents a single interval of high resolution Precipitations forecast data.
-#[allow(clippy::all)]
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct PrecipitationsInterval {
-    /// The timeframe of the precipitation interval.
-    #[prost(message, optional, tag = "1")]
-    pub time_frame: ::core::option::Option<super::super::super::r#type::Interval>,
-    /// The type of precipitation associated with the precipitation event.
-    #[prost(
-        enumeration = "precipitations_interval::PrecipitationIntervalType",
-        tag = "2"
-    )]
-    pub r#type: i32,
-    /// The chance of `precipitation_type` for the interval.
-    ///
-    /// Values are in percentages ranging from 0 to 100.
-    #[prost(int32, tag = "3")]
-    pub probability: i32,
-    /// Quantitative precipitation forecast for the precipitation interval.
-    ///
-    /// Values are in either inches or millimeters.
-    #[prost(message, optional, tag = "4")]
-    pub qpf: ::core::option::Option<QuantitativePrecipitationForecast>,
-    /// Snow quantitative precipitation forecast for the precipitation interval.
-    ///
-    /// Values are in either inches or millimeters.
-    #[prost(message, optional, tag = "5")]
-    pub snow_qpf: ::core::option::Option<QuantitativePrecipitationForecast>,
-    /// Precipitation intensity of the interval.
-    #[prost(
-        enumeration = "precipitations_interval::IntervalPrecipitationIntensity",
-        tag = "6"
-    )]
-    pub intensity: i32,
-}
-/// Nested message and enum types in `PrecipitationsInterval`.
-pub mod precipitations_interval {
-    /// The type of precipitation associated with the precipitation event.
-    #[allow(clippy::all)]
-    #[derive(
-        Clone,
-        Copy,
-        Debug,
-        PartialEq,
-        Eq,
-        Hash,
-        PartialOrd,
-        Ord,
-        ::prost::Enumeration
-    )]
-    #[repr(i32)]
-    pub enum PrecipitationIntervalType {
-        /// Unspecified precipitation interval type.
-        Unspecified = 0,
-        /// No precipitation.
-        NoPrecipitation = 1,
-        /// Snow precipitation.
-        Snow = 2,
-        /// Rain precipitation.
-        Rain = 3,
-        /// Light rain precipitation.
-        LightRain = 4,
-        /// Heavy rain precipitation.
-        HeavyRain = 5,
-        /// Both rain and snow precipitations.
-        RainAndSnow = 6,
-        /// Sleet precipitation.
-        Sleet = 7,
-        /// Freezing rain precipitation.
-        FreezingRain = 8,
-        /// Hail precipitation.
-        Hail = 9,
-    }
-    impl PrecipitationIntervalType {
-        /// String value of the enum field names used in the ProtoBuf definition.
-        ///
-        /// The values are not transformed in any way and thus are considered stable
-        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-        pub fn as_str_name(&self) -> &'static str {
-            match self {
-                Self::Unspecified => "PRECIPITATION_INTERVAL_TYPE_UNSPECIFIED",
-                Self::NoPrecipitation => "NO_PRECIPITATION",
-                Self::Snow => "SNOW",
-                Self::Rain => "RAIN",
-                Self::LightRain => "LIGHT_RAIN",
-                Self::HeavyRain => "HEAVY_RAIN",
-                Self::RainAndSnow => "RAIN_AND_SNOW",
-                Self::Sleet => "SLEET",
-                Self::FreezingRain => "FREEZING_RAIN",
-                Self::Hail => "HAIL",
-            }
-        }
-        /// Creates an enum from field names used in the ProtoBuf definition.
-        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-            match value {
-                "PRECIPITATION_INTERVAL_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
-                "NO_PRECIPITATION" => Some(Self::NoPrecipitation),
-                "SNOW" => Some(Self::Snow),
-                "RAIN" => Some(Self::Rain),
-                "LIGHT_RAIN" => Some(Self::LightRain),
-                "HEAVY_RAIN" => Some(Self::HeavyRain),
-                "RAIN_AND_SNOW" => Some(Self::RainAndSnow),
-                "SLEET" => Some(Self::Sleet),
-                "FREEZING_RAIN" => Some(Self::FreezingRain),
-                "HAIL" => Some(Self::Hail),
-                _ => None,
-            }
-        }
-    }
-    /// Precipitation intensity of the interval.
-    #[allow(clippy::all)]
-    #[derive(
-        Clone,
-        Copy,
-        Debug,
-        PartialEq,
-        Eq,
-        Hash,
-        PartialOrd,
-        Ord,
-        ::prost::Enumeration
-    )]
-    #[repr(i32)]
-    pub enum IntervalPrecipitationIntensity {
-        /// Unknown precipitation intensity.
-        Unspecified = 0,
-        /// No precipitation.
-        NoIntensity = 1,
-        /// Light precipitation.
-        Light = 2,
-        /// Moderate precipitation.
-        Moderate = 3,
-        /// Heavy precipitation.
-        Heavy = 4,
-    }
-    impl IntervalPrecipitationIntensity {
-        /// String value of the enum field names used in the ProtoBuf definition.
-        ///
-        /// The values are not transformed in any way and thus are considered stable
-        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-        pub fn as_str_name(&self) -> &'static str {
-            match self {
-                Self::Unspecified => "INTERVAL_PRECIPITATION_INTENSITY_UNSPECIFIED",
-                Self::NoIntensity => "NO_INTENSITY",
-                Self::Light => "LIGHT",
-                Self::Moderate => "MODERATE",
-                Self::Heavy => "HEAVY",
-            }
-        }
-        /// Creates an enum from field names used in the ProtoBuf definition.
-        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-            match value {
-                "INTERVAL_PRECIPITATION_INTENSITY_UNSPECIFIED" => Some(Self::Unspecified),
-                "NO_INTENSITY" => Some(Self::NoIntensity),
-                "LIGHT" => Some(Self::Light),
-                "MODERATE" => Some(Self::Moderate),
-                "HEAVY" => Some(Self::Heavy),
                 _ => None,
             }
         }
@@ -2346,17 +1972,17 @@ pub struct HistoryHour {
     pub ice_thickness: ::core::option::Option<IceThickness>,
 }
 /// The type of the weather map. Defines the weather event that the
-/// map will graphically represent.
+/// map will graphically represent. Additional values may be added in the future.
 #[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum MapType {
-    /// The default value. The server ignores it if it is passed as a parameter.
+    /// The default value. Ignores the value if passed as a parameter.
     Unspecified = 0,
-    /// US precipitation current map.
-    UsPrecipitationCurrent = 2,
-    /// EU precipitation current map.
-    EuPrecipitationCurrent = 3,
+    /// Represents a US precipitation map.
+    UsPrecipitation = 2,
+    /// Represents an EU precipitation map.
+    EuPrecipitation = 3,
 }
 impl MapType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -2366,32 +1992,25 @@ impl MapType {
     pub fn as_str_name(&self) -> &'static str {
         match self {
             Self::Unspecified => "MAP_TYPE_UNSPECIFIED",
-            Self::UsPrecipitationCurrent => "US_PRECIPITATION_CURRENT",
-            Self::EuPrecipitationCurrent => "EU_PRECIPITATION_CURRENT",
+            Self::UsPrecipitation => "US_PRECIPITATION",
+            Self::EuPrecipitation => "EU_PRECIPITATION",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
     pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
         match value {
             "MAP_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
-            "US_PRECIPITATION_CURRENT" => Some(Self::UsPrecipitationCurrent),
-            "EU_PRECIPITATION_CURRENT" => Some(Self::EuPrecipitationCurrent),
+            "US_PRECIPITATION" => Some(Self::UsPrecipitation),
+            "EU_PRECIPITATION" => Some(Self::EuPrecipitation),
             _ => None,
         }
     }
 }
 /// Represents a link to a data source.
-/// (-- api-linter: core::0123::resource-annotation=disabled
-/// aip.dev/not-precedent: DataSource is not an AIP resource message;
-/// name represents the official publisher name. --)
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DataSource {
-    /// The publisher of the alert.
-    /// (-- aip.dev/not-precedent: Field type changed to nested enum per atomic
-    /// transition strategy. Wire-compatible; external consumers
-    /// rely exclusively on HTTP REST/JSON where enum strings remain identical.
-    /// --)
+    /// Optional. The publisher of the alert.
     #[prost(enumeration = "data_source::Publisher", tag = "1")]
     pub publisher: i32,
     /// Official publisher name. Please note that while this field should be
@@ -2661,17 +2280,10 @@ pub struct PublicAlerts {
     /// The localized title for the alert.
     #[prost(message, optional, tag = "2")]
     pub alert_title: ::core::option::Option<super::super::super::r#type::LocalizedText>,
-    /// The type of weather event.
-    /// (-- aip.dev/not-precedent: Field type changed to nested enum per atomic
-    /// transition strategy. Wire-compatible; external consumers
-    /// rely exclusively on HTTP REST/JSON where enum strings remain identical.
-    /// --)
+    /// Optional. The type of weather event.
     #[prost(enumeration = "public_alerts::EventType", tag = "3")]
     pub event_type: i32,
     /// The name of the area where the alert is issued.
-    /// (-- api-linter: core::0122::name-suffix=disabled
-    /// aip.dev/not-precedent: We need to use the \_name suffix
-    /// to be consistent with the rest of the API. --)
     #[prost(string, tag = "4")]
     pub area_name: ::prost::alloc::string::String,
     /// A GeoJSON representation of the areas where the alert is issued.
@@ -2711,25 +2323,13 @@ pub struct PublicAlerts {
     /// that it will be.
     #[prost(string, optional, tag = "6")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    /// The severity level of the alert.
-    /// (-- aip.dev/not-precedent: Field type changed to nested enum per atomic
-    /// transition strategy. Wire-compatible; external consumers
-    /// rely exclusively on HTTP REST/JSON where enum strings remain identical.
-    /// --)
+    /// Optional. The severity level of the alert.
     #[prost(enumeration = "public_alerts::Severity", optional, tag = "7")]
     pub severity: ::core::option::Option<i32>,
-    /// The certainty of the alert.
-    /// (-- aip.dev/not-precedent: Field type changed to nested enum per atomic
-    /// transition strategy. Wire-compatible; external consumers
-    /// rely exclusively on HTTP REST/JSON where enum strings remain identical.
-    /// --)
+    /// Optional. The certainty of the alert.
     #[prost(enumeration = "public_alerts::Certainty", optional, tag = "8")]
     pub certainty: ::core::option::Option<i32>,
-    /// The urgency of the alert.
-    /// (-- aip.dev/not-precedent: Field type changed to nested enum per atomic
-    /// transition strategy. Wire-compatible; external consumers
-    /// rely exclusively on HTTP REST/JSON where enum strings remain identical.
-    /// --)
+    /// Optional. The urgency of the alert.
     #[prost(enumeration = "public_alerts::Urgency", optional, tag = "9")]
     pub urgency: ::core::option::Option<i32>,
     /// Instructions recommended by the publisher. Please note that while this
@@ -3210,659 +2810,6 @@ pub mod public_alerts {
         }
     }
 }
-/// The type of the weather event.
-/// (-- Next available tag: 64 --)
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum WeatherEventType {
-    /// Unspecified weather event type.
-    Unspecified = 0,
-    /// Acid rain event.
-    AcidRain = 1,
-    /// Aftershock event.
-    Aftershock = 2,
-    /// Avalanche event.
-    Avalanche = 3,
-    /// Blizzard event.
-    Blizzard = 4,
-    /// Blowing snow event.
-    BlowingSnow = 5,
-    /// Bushfire event.
-    Bushfire = 6,
-    /// Coastal flood event.
-    CoastalFlood = 7,
-    /// Coastal hazard event.
-    CoastalHazard = 8,
-    /// Cold event.
-    Cold = 9,
-    /// Cyclone event.
-    Cyclone = 10,
-    /// Drought event.
-    Drought = 11,
-    /// Dust storm event.
-    DustStorm = 12,
-    /// Earthquake event.
-    Earthquake = 13,
-    /// Extra tropical cyclone event.
-    ExtratropicalCyclone = 14,
-    /// Fire event.
-    Fire = 15,
-    /// Fire weather event.
-    FireWeather = 16,
-    /// Flash flood event.
-    FlashFlood = 17,
-    /// Flood event.
-    Flood = 18,
-    /// Fog event.
-    Fog = 19,
-    /// Freezing event.
-    Freezing = 20,
-    /// Freezing air temperature event.
-    FreezingAirTemperature = 21,
-    /// Freezing drizzle event.
-    FreezingDrizzle = 22,
-    /// Freezing rain event.
-    FreezingRainEvent = 23,
-    /// Frost event.
-    Frost = 24,
-    /// Gale event.
-    Gale = 25,
-    /// Glaze event.
-    Glaze = 26,
-    /// Hail event.
-    Hail = 27,
-    /// Hazardous seas event.
-    HazardousSeas = 28,
-    /// Heat event.
-    Heat = 29,
-    /// Humidity event.
-    Humidity = 30,
-    /// Hurricane event.
-    Hurricane = 31,
-    /// Ice storm event.
-    IceStorm = 32,
-    /// Industrial fire event.
-    IndustrialFire = 33,
-    /// Lake effect snow event.
-    LakeEffectSnow = 34,
-    /// Landslide event.
-    Landslide = 35,
-    /// Monsoon event.
-    Monsoon = 36,
-    /// Muddy flood event.
-    MuddyFlood = 37,
-    /// Outflow event.
-    Outflow = 38,
-    /// Radiation event.
-    Radiation = 39,
-    /// Rain event.
-    RainEvent = 40,
-    /// River flooding event.
-    RiverFlooding = 41,
-    /// Severe thunderstorm warning event.
-    SevereThunderstormWarning = 42,
-    /// Snowsquall event.
-    Snowsquall = 43,
-    /// Snow event.
-    SnowEvent = 44,
-    /// Storm event.
-    Storm = 45,
-    /// Storm surge event.
-    StormSurge = 46,
-    /// Thunder event.
-    Thunder = 47,
-    /// Thunderstorm event.
-    Thunderstorm = 48,
-    /// Tornado event.
-    Tornado = 49,
-    /// Tornado warning event.
-    TornadoWarning = 50,
-    /// Tropical cyclone event.
-    TropicalCyclone = 51,
-    /// Tropical cyclone warnings and watches event.
-    TropicalCycloneWarningsAndWatches = 52,
-    /// Tropical disturbance event.
-    TropicalDisturbance = 53,
-    /// Tropical storm event.
-    TropicalStorm = 54,
-    /// Tsunami event.
-    Tsunami = 55,
-    /// Typhoon event.
-    Typhoon = 56,
-    /// Volcanic ash event.
-    VolcanicAsh = 57,
-    /// Volcanic eruption event.
-    VolcanicEruption = 58,
-    /// Wildfire event.
-    Wildfire = 59,
-    /// Wind event.
-    Wind = 60,
-    /// Wind chill event.
-    WindChill = 61,
-    /// Wind wave event.
-    WindWave = 62,
-    /// Winter storm event.
-    WinterStorm = 63,
-}
-impl WeatherEventType {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "WEATHER_EVENT_TYPE_UNSPECIFIED",
-            Self::AcidRain => "ACID_RAIN",
-            Self::Aftershock => "AFTERSHOCK",
-            Self::Avalanche => "AVALANCHE",
-            Self::Blizzard => "BLIZZARD",
-            Self::BlowingSnow => "BLOWING_SNOW",
-            Self::Bushfire => "BUSHFIRE",
-            Self::CoastalFlood => "COASTAL_FLOOD",
-            Self::CoastalHazard => "COASTAL_HAZARD",
-            Self::Cold => "COLD",
-            Self::Cyclone => "CYCLONE",
-            Self::Drought => "DROUGHT",
-            Self::DustStorm => "DUST_STORM",
-            Self::Earthquake => "EARTHQUAKE",
-            Self::ExtratropicalCyclone => "EXTRATROPICAL_CYCLONE",
-            Self::Fire => "FIRE",
-            Self::FireWeather => "FIRE_WEATHER",
-            Self::FlashFlood => "FLASH_FLOOD",
-            Self::Flood => "FLOOD",
-            Self::Fog => "FOG",
-            Self::Freezing => "FREEZING",
-            Self::FreezingAirTemperature => "FREEZING_AIR_TEMPERATURE",
-            Self::FreezingDrizzle => "FREEZING_DRIZZLE",
-            Self::FreezingRainEvent => "FREEZING_RAIN_EVENT",
-            Self::Frost => "FROST",
-            Self::Gale => "GALE",
-            Self::Glaze => "GLAZE",
-            Self::Hail => "HAIL",
-            Self::HazardousSeas => "HAZARDOUS_SEAS",
-            Self::Heat => "HEAT",
-            Self::Humidity => "HUMIDITY",
-            Self::Hurricane => "HURRICANE",
-            Self::IceStorm => "ICE_STORM",
-            Self::IndustrialFire => "INDUSTRIAL_FIRE",
-            Self::LakeEffectSnow => "LAKE_EFFECT_SNOW",
-            Self::Landslide => "LANDSLIDE",
-            Self::Monsoon => "MONSOON",
-            Self::MuddyFlood => "MUDDY_FLOOD",
-            Self::Outflow => "OUTFLOW",
-            Self::Radiation => "RADIATION",
-            Self::RainEvent => "RAIN_EVENT",
-            Self::RiverFlooding => "RIVER_FLOODING",
-            Self::SevereThunderstormWarning => "SEVERE_THUNDERSTORM_WARNING",
-            Self::Snowsquall => "SNOWSQUALL",
-            Self::SnowEvent => "SNOW_EVENT",
-            Self::Storm => "STORM",
-            Self::StormSurge => "STORM_SURGE",
-            Self::Thunder => "THUNDER",
-            Self::Thunderstorm => "THUNDERSTORM",
-            Self::Tornado => "TORNADO",
-            Self::TornadoWarning => "TORNADO_WARNING",
-            Self::TropicalCyclone => "TROPICAL_CYCLONE",
-            Self::TropicalCycloneWarningsAndWatches => {
-                "TROPICAL_CYCLONE_WARNINGS_AND_WATCHES"
-            }
-            Self::TropicalDisturbance => "TROPICAL_DISTURBANCE",
-            Self::TropicalStorm => "TROPICAL_STORM",
-            Self::Tsunami => "TSUNAMI",
-            Self::Typhoon => "TYPHOON",
-            Self::VolcanicAsh => "VOLCANIC_ASH",
-            Self::VolcanicEruption => "VOLCANIC_ERUPTION",
-            Self::Wildfire => "WILDFIRE",
-            Self::Wind => "WIND",
-            Self::WindChill => "WIND_CHILL",
-            Self::WindWave => "WIND_WAVE",
-            Self::WinterStorm => "WINTER_STORM",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "WEATHER_EVENT_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
-            "ACID_RAIN" => Some(Self::AcidRain),
-            "AFTERSHOCK" => Some(Self::Aftershock),
-            "AVALANCHE" => Some(Self::Avalanche),
-            "BLIZZARD" => Some(Self::Blizzard),
-            "BLOWING_SNOW" => Some(Self::BlowingSnow),
-            "BUSHFIRE" => Some(Self::Bushfire),
-            "COASTAL_FLOOD" => Some(Self::CoastalFlood),
-            "COASTAL_HAZARD" => Some(Self::CoastalHazard),
-            "COLD" => Some(Self::Cold),
-            "CYCLONE" => Some(Self::Cyclone),
-            "DROUGHT" => Some(Self::Drought),
-            "DUST_STORM" => Some(Self::DustStorm),
-            "EARTHQUAKE" => Some(Self::Earthquake),
-            "EXTRATROPICAL_CYCLONE" => Some(Self::ExtratropicalCyclone),
-            "FIRE" => Some(Self::Fire),
-            "FIRE_WEATHER" => Some(Self::FireWeather),
-            "FLASH_FLOOD" => Some(Self::FlashFlood),
-            "FLOOD" => Some(Self::Flood),
-            "FOG" => Some(Self::Fog),
-            "FREEZING" => Some(Self::Freezing),
-            "FREEZING_AIR_TEMPERATURE" => Some(Self::FreezingAirTemperature),
-            "FREEZING_DRIZZLE" => Some(Self::FreezingDrizzle),
-            "FREEZING_RAIN_EVENT" => Some(Self::FreezingRainEvent),
-            "FROST" => Some(Self::Frost),
-            "GALE" => Some(Self::Gale),
-            "GLAZE" => Some(Self::Glaze),
-            "HAIL" => Some(Self::Hail),
-            "HAZARDOUS_SEAS" => Some(Self::HazardousSeas),
-            "HEAT" => Some(Self::Heat),
-            "HUMIDITY" => Some(Self::Humidity),
-            "HURRICANE" => Some(Self::Hurricane),
-            "ICE_STORM" => Some(Self::IceStorm),
-            "INDUSTRIAL_FIRE" => Some(Self::IndustrialFire),
-            "LAKE_EFFECT_SNOW" => Some(Self::LakeEffectSnow),
-            "LANDSLIDE" => Some(Self::Landslide),
-            "MONSOON" => Some(Self::Monsoon),
-            "MUDDY_FLOOD" => Some(Self::MuddyFlood),
-            "OUTFLOW" => Some(Self::Outflow),
-            "RADIATION" => Some(Self::Radiation),
-            "RAIN_EVENT" => Some(Self::RainEvent),
-            "RIVER_FLOODING" => Some(Self::RiverFlooding),
-            "SEVERE_THUNDERSTORM_WARNING" => Some(Self::SevereThunderstormWarning),
-            "SNOWSQUALL" => Some(Self::Snowsquall),
-            "SNOW_EVENT" => Some(Self::SnowEvent),
-            "STORM" => Some(Self::Storm),
-            "STORM_SURGE" => Some(Self::StormSurge),
-            "THUNDER" => Some(Self::Thunder),
-            "THUNDERSTORM" => Some(Self::Thunderstorm),
-            "TORNADO" => Some(Self::Tornado),
-            "TORNADO_WARNING" => Some(Self::TornadoWarning),
-            "TROPICAL_CYCLONE" => Some(Self::TropicalCyclone),
-            "TROPICAL_CYCLONE_WARNINGS_AND_WATCHES" => {
-                Some(Self::TropicalCycloneWarningsAndWatches)
-            }
-            "TROPICAL_DISTURBANCE" => Some(Self::TropicalDisturbance),
-            "TROPICAL_STORM" => Some(Self::TropicalStorm),
-            "TSUNAMI" => Some(Self::Tsunami),
-            "TYPHOON" => Some(Self::Typhoon),
-            "VOLCANIC_ASH" => Some(Self::VolcanicAsh),
-            "VOLCANIC_ERUPTION" => Some(Self::VolcanicEruption),
-            "WILDFIRE" => Some(Self::Wildfire),
-            "WIND" => Some(Self::Wind),
-            "WIND_CHILL" => Some(Self::WindChill),
-            "WIND_WAVE" => Some(Self::WindWave),
-            "WINTER_STORM" => Some(Self::WinterStorm),
-            _ => None,
-        }
-    }
-}
-/// The publisher of the alert.
-/// (-- Next available tag: 52 --)
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum Publisher {
-    /// Publisher unspecified.
-    Unspecified = 0,
-    /// Australia
-    /// Australian Capital Territory
-    AustraliaActEsa = 1,
-    /// New South Wales
-    AustraliaNswRfs = 2,
-    /// Queensland
-    AustraliaQldQfes = 3,
-    /// South Australia
-    AustraliaSaCfs = 4,
-    /// Meteoalarm / EUMETNET
-    /// Austria
-    MeteoAlarmAt = 5,
-    /// Bosnia
-    MeteoAlarmBs = 6,
-    /// Brazil
-    /// Disaster Agency in Brazil
-    BrazilCenad = 7,
-    /// Meteorological Agency in Brazil
-    BrazilInmet = 8,
-    /// Meteoalarm / EUMETNET
-    /// Bulgaria
-    MeteoAlarmBg = 10,
-    /// Croatia
-    MeteoAlarmCr = 11,
-    /// Cyprus
-    MeteoAlarmCy = 12,
-    /// Czechia
-    MeteoAlarmCs = 13,
-    /// Denmark
-    MeteoAlarmDk = 14,
-    /// Ecuador
-    EcInamhi = 15,
-    /// Meteoalarm / EUMETNET
-    /// Finland
-    MeteoAlarmFi = 16,
-    /// France
-    MeteoAlarmFr = 17,
-    /// Germany
-    DeDwd = 18,
-    /// Meteoalarm / EUMETNET
-    /// Great Britain
-    MeteoAlarmGb = 19,
-    /// Greece
-    MeteoAlarmGr = 20,
-    /// Hungary
-    MeteoAlarmHu = 21,
-    /// Iceland
-    MeteoAlarmIs = 22,
-    /// Ireland
-    MeteoAlarmIe = 23,
-    /// Italy
-    MeteoAlarmIt = 24,
-    /// Jamaica
-    JmJms = 25,
-    /// Japan
-    Jma = 26,
-    /// Meteoalarm / EUMETNET
-    /// Netherlands
-    MeteoAlarmNl = 27,
-    /// Latvia
-    MeteoAlarmLv = 28,
-    /// Lithuania
-    MeteoAlarmLt = 29,
-    /// Luxembourg
-    MeteoAlarmLu = 30,
-    /// Mexico
-    /// Mexico CIRES
-    MexicoCires = 31,
-    /// New Zealand
-    /// New Zealand GeoNet
-    NzGeonet = 32,
-    /// MetService
-    NzNms = 33,
-    /// Meteoalarm / EUMETNET
-    /// North Macedonia
-    MeteoAlarmMk = 34,
-    /// Norway
-    MeteoAlarmNo = 35,
-    /// Philippines
-    PhilippinesPagasa = 36,
-    /// Meteoalarm / EUMETNET
-    /// Poland
-    MeteoAlarmPl = 37,
-    /// Portugal
-    MeteoAlarmPt = 38,
-    /// Romania
-    MeteoAlarmRo = 39,
-    /// Serbia
-    MeteoAlarmRs = 40,
-    /// Singapore
-    SgMss = 41,
-    /// Meteoalarm / EUMETNET
-    /// Slovakia
-    MeteoAlarmSk = 42,
-    /// Slovenia
-    MeteoAlarmSi = 43,
-    /// Solomon Islands
-    SbMet = 44,
-    /// Meteoalarm / EUMETNET
-    /// Spain
-    MeteoAlarmEs = 45,
-    /// Sweden
-    MeteoAlarmSe = 46,
-    /// Switzerland
-    MeteoAlarmCh = 47,
-    /// Taiwan
-    TaiwanNcdr = 48,
-    /// United States
-    /// NOAA
-    Noaa = 49,
-    /// National Tsunami Warning Center
-    Wcatwc = 50,
-}
-impl Publisher {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "PUBLISHER_UNSPECIFIED",
-            Self::AustraliaActEsa => "AUSTRALIA_ACT_ESA",
-            Self::AustraliaNswRfs => "AUSTRALIA_NSW_RFS",
-            Self::AustraliaQldQfes => "AUSTRALIA_QLD_QFES",
-            Self::AustraliaSaCfs => "AUSTRALIA_SA_CFS",
-            Self::MeteoAlarmAt => "METEO_ALARM_AT",
-            Self::MeteoAlarmBs => "METEO_ALARM_BS",
-            Self::BrazilCenad => "BRAZIL_CENAD",
-            Self::BrazilInmet => "BRAZIL_INMET",
-            Self::MeteoAlarmBg => "METEO_ALARM_BG",
-            Self::MeteoAlarmCr => "METEO_ALARM_CR",
-            Self::MeteoAlarmCy => "METEO_ALARM_CY",
-            Self::MeteoAlarmCs => "METEO_ALARM_CS",
-            Self::MeteoAlarmDk => "METEO_ALARM_DK",
-            Self::EcInamhi => "EC_INAMHI",
-            Self::MeteoAlarmFi => "METEO_ALARM_FI",
-            Self::MeteoAlarmFr => "METEO_ALARM_FR",
-            Self::DeDwd => "DE_DWD",
-            Self::MeteoAlarmGb => "METEO_ALARM_GB",
-            Self::MeteoAlarmGr => "METEO_ALARM_GR",
-            Self::MeteoAlarmHu => "METEO_ALARM_HU",
-            Self::MeteoAlarmIs => "METEO_ALARM_IS",
-            Self::MeteoAlarmIe => "METEO_ALARM_IE",
-            Self::MeteoAlarmIt => "METEO_ALARM_IT",
-            Self::JmJms => "JM_JMS",
-            Self::Jma => "JMA",
-            Self::MeteoAlarmNl => "METEO_ALARM_NL",
-            Self::MeteoAlarmLv => "METEO_ALARM_LV",
-            Self::MeteoAlarmLt => "METEO_ALARM_LT",
-            Self::MeteoAlarmLu => "METEO_ALARM_LU",
-            Self::MexicoCires => "MEXICO_CIRES",
-            Self::NzGeonet => "NZ_GEONET",
-            Self::NzNms => "NZ_NMS",
-            Self::MeteoAlarmMk => "METEO_ALARM_MK",
-            Self::MeteoAlarmNo => "METEO_ALARM_NO",
-            Self::PhilippinesPagasa => "PHILIPPINES_PAGASA",
-            Self::MeteoAlarmPl => "METEO_ALARM_PL",
-            Self::MeteoAlarmPt => "METEO_ALARM_PT",
-            Self::MeteoAlarmRo => "METEO_ALARM_RO",
-            Self::MeteoAlarmRs => "METEO_ALARM_RS",
-            Self::SgMss => "SG_MSS",
-            Self::MeteoAlarmSk => "METEO_ALARM_SK",
-            Self::MeteoAlarmSi => "METEO_ALARM_SI",
-            Self::SbMet => "SB_MET",
-            Self::MeteoAlarmEs => "METEO_ALARM_ES",
-            Self::MeteoAlarmSe => "METEO_ALARM_SE",
-            Self::MeteoAlarmCh => "METEO_ALARM_CH",
-            Self::TaiwanNcdr => "TAIWAN_NCDR",
-            Self::Noaa => "NOAA",
-            Self::Wcatwc => "WCATWC",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "PUBLISHER_UNSPECIFIED" => Some(Self::Unspecified),
-            "AUSTRALIA_ACT_ESA" => Some(Self::AustraliaActEsa),
-            "AUSTRALIA_NSW_RFS" => Some(Self::AustraliaNswRfs),
-            "AUSTRALIA_QLD_QFES" => Some(Self::AustraliaQldQfes),
-            "AUSTRALIA_SA_CFS" => Some(Self::AustraliaSaCfs),
-            "METEO_ALARM_AT" => Some(Self::MeteoAlarmAt),
-            "METEO_ALARM_BS" => Some(Self::MeteoAlarmBs),
-            "BRAZIL_CENAD" => Some(Self::BrazilCenad),
-            "BRAZIL_INMET" => Some(Self::BrazilInmet),
-            "METEO_ALARM_BG" => Some(Self::MeteoAlarmBg),
-            "METEO_ALARM_CR" => Some(Self::MeteoAlarmCr),
-            "METEO_ALARM_CY" => Some(Self::MeteoAlarmCy),
-            "METEO_ALARM_CS" => Some(Self::MeteoAlarmCs),
-            "METEO_ALARM_DK" => Some(Self::MeteoAlarmDk),
-            "EC_INAMHI" => Some(Self::EcInamhi),
-            "METEO_ALARM_FI" => Some(Self::MeteoAlarmFi),
-            "METEO_ALARM_FR" => Some(Self::MeteoAlarmFr),
-            "DE_DWD" => Some(Self::DeDwd),
-            "METEO_ALARM_GB" => Some(Self::MeteoAlarmGb),
-            "METEO_ALARM_GR" => Some(Self::MeteoAlarmGr),
-            "METEO_ALARM_HU" => Some(Self::MeteoAlarmHu),
-            "METEO_ALARM_IS" => Some(Self::MeteoAlarmIs),
-            "METEO_ALARM_IE" => Some(Self::MeteoAlarmIe),
-            "METEO_ALARM_IT" => Some(Self::MeteoAlarmIt),
-            "JM_JMS" => Some(Self::JmJms),
-            "JMA" => Some(Self::Jma),
-            "METEO_ALARM_NL" => Some(Self::MeteoAlarmNl),
-            "METEO_ALARM_LV" => Some(Self::MeteoAlarmLv),
-            "METEO_ALARM_LT" => Some(Self::MeteoAlarmLt),
-            "METEO_ALARM_LU" => Some(Self::MeteoAlarmLu),
-            "MEXICO_CIRES" => Some(Self::MexicoCires),
-            "NZ_GEONET" => Some(Self::NzGeonet),
-            "NZ_NMS" => Some(Self::NzNms),
-            "METEO_ALARM_MK" => Some(Self::MeteoAlarmMk),
-            "METEO_ALARM_NO" => Some(Self::MeteoAlarmNo),
-            "PHILIPPINES_PAGASA" => Some(Self::PhilippinesPagasa),
-            "METEO_ALARM_PL" => Some(Self::MeteoAlarmPl),
-            "METEO_ALARM_PT" => Some(Self::MeteoAlarmPt),
-            "METEO_ALARM_RO" => Some(Self::MeteoAlarmRo),
-            "METEO_ALARM_RS" => Some(Self::MeteoAlarmRs),
-            "SG_MSS" => Some(Self::SgMss),
-            "METEO_ALARM_SK" => Some(Self::MeteoAlarmSk),
-            "METEO_ALARM_SI" => Some(Self::MeteoAlarmSi),
-            "SB_MET" => Some(Self::SbMet),
-            "METEO_ALARM_ES" => Some(Self::MeteoAlarmEs),
-            "METEO_ALARM_SE" => Some(Self::MeteoAlarmSe),
-            "METEO_ALARM_CH" => Some(Self::MeteoAlarmCh),
-            "TAIWAN_NCDR" => Some(Self::TaiwanNcdr),
-            "NOAA" => Some(Self::Noaa),
-            "WCATWC" => Some(Self::Wcatwc),
-            _ => None,
-        }
-    }
-}
-/// The code denoting the urgency of the subject event of the alert message.
-/// (-- Next available tag: 5 --)
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum Urgency {
-    /// Urgency not known.
-    Unknown = 0,
-    /// Responsive action SHOULD be taken immediately.
-    Immediate = 1,
-    /// Responsive action SHOULD be taken soon (within next hour).
-    Expected = 2,
-    /// Responsive action SHOULD be taken in the near future.
-    Future = 3,
-    /// Responsive action is no longer required.
-    Past = 4,
-}
-impl Urgency {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unknown => "URGENCY_UNKNOWN",
-            Self::Immediate => "IMMEDIATE",
-            Self::Expected => "EXPECTED",
-            Self::Future => "FUTURE",
-            Self::Past => "PAST",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "URGENCY_UNKNOWN" => Some(Self::Unknown),
-            "IMMEDIATE" => Some(Self::Immediate),
-            "EXPECTED" => Some(Self::Expected),
-            "FUTURE" => Some(Self::Future),
-            "PAST" => Some(Self::Past),
-            _ => None,
-        }
-    }
-}
-/// The code denoting the severity of the subject event of the alert message.
-/// (-- Next available tag: 5 --)
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum Severity {
-    /// Severity not known.
-    Unknown = 0,
-    /// Extraordinary threat to life or property.
-    Extreme = 1,
-    /// Significant threat to life or property.
-    Severe = 2,
-    /// Possible threat to life or property.
-    Moderate = 3,
-    /// Minor threat to life or property.
-    Minor = 4,
-}
-impl Severity {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unknown => "SEVERITY_UNKNOWN",
-            Self::Extreme => "EXTREME",
-            Self::Severe => "SEVERE",
-            Self::Moderate => "MODERATE",
-            Self::Minor => "MINOR",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SEVERITY_UNKNOWN" => Some(Self::Unknown),
-            "EXTREME" => Some(Self::Extreme),
-            "SEVERE" => Some(Self::Severe),
-            "MODERATE" => Some(Self::Moderate),
-            "MINOR" => Some(Self::Minor),
-            _ => None,
-        }
-    }
-}
-/// The code denoting the certainty of the subject event of the alert message.
-/// (-- Next available tag: 6 --)
-#[allow(clippy::all)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum Certainty {
-    /// Certainty not known.
-    Unknown = 0,
-    /// Determined to have occurred or to be ongoing.
-    Observed = 1,
-    /// Very likely.
-    VeryLikely = 2,
-    /// Likely (p > ~50%).
-    Likely = 3,
-    /// Possible but not likely (p \<= ~50%).
-    Possible = 4,
-    /// Unlikely (p ~ 0%).
-    Unlikely = 5,
-}
-impl Certainty {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unknown => "CERTAINTY_UNKNOWN",
-            Self::Observed => "OBSERVED",
-            Self::VeryLikely => "VERY_LIKELY",
-            Self::Likely => "LIKELY",
-            Self::Possible => "POSSIBLE",
-            Self::Unlikely => "UNLIKELY",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "CERTAINTY_UNKNOWN" => Some(Self::Unknown),
-            "OBSERVED" => Some(Self::Observed),
-            "VERY_LIKELY" => Some(Self::VeryLikely),
-            "LIKELY" => Some(Self::Likely),
-            "POSSIBLE" => Some(Self::Possible),
-            "UNLIKELY" => Some(Self::Unlikely),
-            _ => None,
-        }
-    }
-}
 /// Represents the units system used to measure values.
 #[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -3945,9 +2892,15 @@ pub struct LookupCurrentConditionsResponse {
     #[prost(message, optional, tag = "7")]
     pub dew_point: ::core::option::Option<Temperature>,
     /// The current heat index temperature.
+    ///
+    /// **Note:** For locations in Japan and South Korea, `heatIndex` is
+    /// returned for high temperatures and omitted otherwise.
     #[prost(message, optional, tag = "8")]
     pub heat_index: ::core::option::Option<Temperature>,
     /// The current wind chill, air temperature exposed on the skin.
+    ///
+    /// **Note:** For locations in Japan and South Korea, `windChill` is
+    /// returned for very low temperatures and omitted otherwise.
     #[prost(message, optional, tag = "9")]
     pub wind_chill: ::core::option::Option<Temperature>,
     /// The current percent of relative humidity (values from 0 to 100).
@@ -3961,6 +2914,9 @@ pub struct LookupCurrentConditionsResponse {
     #[prost(message, optional, tag = "12")]
     pub precipitation: ::core::option::Option<Precipitation>,
     /// The current thunderstorm probability (values from 0 to 100).
+    ///
+    /// **Note:** This field is omitted from the response for locations in Japan
+    /// and South Korea.
     #[prost(int32, optional, tag = "13")]
     pub thunderstorm_probability: ::core::option::Option<i32>,
     /// The current air pressure conditions.
@@ -3970,9 +2926,15 @@ pub struct LookupCurrentConditionsResponse {
     #[prost(message, optional, tag = "15")]
     pub wind: ::core::option::Option<Wind>,
     /// The current visibility.
+    ///
+    /// **Note:** This field returns an empty object for locations in Japan and
+    /// South Korea.
     #[prost(message, optional, tag = "16")]
     pub visibility: ::core::option::Option<Visibility>,
     /// The current percentage of the sky covered by clouds (values from 0 to 100).
+    ///
+    /// **Note:** This field is omitted from the response for locations in Japan
+    /// and South Korea.
     #[prost(int32, optional, tag = "17")]
     pub cloud_cover: ::core::option::Option<i32>,
     /// The changes in the current conditions over the last 24 hours.
@@ -3997,16 +2959,17 @@ pub mod lookup_current_conditions_response {
         /// The minimum (low) temperature in the past 24 hours.
         #[prost(message, optional, tag = "3")]
         pub min_temperature: ::core::option::Option<super::Temperature>,
-        /// The amount of snow, measured as liquid water equivalent,
-        /// that has accumulated over the last 24 hours.
-        /// Note: QPF is an abbreviation for Quantitative Precipitation Forecast
+        /// The amount of snow that is predicted to fall over a period of time,
+        /// assuming no melting or compaction.
+        /// Note: This is the actual snow amount, not its liquid water equivalent.
+        /// QPF is an abbreviation for Quantitative Precipitation Forecast
         /// (please see the QuantitativePrecipitationForecast definition for more
         /// details).
         #[prost(message, optional, tag = "5")]
         pub snow_qpf: ::core::option::Option<super::QuantitativePrecipitationForecast>,
-        /// The amount of rain, measured as liquid water equivalent, that has
-        /// accumulated over the last 24 hours. Note: QPF is an abbreviation for
-        /// Quantitative Precipitation Forecast (please see the
+        /// The total liquid water equivalent of all precipitation (rain, snow,
+        /// ice, etc.) that is predicted to fall over a period of time. Note: QPF is
+        /// an abbreviation for Quantitative Precipitation Forecast (please see the
         /// QuantitativePrecipitationForecast definition for more details).
         #[prost(message, optional, tag = "6")]
         pub qpf: ::core::option::Option<super::QuantitativePrecipitationForecast>,
@@ -4057,6 +3020,9 @@ pub struct LookupForecastHoursResponse {
     #[prost(message, optional, tag = "2")]
     pub time_zone: ::core::option::Option<super::super::super::r#type::TimeZone>,
     /// The token to retrieve the next page.
+    ///
+    /// **Note:** For locations in Japan and South Korea, pagination terminates
+    /// after 72 hours of forecast data have been returned.
     #[prost(string, tag = "3")]
     pub next_page_token: ::prost::alloc::string::String,
 }
@@ -4200,7 +3166,7 @@ pub struct LookupPublicAlertsResponse {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct LookupForecastMinutesRequest {
-    /// The location to get the minutely forecast for.
+    /// Required. The location to get the minutely forecast for.
     #[prost(message, optional, tag = "1")]
     pub location: ::core::option::Option<super::super::super::r#type::LatLng>,
     /// Optional. The units system to use for the returned weather conditions. If
@@ -4235,21 +3201,25 @@ pub struct LookupForecastMinutesResponse {
     #[prost(message, repeated, tag = "5")]
     pub segments: ::prost::alloc::vec::Vec<PrecipitationSegment>,
 }
-/// (-- Request for the LookupMapTile RPC. --)
+/// Request for the LookupMapTile RPC.
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LookupMapTileRequest {
-    /// The type of the weather map. Defines the weather event that the
+    /// Required. The type of the weather map. Defines the weather event that the
     /// map will graphically represent.
     ///
     /// ```text
     /// Allowed values:
-    /// - US_PRECIPITATION_CURRENT - US precipitation current map.
-    /// - EU_PRECIPITATION_CURRENT - EU precipitation current map.
+    /// - `US_PRECIPITATION` - US precipitation map.
+    /// - `EU_PRECIPITATION` - EU precipitation map.
+    /// - `US_PRECIPITATION_CURRENT` - Deprecated: Use `US_PRECIPITATION`
+    /// instead.
+    /// - `EU_PRECIPITATION_CURRENT` - Deprecated: Use `EU_PRECIPITATION`
+    /// instead.
     /// ```
     #[prost(enumeration = "MapType", tag = "2")]
     pub map_type: i32,
-    /// The map's zoom level. Defines how large or small the contents
+    /// Required. The map's zoom level. Defines how large or small the contents
     /// of a map appear in a map view.
     ///
     /// Zoom level 0 is the entire world in a single tile.
@@ -4258,20 +3228,23 @@ pub struct LookupMapTileRequest {
     /// Zoom level 16 is the entire world in 65,536 tiles.
     ///
     /// Allowed values: 0-16
-    /// (-- api-linter: core::0203::required-and-optional=disabled
-    /// aip.dev/not-precedent: this field needs to keep presence. --)
     #[prost(int32, tag = "3")]
     pub zoom: i32,
-    /// Defines the east-west point in the requested tile.
-    /// (-- api-linter: core::0203::required-and-optional=disabled
-    /// aip.dev/not-precedent: this field needs to keep presence. --)
+    /// Required. Defines the east-west point in the requested tile.
+    ///
+    /// Must be non-negative.
     #[prost(int32, tag = "4")]
     pub x: i32,
-    /// Defines the north-south point in the requested tile.
-    /// (-- api-linter: core::0203::required-and-optional=disabled
-    /// aip.dev/not-precedent: this field needs to keep presence. --)
+    /// Required. Defines the north-south point in the requested tile.
+    ///
+    /// Must be non-negative.
     #[prost(int32, tag = "5")]
     pub y: i32,
+    /// Optional. The UTC timestamp of the weather map tile to retrieve. If not
+    /// provided, defaults to the current time. Must be within the \[now, now + 6h\]
+    /// forecast window; values outside this range return `INVALID_ARGUMENT`.
+    #[prost(message, optional, tag = "6")]
+    pub forecast_time: ::core::option::Option<::prost_types::Timestamp>,
 }
 /// Generated client implementations.
 pub mod weather_client {
@@ -4397,6 +3370,9 @@ pub mod weather_client {
         }
         /// Returns up to 240 hours of hourly forecasts at a given location, starting
         /// from the current hour.
+        ///
+        /// **Note:** For locations in Japan and South Korea, the maximum available
+        /// hourly forecast horizon is 72 hours (3 days).
         pub async fn lookup_forecast_hours(
             &mut self,
             request: impl tonic::IntoRequest<super::LookupForecastHoursRequest>,
@@ -4545,6 +3521,33 @@ pub mod weather_client {
                         "google.maps.weather.v1.Weather",
                         "LookupForecastMinutes",
                     ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Returns weather maps for a given location.
+        pub async fn lookup_map_tile(
+            &mut self,
+            request: impl tonic::IntoRequest<super::LookupMapTileRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::api::HttpBody>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.maps.weather.v1.Weather/LookupMapTile",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.maps.weather.v1.Weather", "LookupMapTile"),
                 );
             self.inner.unary(req, path, codec).await
         }

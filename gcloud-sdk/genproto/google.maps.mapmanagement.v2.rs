@@ -97,12 +97,7 @@ pub struct DeleteMapConfigRequest {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MapFeatures {
     /// Optional. The visual feature to use for this map.
-    #[prost(
-        enumeration = "map_features::SimpleFeature",
-        repeated,
-        packed = "false",
-        tag = "1"
-    )]
+    #[prost(enumeration = "map_features::SimpleFeature", repeated, tag = "1")]
     pub simple_features: ::prost::alloc::vec::Vec<i32>,
     /// Optional. POI Boost level, where 0 denotes no boostings and negative values
     /// denotes de-boosting. Boosted POIs are shown at lower zoom than default and
@@ -371,12 +366,7 @@ pub struct MapContextConfig {
     /// Required. The map variants that this MapContextConfig can be applied to. If
     /// empty, the MapContextConfig will be default applied to only the ROADMAP map
     /// variant.
-    #[prost(
-        enumeration = "map_context_config::MapVariant",
-        repeated,
-        packed = "false",
-        tag = "6"
-    )]
+    #[prost(enumeration = "map_context_config::MapVariant", repeated, tag = "6")]
     pub map_variants: ::prost::alloc::vec::Vec<i32>,
     /// Output only. Denotes the creation time of the MapContextConfig. Output
     /// only.

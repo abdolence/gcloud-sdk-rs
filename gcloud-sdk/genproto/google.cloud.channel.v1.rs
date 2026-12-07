@@ -1200,12 +1200,7 @@ pub struct Entitlement {
     pub provisioned_service: ::core::option::Option<ProvisionedService>,
     /// Output only. Enumerable of all current suspension reasons for an
     /// entitlement.
-    #[prost(
-        enumeration = "entitlement::SuspensionReason",
-        repeated,
-        packed = "false",
-        tag = "18"
-    )]
+    #[prost(enumeration = "entitlement::SuspensionReason", repeated, tag = "18")]
     pub suspension_reasons: ::prost::alloc::vec::Vec<i32>,
     /// Optional. This purchase order (PO) information is for resellers to use for
     /// their company tracking usage. If a purchaseOrderId value is given, it

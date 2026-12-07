@@ -519,11 +519,7 @@ pub mod memory_layer {
     /// Configuration of a memory layer.
     #[allow(clippy::all)]
     #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
-    pub struct MemoryConfig {
-        /// Output only. Reporting the current size of the memory layer in GiB.
-        #[prost(int32, tag = "2")]
-        pub storage_size_gib: i32,
-    }
+    pub struct MemoryConfig {}
     /// Possible states of a memory layer.
     #[allow(clippy::all)]
     #[derive(
@@ -4479,7 +4475,7 @@ impl RestoreSourceType {
 /// The request for
 /// \[RestoreTable\]\[google.bigtable.admin.v2.BigtableTableAdmin.RestoreTable\].
 #[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RestoreTableRequest {
     /// Required. The name of the instance in which to create the restored
     /// table. Values are of the form `projects/<project>/instances/<instance>`.
@@ -4491,6 +4487,25 @@ pub struct RestoreTableRequest {
     /// `projects/<project>/instances/<instance>/tables/<table_id>`.
     #[prost(string, tag = "2")]
     pub table_id: ::prost::alloc::string::String,
+    /// Optional. Properties of the table to be restored. Only the fields specified
+    /// in update_mask will be used to set the restored table's properties.
+    #[prost(message, optional, tag = "5")]
+    pub table: ::core::option::Option<Table>,
+    /// Optional. The list of fields to set on the new table.
+    /// A mask specifying which fields (e.g. `deletion_protection`) in the `table`
+    /// field should be set. This mask is relative to the `table` field, not
+    /// to the request message. The wildcard (\*) path is currently not supported.
+    /// Currently RestoreTable only supports the following fields for modification:
+    ///
+    /// * `deletion_protection`: Defaults to `false` if not set.
+    /// * `automated_backup_policy`: Defaults to no automated backup policy if not
+    ///   set.
+    ///
+    /// Output-only fields in the mask will be ignored. If any other field not
+    /// listed above is included in `update_mask`, it will result in an
+    /// INVALID_ARGUMENT error.
+    #[prost(message, optional, tag = "6")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
     /// Required. The source from which to restore.
     #[prost(oneof = "restore_table_request::Source", tags = "3")]
     pub source: ::core::option::Option<restore_table_request::Source>,

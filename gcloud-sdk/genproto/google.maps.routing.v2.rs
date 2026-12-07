@@ -2353,7 +2353,6 @@ pub struct ComputeRoutesRequest {
     #[prost(
         enumeration = "compute_routes_request::ReferenceRoute",
         repeated,
-        packed = "false",
         tag = "14"
     )]
     pub requested_reference_routes: ::prost::alloc::vec::Vec<i32>,
@@ -2364,7 +2363,6 @@ pub struct ComputeRoutesRequest {
     #[prost(
         enumeration = "compute_routes_request::ExtraComputation",
         repeated,
-        packed = "false",
         tag = "15"
     )]
     pub extra_computations: ::prost::alloc::vec::Vec<i32>,
@@ -2634,7 +2632,6 @@ pub struct ComputeRouteMatrixRequest {
     #[prost(
         enumeration = "compute_route_matrix_request::ExtraComputation",
         repeated,
-        packed = "false",
         tag = "8"
     )]
     pub extra_computations: ::prost::alloc::vec::Vec<i32>,

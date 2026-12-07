@@ -319,12 +319,7 @@ pub struct Instance {
     #[prost(message, optional, tag = "28")]
     pub crypto_key_config: ::core::option::Option<CryptoKeyConfig>,
     /// Output only. If the instance state is DISABLED, the reason for disabling the instance.
-    #[prost(
-        enumeration = "instance::DisabledReason",
-        repeated,
-        packed = "false",
-        tag = "29"
-    )]
+    #[prost(enumeration = "instance::DisabledReason", repeated, tag = "29")]
     pub disabled_reason: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `Instance`.

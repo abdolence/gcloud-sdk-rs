@@ -5258,7 +5258,7 @@ pub struct Taxonomy {
     pub taxonomy_timestamps: ::core::option::Option<SystemTimestamps>,
     /// Optional. A list of policy types that are activated for this taxonomy. If
     /// not set, defaults to an empty list.
-    #[prost(enumeration = "taxonomy::PolicyType", repeated, packed = "false", tag = "6")]
+    #[prost(enumeration = "taxonomy::PolicyType", repeated, tag = "6")]
     pub activated_policy_types: ::prost::alloc::vec::Vec<i32>,
     /// Output only. Identity of the service which owns the Taxonomy. This field is
     /// only populated when the taxonomy is created by a Google Cloud service.

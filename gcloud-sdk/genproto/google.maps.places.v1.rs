@@ -2510,12 +2510,7 @@ pub mod search_text_request {
         pub minimum_charging_rate_kw: f64,
         /// Optional. The list of preferred EV connector types. A place that does not
         /// support any of the listed connector types is filtered out.
-        #[prost(
-            enumeration = "super::EvConnectorType",
-            repeated,
-            packed = "false",
-            tag = "2"
-        )]
+        #[prost(enumeration = "super::EvConnectorType", repeated, tag = "2")]
         pub connector_types: ::prost::alloc::vec::Vec<i32>,
     }
     /// Specifies a precalculated polyline from the [Routes

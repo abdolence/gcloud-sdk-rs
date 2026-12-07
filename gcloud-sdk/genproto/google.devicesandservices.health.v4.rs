@@ -944,7 +944,7 @@ pub struct Electrocardiogram {
     /// Optional. An array of voltage values representing lead I ECG values.
     /// Each sample represents voltage difference in ECG graph.
     /// The first value in array corresponds to the start of the reading.
-    #[prost(sint32, repeated, packed = "false", tag = "4")]
+    #[prost(sint32, repeated, tag = "4")]
     pub waveform_samples: ::prost::alloc::vec::Vec<i32>,
     /// Optional. The sampling frequency of waveform samples in hertz.
     #[prost(int32, optional, tag = "5")]
@@ -3836,6 +3836,60 @@ pub struct OvulationTest {
     /// Required. The result of the ovulation test.
     #[prost(enumeration = "OvulationTestResult", tag = "3")]
     pub result: i32,
+    /// Optional. The type of ovulation test.
+    #[prost(enumeration = "ovulation_test::TestType", tag = "4")]
+    pub test_type: i32,
+}
+/// Nested message and enum types in `OvulationTest`.
+pub mod ovulation_test {
+    /// Ovulation test type.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum TestType {
+        /// Unspecified test type.
+        Unspecified = 0,
+        /// Test strip.
+        Strip = 1,
+        /// Digital test.
+        Digital = 2,
+        /// The user's own method, not a test kit.
+        OwnMethod = 3,
+    }
+    impl TestType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "TEST_TYPE_UNSPECIFIED",
+                Self::Strip => "STRIP",
+                Self::Digital => "DIGITAL",
+                Self::OwnMethod => "OWN_METHOD",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "TEST_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "STRIP" => Some(Self::Strip),
+                "DIGITAL" => Some(Self::Digital),
+                "OWN_METHOD" => Some(Self::OwnMethod),
+                _ => None,
+            }
+        }
+    }
 }
 /// Symptoms logged by the user.
 #[allow(clippy::all)]
@@ -3845,12 +3899,7 @@ pub struct Symptoms {
     #[prost(message, optional, tag = "1")]
     pub sample_time: ::core::option::Option<ObservationSampleTime>,
     /// Required. List of symptoms experienced.
-    #[prost(
-        enumeration = "symptoms::SymptomValue",
-        repeated,
-        packed = "false",
-        tag = "2"
-    )]
+    #[prost(enumeration = "symptoms::SymptomValue", repeated, tag = "2")]
     pub symptoms: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `Symptoms`.
@@ -4002,6 +4051,12 @@ pub mod symptoms {
         VaginalItching = 64,
         /// Vomiting.
         Vomiting = 65,
+        /// Swelling of the arms or legs.
+        LimbsSwelling = 76,
+        /// Swelling of the face.
+        FaceSwelling = 77,
+        /// Nasal congestion.
+        NasalCongestion = 78,
     }
     impl SymptomValue {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -4076,6 +4131,9 @@ pub mod symptoms {
                 Self::VaginalDryness => "VAGINAL_DRYNESS",
                 Self::VaginalItching => "VAGINAL_ITCHING",
                 Self::Vomiting => "VOMITING",
+                Self::LimbsSwelling => "LIMBS_SWELLING",
+                Self::FaceSwelling => "FACE_SWELLING",
+                Self::NasalCongestion => "NASAL_CONGESTION",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -4147,6 +4205,9 @@ pub mod symptoms {
                 "VAGINAL_DRYNESS" => Some(Self::VaginalDryness),
                 "VAGINAL_ITCHING" => Some(Self::VaginalItching),
                 "VOMITING" => Some(Self::Vomiting),
+                "LIMBS_SWELLING" => Some(Self::LimbsSwelling),
+                "FACE_SWELLING" => Some(Self::FaceSwelling),
+                "NASAL_CONGESTION" => Some(Self::NasalCongestion),
                 _ => None,
             }
         }
@@ -4160,10 +4221,10 @@ pub struct Moods {
     #[prost(message, optional, tag = "2")]
     pub sample_time: ::core::option::Option<ObservationSampleTime>,
     /// Required. The moods logged.
-    #[prost(enumeration = "moods::Mood", repeated, packed = "false", tag = "3")]
+    #[prost(enumeration = "moods::Mood", repeated, tag = "3")]
     pub moods: ::prost::alloc::vec::Vec<i32>,
     /// Optional. The valences.
-    #[prost(enumeration = "moods::Valence", repeated, packed = "false", tag = "5")]
+    #[prost(enumeration = "moods::Valence", repeated, tag = "5")]
     pub valences: ::prost::alloc::vec::Vec<i32>,
 }
 /// Nested message and enum types in `Moods`.
@@ -5024,6 +5085,8 @@ pub enum OvulationTestResult {
     Positive = 4,
     /// Indeterminate result.
     Indeterminate = 5,
+    /// Ovulation day the user identified by their own method, not a test kit.
+    OwnMethod = 6,
 }
 impl OvulationTestResult {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -5038,6 +5101,7 @@ impl OvulationTestResult {
             Self::EstrogenSurge => "ESTROGEN_SURGE",
             Self::Positive => "POSITIVE",
             Self::Indeterminate => "INDETERMINATE",
+            Self::OwnMethod => "OWN_METHOD",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -5049,6 +5113,7 @@ impl OvulationTestResult {
             "ESTROGEN_SURGE" => Some(Self::EstrogenSurge),
             "POSITIVE" => Some(Self::Positive),
             "INDETERMINATE" => Some(Self::Indeterminate),
+            "OWN_METHOD" => Some(Self::OwnMethod),
             _ => None,
         }
     }
@@ -5338,11 +5403,19 @@ pub struct DataPoint {
     ///
     /// Format: `users/{user}/dataTypes/{data_type}/dataPoints/{data_point}`
     ///
-    /// Example:
-    /// `users/abcd1234/dataTypes/sleep/dataPoints/a1b2c3d4-e5f6-7890-1234-567890abcdef`
+    /// ## Examples:
     ///
-    /// The `{user}` ID is a system-generated identifier, as described in
-    /// \[Identity.health_user_id\]\[google.devicesandservices.health.v4.Identity.health_user_id\].
+    /// ##
+    ///
+    /// `users/me/dataTypes/sleep/dataPoints/a1b2c3d4-e5f6-7890-1234-567890abcdef`
+    ///
+    /// `users/1234567890/dataTypes/sleep/dataPoints/a1b2c3d4-e5f6-7890-1234-567890abcdef`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID, which can be retrieved by calling
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]
+    /// (see
+    /// \[Identity.health_user_id\]\[google.devicesandservices.health.v4.Identity.health_user_id\]).
     ///
     /// The `{data_type}` ID corresponds to the kebab-case version of the field
     /// names in the \[DataPoint
@@ -5553,11 +5626,19 @@ pub struct ReconciledDataPoint {
     ///
     /// Format: `users/{user}/dataTypes/{data_type}/dataPoints/{data_point}`
     ///
-    /// Example:
-    /// `users/abcd1234/dataTypes/sleep/dataPoints/a1b2c3d4-e5f6-7890-1234-567890abcdef`
+    /// ## Examples:
     ///
-    /// The `{user}` ID is a system-generated identifier, as described in
-    /// \[Identity.health_user_id\]\[google.devicesandservices.health.v4.Identity.health_user_id\].
+    /// ##
+    ///
+    /// `users/me/dataTypes/sleep/dataPoints/a1b2c3d4-e5f6-7890-1234-567890abcdef`
+    ///
+    /// `users/1234567890/dataTypes/sleep/dataPoints/a1b2c3d4-e5f6-7890-1234-567890abcdef`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID, which can be retrieved by calling
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]
+    /// (see
+    /// \[Identity.health_user_id\]\[google.devicesandservices.health.v4.Identity.health_user_id\]).
     ///
     /// The `{data_type}` ID corresponds to the kebab-case version of the field
     /// names in the \[DataPoint
@@ -6061,6 +6142,18 @@ pub struct GetDataPointRequest {
     ///
     /// Format: `users/{user}/dataTypes/{data_type}/dataPoints/{data_point}`
     ///
+    /// ## Examples:
+    ///
+    /// ##
+    ///
+    /// `users/me/dataTypes/sleep/dataPoints/a1b2c3d4-e5f6-7890-1234-567890abcdef`
+    ///
+    /// `users/1234567890/dataTypes/sleep/dataPoints/a1b2c3d4-e5f6-7890-1234-567890abcdef`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID (retrieved via
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]).
+    ///
     /// See
     /// \[DataPoint.name\]\[google.devicesandservices.health.v4.DataPoint.name\]
     /// for examples and possible values.
@@ -6073,10 +6166,16 @@ pub struct GetDataPointRequest {
 pub struct ListDataPointsRequest {
     /// Required. Parent data type of the Data Point collection.
     ///
-    /// Format: `users/me/dataTypes/{data_type}`, e.g.:
+    /// Format: `users/{user}/dataTypes/{data_type}`, e.g.:
     ///
     /// * `users/me/dataTypes/steps`
+    /// * `users/1234567890/dataTypes/steps`
     /// * `users/me/dataTypes/weight`
+    /// * `users/1234567890/dataTypes/weight`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID (retrieved via
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]).
     ///
     /// For a list of the supported data types see the \[DataPoint
     /// data\]\[google.devicesandservices.health.v4.DataPoint\] union
@@ -6188,6 +6287,51 @@ pub struct ListDataPointsRequest {
     /// descending order.
     #[prost(string, tag = "4")]
     pub filter: ::prost::alloc::string::String,
+    /// Optional. The data source family name to filter by.
+    ///
+    /// If empty, data points from all available data sources will be returned.
+    ///
+    /// Format: `users/{user}/dataSourceFamilies/{data_source_family}`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID, retrieved via
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]
+    /// (e.g. `users/me/dataSourceFamilies/...` or
+    /// `users/1234567890/dataSourceFamilies/...`).
+    ///
+    /// The supported values are:
+    ///
+    /// * `users/{user}/dataSourceFamilies/all-sources` - Default value. Includes
+    ///   data from all available data sources.
+    /// * `users/{user}/dataSourceFamilies/google-wearables` - Includes data from
+    ///   Google and Fitbit tracker devices (such as Fitbit trackers and Pixel
+    ///   Watch). Excludes manually logged data.
+    /// * `users/{user}/dataSourceFamilies/google-sources` - Includes first-party
+    ///   Google data, such as data from tracker devices, manually logged data, and
+    ///   Health Connect.
+    /// * `users/{user}/dataSourceFamilies/self-sources` - Includes only the data
+    ///   the calling client wrote through this API, that is, data points whose data
+    ///   source was registered through this API with the same OAuth client ID as
+    ///   the caller.
+    ///
+    /// Callers that were only granted write scopes for the requested data types
+    /// may only read the data they wrote themselves: their requests are
+    /// implicitly restricted to `self-sources`, and requesting any other data
+    /// source family fails with `PERMISSION_DENIED`.
+    ///
+    /// If no data point matches the requested data source family, the response is
+    /// an empty list rather than an error.
+    ///
+    /// Filtering by data source family is not supported for the `sleep`, `food`
+    /// and `food-measurement-unit` data types, because the underlying listing
+    /// implementation cannot restrict results by data source. Such requests fail
+    /// with `INVALID_ARGUMENT` when the data source family is set explicitly, and
+    /// with `PERMISSION_DENIED` when the restriction is only implied by the
+    /// caller's scopes. For `sleep`, use
+    /// \[ReconcileDataPoints\]\[google.devicesandservices.health.v4.DataPointsService.ReconcileDataPoints\]
+    /// instead.
+    #[prost(string, tag = "5")]
+    pub data_source_family: ::prost::alloc::string::String,
 }
 /// Response containing raw data points matching the query
 #[allow(clippy::all)]
@@ -6205,7 +6349,15 @@ pub struct ListDataPointsResponse {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateDataPointRequest {
     /// Required. The parent resource name where the data point will be created.
-    /// Format: `users/{user}/dataTypes/{data_type}`
+    ///
+    /// Format: `users/{user}/dataTypes/{data_type}`, e.g.:
+    ///
+    /// * `users/me/dataTypes/steps`
+    /// * `users/1234567890/dataTypes/steps`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID (retrieved via
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]).
     #[prost(string, tag = "1")]
     pub parent: ::prost::alloc::string::String,
     /// Required. The data point to create.
@@ -6225,6 +6377,18 @@ pub struct UpdateDataPointRequest {
     /// The data point's `name` field is used to identify the data point to update.
     ///
     /// Format: `users/{user}/dataTypes/{data_type}/dataPoints/{data_point}`
+    ///
+    /// ## Examples:
+    ///
+    /// ##
+    ///
+    /// `users/me/dataTypes/sleep/dataPoints/a1b2c3d4-e5f6-7890-1234-567890abcdef`
+    ///
+    /// `users/1234567890/dataTypes/sleep/dataPoints/a1b2c3d4-e5f6-7890-1234-567890abcdef`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID (retrieved via
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]).
     #[prost(message, optional, tag = "1")]
     pub data_point: ::core::option::Option<DataPoint>,
 }
@@ -6237,10 +6401,17 @@ pub struct UpdateDataPointOperationMetadata {}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BatchDeleteDataPointsRequest {
     /// Optional. Parent (data type) for the Data Point collection
-    /// Format: `users/me/dataTypes/{data_type}`, e.g.:
+    ///
+    /// Format: `users/{user}/dataTypes/{data_type}`, e.g.:
     ///
     /// * `users/me/dataTypes/steps`
+    /// * `users/1234567890/dataTypes/steps`
     /// * `users/me/dataTypes/-`
+    /// * `users/1234567890/dataTypes/-`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID (retrieved via
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]).
     ///
     /// For a list of the supported data types see the
     /// \[DataPoint
@@ -6286,10 +6457,16 @@ pub struct BatchDeleteDataPointsOperationMetadata {
 pub struct ReconcileDataPointsRequest {
     /// Required. Parent data type of the Data Point collection.
     ///
-    /// Format: `users/me/dataTypes/{data_type}`, e.g.:
+    /// Format: `users/{user}/dataTypes/{data_type}`, e.g.:
     ///
     /// * `users/me/dataTypes/steps`
+    /// * `users/1234567890/dataTypes/steps`
     /// * `users/me/dataTypes/heart-rate`
+    /// * `users/1234567890/dataTypes/heart-rate`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID (retrieved via
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]).
     ///
     /// For a list of the supported data types see the
     /// \[DataPoint
@@ -6320,18 +6497,26 @@ pub struct ReconcileDataPointsRequest {
     ///
     /// If empty, data points from all data sources will be reconciled.
     ///
-    /// Format: `users/me/dataSourceFamilies/{data_source_family}`
+    /// Format: `users/{user}/dataSourceFamilies/{data_source_family}`
     ///
-    /// * `users/me/dataSourceFamilies/all-sources` - Default value. Includes data
-    ///   from all available data sources.
-    /// * `users/me/dataSourceFamilies/google-wearables` - Includes data from
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID, retrieved via
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]
+    /// (e.g. `users/me/dataSourceFamilies/...` or
+    /// `users/1234567890/dataSourceFamilies/...`).
+    ///
+    /// The supported values are:
+    ///
+    /// * `users/{user}/dataSourceFamilies/all-sources` - Default value. Includes
+    ///   data from all available data sources.
+    /// * `users/{user}/dataSourceFamilies/google-wearables` - Includes data from
     ///   Google and Fitbit tracker devices (such as Fitbit trackers and Pixel
     ///   Watch). Excludes manually logged data.
-    /// * `users/me/dataSourceFamilies/google-sources` - Includes first-party
+    /// * `users/{user}/dataSourceFamilies/google-sources` - Includes first-party
     ///   Google data, such as data from tracker devices, manually logged data, and
     ///   Health Connect.
-    /// * `users/me/dataSourceFamilies/self-sources` - Includes only the data the
-    ///   calling client wrote through this API, that is, data points whose data
+    /// * `users/{user}/dataSourceFamilies/self-sources` - Includes only the data
+    ///   the calling client wrote through this API, that is, data points whose data
     ///   source was registered through this API with the same OAuth client ID as
     ///   the caller.
     ///
@@ -6365,7 +6550,13 @@ pub struct RollUpDataPointsRequest {
     /// Format: `users/{user}/dataTypes/{data_type}`, e.g.:
     ///
     /// * `users/me/dataTypes/steps`
+    /// * `users/1234567890/dataTypes/steps`
     /// * `users/me/dataTypes/distance`
+    /// * `users/1234567890/dataTypes/distance`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID (retrieved via
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]).
     ///
     /// For a list of the supported data types see the \[RollupDataPoint
     /// value\]\[google.devicesandservices.health.v4.RollupDataPoint\]
@@ -6401,20 +6592,26 @@ pub struct RollUpDataPointsRequest {
     ///
     /// If empty, data points from all available data sources will be rolled up.
     ///
-    /// Format: `users/me/dataSourceFamilies/{data_source_family}`
+    /// Format: `users/{user}/dataSourceFamilies/{data_source_family}`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID, retrieved via
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]
+    /// (e.g. `users/me/dataSourceFamilies/...` or
+    /// `users/1234567890/dataSourceFamilies/...`).
     ///
     /// The supported values are:
     ///
-    /// * `users/me/dataSourceFamilies/all-sources` - Default value. Includes data
-    ///   from all available data sources.
-    /// * `users/me/dataSourceFamilies/google-wearables` - Includes data from
+    /// * `users/{user}/dataSourceFamilies/all-sources` - Default value. Includes
+    ///   data from all available data sources.
+    /// * `users/{user}/dataSourceFamilies/google-wearables` - Includes data from
     ///   Google and Fitbit tracker devices (such as Fitbit trackers and Pixel
     ///   Watch). Excludes manually logged data.
-    /// * `users/me/dataSourceFamilies/google-sources` - Includes first-party
+    /// * `users/{user}/dataSourceFamilies/google-sources` - Includes first-party
     ///   Google data, such as data from tracker devices, manually logged data, and
     ///   Health Connect.
-    /// * `users/me/dataSourceFamilies/self-sources` - Includes only the data the
-    ///   calling client wrote through this API, that is, data points whose data
+    /// * `users/{user}/dataSourceFamilies/self-sources` - Includes only the data
+    ///   the calling client wrote through this API, that is, data points whose data
     ///   source was registered through this API with the same OAuth client ID as
     ///   the caller.
     ///
@@ -6449,7 +6646,13 @@ pub struct DailyRollUpDataPointsRequest {
     /// Format: `users/{user}/dataTypes/{data_type}`, e.g.:
     ///
     /// * `users/me/dataTypes/steps`
+    /// * `users/1234567890/dataTypes/steps`
     /// * `users/me/dataTypes/distance`
+    /// * `users/1234567890/dataTypes/distance`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID (retrieved via
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]).
     ///
     /// For a list of the supported data types see the \[DailyRollupDataPoint
     /// value\]\[google.devicesandservices.health.v4.DailyRollupDataPoint\]
@@ -6472,12 +6675,13 @@ pub struct DailyRollUpDataPointsRequest {
     #[prost(int32, tag = "3")]
     pub window_size_days: i32,
     /// Optional. The maximum number of data points to return.
-    /// If unspecified, at most 1440 data points will be returned.
-    /// The maximum page size is 10000; values above that will be truncated
-    /// accordingly.
+    /// If unspecified, at most `90` data points will be returned.
+    /// The maximum page size is `90`.
+    /// For `calories-in-heart-rate-zone`, `heart-rate`, `active-minutes`, and
+    /// `total-calories`, the default and maximum page size is `14`.
     #[prost(int32, tag = "4")]
     pub page_size: i32,
-    /// Optional. The `next_page_token` from a previous request, if any.
+    /// Optional. The next_page_token from a previous request, if any.
     /// All other request fields need to be the same as in the initial request
     /// when the page token is specified.
     #[prost(string, tag = "5")]
@@ -6485,20 +6689,26 @@ pub struct DailyRollUpDataPointsRequest {
     /// Optional. The data source family name to roll up.
     /// If empty, data points from all available data sources will be rolled up.
     ///
-    /// Format: `users/me/dataSourceFamilies/{data_source_family}`
+    /// Format: `users/{user}/dataSourceFamilies/{data_source_family}`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID, retrieved via
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]
+    /// (e.g. `users/me/dataSourceFamilies/...` or
+    /// `users/1234567890/dataSourceFamilies/...`).
     ///
     /// The supported values are:
     ///
-    /// * `users/me/dataSourceFamilies/all-sources` - Default value. Includes data
-    ///   from all available data sources.
-    /// * `users/me/dataSourceFamilies/google-wearables` - Includes data from
+    /// * `users/{user}/dataSourceFamilies/all-sources` - Default value. Includes
+    ///   data from all available data sources.
+    /// * `users/{user}/dataSourceFamilies/google-wearables` - Includes data from
     ///   Google and Fitbit tracker devices (such as Fitbit trackers and Pixel
     ///   Watch). Excludes manually logged data.
-    /// * `users/me/dataSourceFamilies/google-sources` - Includes first-party
+    /// * `users/{user}/dataSourceFamilies/google-sources` - Includes first-party
     ///   Google data, such as data from tracker devices, manually logged data, and
     ///   Health Connect.
-    /// * `users/me/dataSourceFamilies/self-sources` - Includes only the data the
-    ///   calling client wrote through this API, that is, data points whose data
+    /// * `users/{user}/dataSourceFamilies/self-sources` - Includes only the data
+    ///   the calling client wrote through this API, that is, data points whose data
     ///   source was registered through this API with the same OAuth client ID as
     ///   the caller.
     ///
@@ -6519,6 +6729,10 @@ pub struct DailyRollUpDataPointsResponse {
     /// Values for each aggregation time window.
     #[prost(message, repeated, tag = "1")]
     pub rollup_data_points: ::prost::alloc::vec::Vec<DailyRollupDataPoint>,
+    /// A token, which can be sent as `page_token` to retrieve the next page.
+    /// If this field is omitted, there are no subsequent pages.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
 }
 /// Represents a type of health data a user can have data points recorded for.
 /// It matches the parent resource of collection containing data points of the
@@ -6530,7 +6744,14 @@ pub struct DailyRollUpDataPointsResponse {
 pub struct DataType {
     /// Identifier. The resource name of the data type.
     ///
-    /// Format: `users/{user}/dataTypes/{data_type}`
+    /// Format: `users/{user}/dataTypes/{data_type}`, e.g.:
+    ///
+    /// * `users/me/dataTypes/steps`
+    /// * `users/1234567890/dataTypes/steps`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID (retrieved via
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]).
     ///
     /// See
     /// \[DataPoint.name\]\[google.devicesandservices.health.v4.DataPoint.name\]
@@ -6545,10 +6766,15 @@ pub struct ExportExerciseTcxRequest {
     /// Required. The resource name of the exercise data point to export.
     ///
     /// Format: `users/{user}/dataTypes/exercise/dataPoints/{data_point}`
-    /// Example: `users/me/dataTypes/exercise/dataPoints/2026443605080188808`
     ///
-    /// The `{user}` is the alias `"me"` currently. Future versions may support
-    /// user IDs.
+    /// Examples:
+    ///
+    /// * `users/me/dataTypes/exercise/dataPoints/2026443605080188808`
+    /// * `users/1234567890/dataTypes/exercise/dataPoints/2026443605080188808`
+    ///
+    /// The `{user}` can be either the alias `me` or the authenticated user's
+    /// numeric Health User ID (retrieved via
+    /// \[GetIdentity\]\[google.devicesandservices.health.v4.HealthProfileService.GetIdentity\]).
     /// The `{data_point}` ID maps to the exercise ID, which is a long integer.
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
@@ -6906,8 +7132,13 @@ pub mod data_points_service_client {
         /// **IMPORTANT:** HTTP clients must append `?alt=media` to the
         /// request URL to download the raw TCX file.
         ///
-        /// Example:
+        /// ## Examples:
+        ///
+        /// ##
+        ///
         /// `https://health.googleapis.com/v4/users/me/dataTypes/exercise/dataPoints/EXERCISE_ID:exportExerciseTcx?alt=media`
+        ///
+        /// `https://health.googleapis.com/v4/users/1234567890/dataTypes/exercise/dataPoints/EXERCISE_ID:exportExerciseTcx?alt=media`
         ///
         /// Without `alt=media`, the server returns a JSON response
         /// (`ExportExerciseTcxResponse`)

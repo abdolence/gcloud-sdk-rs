@@ -874,19 +874,14 @@ pub struct StandardSchedule {
     /// This is required for `recurrence_type`, `WEEKLY` and is not applicable
     /// otherwise. A validation error will occur if a value is supplied and
     /// `recurrence_type` is not `WEEKLY`.
-    #[prost(
-        enumeration = "super::super::super::r#type::DayOfWeek",
-        repeated,
-        packed = "false",
-        tag = "3"
-    )]
+    #[prost(enumeration = "super::super::super::r#type::DayOfWeek", repeated, tag = "3")]
     pub days_of_week: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Specifies days of months like 1, 5, or 14 on which jobs will run.
     ///
     /// Values for `days_of_month` are only applicable for `recurrence_type`,
     /// `MONTHLY` and `YEARLY`. A validation error will occur if other values are
     /// supplied.
-    #[prost(int32, repeated, packed = "false", tag = "4")]
+    #[prost(int32, repeated, tag = "4")]
     pub days_of_month: ::prost::alloc::vec::Vec<i32>,
     /// Optional. Specifies a week day of the month like, FIRST SUNDAY or LAST
     /// MONDAY, on which jobs will run. This will be specified by two fields in
@@ -902,12 +897,7 @@ pub struct StandardSchedule {
     ///
     /// This field is only applicable when `recurrence_type` is `YEARLY`. A
     /// validation error will occur if other values are supplied.
-    #[prost(
-        enumeration = "super::super::super::r#type::Month",
-        repeated,
-        packed = "false",
-        tag = "6"
-    )]
+    #[prost(enumeration = "super::super::super::r#type::Month", repeated, tag = "6")]
     pub months: ::prost::alloc::vec::Vec<i32>,
     /// Required. A BackupWindow defines the window of day during which backup jobs
     /// will run. Jobs are queued at the beginning of the window and will be marked
@@ -4664,6 +4654,9 @@ pub struct Backup {
     /// backup.
     #[prost(string, repeated, tag = "33")]
     pub kms_key_versions: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. The restore verification status of the backup.
+    #[prost(message, optional, tag = "37")]
+    pub verification_summary: ::core::option::Option<VerificationSummary>,
     /// Workload specific backup properties.
     #[prost(oneof = "backup::BackupProperties", tags = "19, 26, 21, 27, 28")]
     pub backup_properties: ::core::option::Option<backup::BackupProperties>,
@@ -4842,6 +4835,68 @@ pub mod backup {
         /// up.
         #[prost(message, tag = "31")]
         GcpResource(super::BackupGcpResource),
+    }
+}
+/// VerificationSummary contains the status and timestamp of the
+/// latest Automated Verification test.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VerificationSummary {
+    /// Output only. The time when the backup was last verified.
+    #[prost(message, optional, tag = "1")]
+    pub last_verification_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The state of the last verification.
+    #[prost(enumeration = "verification_summary::LastVerificationState", tag = "2")]
+    pub last_verification_state: i32,
+    /// Output only. The last verification execution.
+    #[prost(string, tag = "3")]
+    pub last_verification_execution: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `VerificationSummary`.
+pub mod verification_summary {
+    /// LastVerificationState represents the state of the verification.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum LastVerificationState {
+        /// Verification state is unspecified.
+        StateUnspecified = 0,
+        /// Verification succeeded.
+        Succeeded = 1,
+        /// Verification failed.
+        Failed = 2,
+    }
+    impl LastVerificationState {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::StateUnspecified => "STATE_UNSPECIFIED",
+                Self::Succeeded => "SUCCEEDED",
+                Self::Failed => "FAILED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::StateUnspecified),
+                "SUCCEEDED" => Some(Self::Succeeded),
+                "FAILED" => Some(Self::Failed),
+                _ => None,
+            }
+        }
     }
 }
 /// Message for creating a BackupVault.
@@ -5947,6 +6002,1465 @@ pub struct FetchDataSourceReferencesForResourceTypeResponse {
     /// If this field is omitted, there are no subsequent pages.
     #[prost(string, tag = "2")]
     pub next_page_token: ::prost::alloc::string::String,
+}
+/// Configuration for selecting a backup.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BackupSelectionConfig {
+    /// The fully qualified URI of the source.
+    #[prost(oneof = "backup_selection_config::Source", tags = "1")]
+    pub source: ::core::option::Option<backup_selection_config::Source>,
+}
+/// Nested message and enum types in `BackupSelectionConfig`.
+pub mod backup_selection_config {
+    /// The fully qualified URI of the source.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Source {
+        /// Required. Immutable. The fully qualified URI of the backupdr data source.
+        #[prost(string, tag = "1")]
+        DataSource(::prost::alloc::string::String),
+    }
+}
+/// Configuration for Pre-Restore.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PreRestoreConfig {
+    /// Optional. The `timeout` for this phase.
+    /// If set, the `timeout` must be positive and less than or equal to 24 hours
+    /// (86400s).
+    #[prost(message, optional, tag = "1")]
+    pub timeout: ::core::option::Option<::prost_types::Duration>,
+    /// Required. The action to execute.
+    #[prost(oneof = "pre_restore_config::PreRestoreAction", tags = "2")]
+    pub pre_restore_action: ::core::option::Option<pre_restore_config::PreRestoreAction>,
+}
+/// Nested message and enum types in `PreRestoreConfig`.
+pub mod pre_restore_config {
+    /// Required. The action to execute.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum PreRestoreAction {
+        /// Cloud Run job action to execute.
+        /// Format: `projects/{project}/locations/{location}/jobs/{job}`
+        #[prost(string, tag = "2")]
+        CloudRunJob(::prost::alloc::string::String),
+    }
+}
+/// Configuration for Post-Restore.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PostRestoreConfig {
+    /// Optional. The `timeout` for this phase.
+    /// If set, the `timeout` must be positive and less than or equal to 24 hours
+    /// (86400s).
+    #[prost(message, optional, tag = "1")]
+    pub timeout: ::core::option::Option<::prost_types::Duration>,
+    /// Required. The action to execute.
+    #[prost(oneof = "post_restore_config::PostRestoreAction", tags = "2")]
+    pub post_restore_action: ::core::option::Option<
+        post_restore_config::PostRestoreAction,
+    >,
+}
+/// Nested message and enum types in `PostRestoreConfig`.
+pub mod post_restore_config {
+    /// Required. The action to execute.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum PostRestoreAction {
+        /// Cloud Run job action to execute.
+        /// Format: `projects/{project}/locations/{location}/jobs/{job}`
+        #[prost(string, tag = "2")]
+        CloudRunJob(::prost::alloc::string::String),
+    }
+}
+/// Configuration for Verification.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VerificationConfig {
+    /// Optional. The `timeout` for this phase.
+    /// If set, the `timeout` must be positive and less than or equal to 24 hours
+    /// (86400s).
+    #[prost(message, optional, tag = "1")]
+    pub timeout: ::core::option::Option<::prost_types::Duration>,
+    /// Required. The action to execute.
+    #[prost(oneof = "verification_config::VerificationAction", tags = "2")]
+    pub verification_action: ::core::option::Option<
+        verification_config::VerificationAction,
+    >,
+}
+/// Nested message and enum types in `VerificationConfig`.
+pub mod verification_config {
+    /// Required. The action to execute.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum VerificationAction {
+        /// Cloud Run job action to execute.
+        /// Format: `projects/{project}/locations/{location}/jobs/{job}`
+        #[prost(string, tag = "2")]
+        CloudRunJob(::prost::alloc::string::String),
+    }
+}
+/// A `RestoreVerificationPlan` specifies the scheduling and clean-up template
+/// for automated restore verification. It contains a `schedule` to dictate when
+/// the verifications should run, and a `RestoreVerificationCleanupRule` for
+/// post-verification resource deletion.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RestoreVerificationPlan {
+    /// Output only. Identifier. The resource name of the
+    /// `RestoreVerificationPlan`.
+    ///
+    /// Format:
+    /// `projects/{project}/locations/{location}/restoreVerificationPlans/{restoreVerificationPlan}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. The description of the `RestoreVerificationPlan` resource.
+    ///
+    /// The description allows for additional details about
+    /// `RestoreVerificationPlan` and its use cases to be provided. An example
+    /// description is the following: "This is a restore verification plan that
+    /// performs a daily verification and cleans up the resources immediately
+    /// after." The description must be at most 2048 characters.
+    #[prost(string, tag = "2")]
+    pub description: ::prost::alloc::string::String,
+    /// Output only. When the `RestoreVerificationPlan` was created.
+    #[prost(message, optional, tag = "3")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. When the `RestoreVerificationPlan` was last updated.
+    #[prost(message, optional, tag = "4")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Optional. User-defined labels.
+    #[prost(map = "string, string", tag = "5")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    /// Output only. The `State` for the `RestoreVerificationPlan`.
+    #[prost(enumeration = "restore_verification_plan::State", tag = "6")]
+    pub state: i32,
+    /// Required. Describes the schedule on which the restore verification will be
+    /// executed.
+    ///
+    /// The schedule is specified as a
+    /// [Crontab](<https://en.wikipedia.org/wiki/Cron#Overview>) string.
+    #[prost(string, tag = "7")]
+    pub schedule: ::prost::alloc::string::String,
+    /// Optional. Specifies the time zone to be used in interpreting
+    /// \[schedule\]\[google.cloud.backupdr.v1.RestoreVerificationPlan.schedule\].
+    /// The value of this field must be a time zone name from the [tz
+    /// database](<https://en.wikipedia.org/wiki/Tz_database>), like
+    /// "America/New_York" or "UTC". Defaults to `UTC` if not specified.
+    #[prost(string, tag = "8")]
+    pub time_zone: ::prost::alloc::string::String,
+    /// Optional. The cleanup rule to apply if the restore verification succeeds.
+    #[prost(message, optional, tag = "9")]
+    pub success_cleanup_rule: ::core::option::Option<RestoreVerificationCleanupRule>,
+    /// Optional. The cleanup rule to apply if the restore verification fails.
+    #[prost(message, optional, tag = "10")]
+    pub failure_cleanup_rule: ::core::option::Option<RestoreVerificationCleanupRule>,
+}
+/// Nested message and enum types in `RestoreVerificationPlan`.
+pub mod restore_verification_plan {
+    /// `State` enumerates the possible states for a `RestoreVerificationPlan`.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// State not set.
+        Unspecified = 0,
+        /// The resource is being created.
+        Creating = 1,
+        /// The resource has been created and is fully usable.
+        Active = 2,
+        /// The resource is being deleted.
+        Deleting = 3,
+        /// The resource has been created but is not usable.
+        Inactive = 4,
+        /// The resource is being updated.
+        Updating = 5,
+        /// The resource is in an error state due to a configuration issue.
+        Error = 6,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Creating => "CREATING",
+                Self::Active => "ACTIVE",
+                Self::Deleting => "DELETING",
+                Self::Inactive => "INACTIVE",
+                Self::Updating => "UPDATING",
+                Self::Error => "ERROR",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CREATING" => Some(Self::Creating),
+                "ACTIVE" => Some(Self::Active),
+                "DELETING" => Some(Self::Deleting),
+                "INACTIVE" => Some(Self::Inactive),
+                "UPDATING" => Some(Self::Updating),
+                "ERROR" => Some(Self::Error),
+                _ => None,
+            }
+        }
+    }
+}
+/// Defines the specific cleanup action.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RestoreVerificationCleanupRule {
+    /// Optional. Duration after restore finishes when cleanup triggers.
+    /// Delay must be non-negative and at most 30 days (2592000 seconds).
+    #[prost(message, optional, tag = "1")]
+    pub cleanup_delay: ::core::option::Option<::prost_types::Duration>,
+    /// Optional. If set to true, the restored resource will not be cleaned up.
+    #[prost(bool, optional, tag = "2")]
+    pub skip_cleanup: ::core::option::Option<bool>,
+}
+/// The request message for creating a `RestoreVerificationPlan`.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateRestoreVerificationPlanRequest {
+    /// Required. The `RestoreVerificationPlan` project and location in the format
+    /// `projects/{project}/locations/{location}`. In Google Cloud Backup and DR
+    /// locations map to Google Cloud regions, for example **us-central1**.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. The name of the `RestoreVerificationPlan` to create. The name
+    /// must be unique for the specified project and location. The name must start
+    /// with a lowercase letter followed by up to 62 lowercase letters, numbers, or
+    /// hyphens. Pattern, `^[a-z](\[-a-z0-9\]*[a-z0-9])?$`.
+    #[prost(string, tag = "2")]
+    pub restore_verification_plan_id: ::prost::alloc::string::String,
+    /// Required. The `RestoreVerificationPlan` resource object to create.
+    #[prost(message, optional, tag = "3")]
+    pub restore_verification_plan: ::core::option::Option<RestoreVerificationPlan>,
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know to
+    /// ignore the request if it has already been completed. The server will
+    /// guarantee that for at least 60 minutes since the first request.
+    ///
+    /// For example, consider a situation where you make an initial request and
+    /// the request times out. If you make the request again with the same request
+    /// ID, the server can check if original operation with the same request ID
+    /// was received, and if so, will ignore the second request. This prevents
+    /// clients from accidentally creating duplicate commitments.
+    ///
+    /// The request ID must be a valid UUID with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    #[prost(string, tag = "4")]
+    pub request_id: ::prost::alloc::string::String,
+}
+/// The request message for getting a `RestoreVerificationPlan`.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetRestoreVerificationPlanRequest {
+    /// Required. The resource name of the `RestoreVerificationPlan` to retrieve.
+    ///
+    /// Format:
+    /// `projects/{project}/locations/{location}/restoreVerificationPlans/{restoreVerificationPlan}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// The request message for getting a list of `RestoreVerificationPlans`.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListRestoreVerificationPlansRequest {
+    /// Required. The project and location for which to retrieve
+    /// `RestoreVerificationPlans` information. Format:
+    /// `projects/{project}/locations/{location}`. In Google Cloud Backup and DR,
+    /// locations map to Google Cloud regions, for example **us-central1**. To
+    /// retrieve restore verification plans for all locations, use
+    /// "-" for the `{location}` value.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The maximum number of `RestoreVerificationPlans` to return in a
+    /// single response. If not specified, a default value will be chosen by the
+    /// service. Note that the response may include a partial list and a caller
+    /// should only rely on the response's
+    /// \[next_page_token\]\[google.cloud.backupdr.v1.ListRestoreVerificationPlansResponse.next_page_token\]
+    /// to determine if there are more instances left to be queried.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. The value of
+    /// \[next_page_token\]\[google.cloud.backupdr.v1.ListRestoreVerificationPlansResponse.next_page_token\]
+    /// received from a previous `ListRestoreVerificationPlans` call.
+    /// Provide this to retrieve the subsequent page in a multi-page list of
+    /// results. When paginating, all other parameters provided to
+    /// `ListRestoreVerificationPlans` must match the call that provided the page
+    /// token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. Field match expression used to filter the results.
+    #[prost(string, tag = "4")]
+    pub filter: ::prost::alloc::string::String,
+    /// Optional. Field by which to sort the results.
+    #[prost(string, tag = "5")]
+    pub order_by: ::prost::alloc::string::String,
+}
+/// The response message for getting a list of `RestoreVerificationPlans`.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRestoreVerificationPlansResponse {
+    /// The list of `RestoreVerificationPlans` in the project for the specified
+    /// location.
+    ///
+    /// If the `{location}` value in the request is "-", the response contains a
+    /// list of resources from all locations. In case any location is unreachable,
+    /// the response will only return restore verification plans in reachable
+    /// locations and the 'unreachable' field will be populated with a list of
+    /// unreachable locations.
+    #[prost(message, repeated, tag = "1")]
+    pub restore_verification_plans: ::prost::alloc::vec::Vec<RestoreVerificationPlan>,
+    /// A token which may be sent as
+    /// \[page_token\]\[google.cloud.backupdr.v1.ListRestoreVerificationPlansRequest.page_token\]
+    /// in a subsequent `ListRestoreVerificationPlans` call to retrieve the next
+    /// page of results. If this field is omitted or empty, then there are no more
+    /// results to return.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    /// Locations that could not be reached.
+    #[prost(string, repeated, tag = "3")]
+    pub unreachable: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// The request message for deleting a `RestoreVerificationPlan`.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteRestoreVerificationPlanRequest {
+    /// Required. The resource name of the `RestoreVerificationPlan` to delete.
+    ///
+    /// Format:
+    /// `projects/{project}/locations/{location}/restoreVerificationPlans/{restoreVerificationPlan}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know to
+    /// ignore the request if it has already been completed. The server will
+    /// guarantee that for at least 60 minutes after the first request.
+    ///
+    /// For example, consider a situation where you make an initial request and
+    /// the request times out. If you make the request again with the same request
+    /// ID, the server can check if original operation with the same request ID
+    /// was received, and if so, will ignore the second request. This prevents
+    /// clients from accidentally creating duplicate commitments.
+    ///
+    /// The request ID must be a valid UUID with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    #[prost(string, tag = "2")]
+    pub request_id: ::prost::alloc::string::String,
+    /// Optional. If set to true, any RestoreVerificationPlanAssociations linked to
+    /// this RestoreVerificationPlan will also be deleted.
+    #[prost(bool, tag = "3")]
+    pub force: bool,
+}
+/// A `RestoreTemplateExecution` represents a single historical or active
+/// execution run.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RestoreTemplateExecution {
+    /// Identifier. Resource name of the execution.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. The workload resource type being restored.
+    /// The format is "{service_name}/{resource_kind}", for example,
+    /// "compute.googleapis.com/Instance".
+    #[prost(string, tag = "2")]
+    pub resource_type: ::prost::alloc::string::String,
+    /// Output only. Create time of the execution.
+    #[prost(message, optional, tag = "3")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Update time of the execution.
+    #[prost(message, optional, tag = "4")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The type of the execution.
+    #[prost(enumeration = "restore_template_execution::ExecutionType", tag = "5")]
+    pub r#type: i32,
+    /// Output only. The current active phase.
+    #[prost(enumeration = "restore_template_execution::ExecutionPhase", tag = "6")]
+    pub phase: i32,
+    /// Output only. State of the execution.
+    #[prost(enumeration = "restore_template_execution::ExecutionState", tag = "7")]
+    pub state: i32,
+    /// Output only. Info for the prepare phase.
+    #[prost(message, optional, tag = "8")]
+    pub prepare_phase_info: ::core::option::Option<PreparePhaseInfo>,
+    /// Output only. Info for the pre-restore phase.
+    #[prost(message, optional, tag = "9")]
+    pub pre_restore_phase_info: ::core::option::Option<PreRestorePhaseInfo>,
+    /// Output only. Info for the restore phase.
+    #[prost(message, optional, tag = "10")]
+    pub restore_phase_info: ::core::option::Option<RestorePhaseInfo>,
+    /// Output only. Info for the post-restore phase.
+    #[prost(message, optional, tag = "11")]
+    pub post_restore_phase_info: ::core::option::Option<PostRestorePhaseInfo>,
+    /// Output only. Info for the verification phase.
+    #[prost(message, optional, tag = "12")]
+    pub verification_phase_info: ::core::option::Option<VerificationPhaseInfo>,
+    /// Output only. Info for the cleanup phase.
+    #[prost(message, optional, tag = "13")]
+    pub cleanup_phase_info: ::core::option::Option<CleanupPhaseInfo>,
+}
+/// Nested message and enum types in `RestoreTemplateExecution`.
+pub mod restore_template_execution {
+    /// The type of execution.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum ExecutionType {
+        /// Execution type not specified.
+        Unspecified = 0,
+        /// Scheduled execution.
+        Scheduled = 1,
+        /// On-demand execution.
+        OnDemand = 2,
+    }
+    impl ExecutionType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "EXECUTION_TYPE_UNSPECIFIED",
+                Self::Scheduled => "SCHEDULED",
+                Self::OnDemand => "ON_DEMAND",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "EXECUTION_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "SCHEDULED" => Some(Self::Scheduled),
+                "ON_DEMAND" => Some(Self::OnDemand),
+                _ => None,
+            }
+        }
+    }
+    /// The phase of execution.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum ExecutionPhase {
+        /// Execution phase not specified.
+        Unspecified = 0,
+        /// Preparing for execution.
+        Preparing = 1,
+        /// Executing pre-restore action.
+        ExecutingPreRestoreAction = 2,
+        /// Restoring the resource.
+        Restoring = 3,
+        /// Executing post-restore action.
+        ExecutingPostRestoreAction = 4,
+        /// Verifying the restored resource.
+        Verifying = 5,
+        /// Cleaning up resources.
+        CleaningUp = 6,
+        /// Execution completed.
+        Completed = 7,
+    }
+    impl ExecutionPhase {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "EXECUTION_PHASE_UNSPECIFIED",
+                Self::Preparing => "PREPARING",
+                Self::ExecutingPreRestoreAction => "EXECUTING_PRE_RESTORE_ACTION",
+                Self::Restoring => "RESTORING",
+                Self::ExecutingPostRestoreAction => "EXECUTING_POST_RESTORE_ACTION",
+                Self::Verifying => "VERIFYING",
+                Self::CleaningUp => "CLEANING_UP",
+                Self::Completed => "COMPLETED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "EXECUTION_PHASE_UNSPECIFIED" => Some(Self::Unspecified),
+                "PREPARING" => Some(Self::Preparing),
+                "EXECUTING_PRE_RESTORE_ACTION" => Some(Self::ExecutingPreRestoreAction),
+                "RESTORING" => Some(Self::Restoring),
+                "EXECUTING_POST_RESTORE_ACTION" => Some(Self::ExecutingPostRestoreAction),
+                "VERIFYING" => Some(Self::Verifying),
+                "CLEANING_UP" => Some(Self::CleaningUp),
+                "COMPLETED" => Some(Self::Completed),
+                _ => None,
+            }
+        }
+    }
+    /// State of the execution.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum ExecutionState {
+        /// State not set.
+        Unspecified = 0,
+        /// Execution is running.
+        Running = 1,
+        /// Execution succeeded.
+        Succeeded = 2,
+        /// Execution failed.
+        Failed = 3,
+        /// Resources are being deleted (cleanup).
+        Deleting = 4,
+    }
+    impl ExecutionState {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "EXECUTION_STATE_UNSPECIFIED",
+                Self::Running => "RUNNING",
+                Self::Succeeded => "SUCCEEDED",
+                Self::Failed => "FAILED",
+                Self::Deleting => "DELETING",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "EXECUTION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "RUNNING" => Some(Self::Running),
+                "SUCCEEDED" => Some(Self::Succeeded),
+                "FAILED" => Some(Self::Failed),
+                "DELETING" => Some(Self::Deleting),
+                _ => None,
+            }
+        }
+    }
+}
+/// Info for Prepare phase execution.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PreparePhaseInfo {
+    /// Output only. The state of this phase.
+    #[prost(enumeration = "PhaseState", tag = "1")]
+    pub phase_state: i32,
+    /// Output only. Error details if the phase failed.
+    #[prost(message, optional, tag = "2")]
+    pub error: ::core::option::Option<super::super::super::rpc::Status>,
+    /// Output only. Start time of the phase.
+    #[prost(message, optional, tag = "3")]
+    pub start_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. End time of the phase.
+    #[prost(message, optional, tag = "4")]
+    pub end_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Snapshot of config used in this execution.
+    #[prost(message, optional, tag = "5")]
+    pub backup_selection_config: ::core::option::Option<BackupSelectionConfig>,
+    /// Output only. The source backup used for the restore.
+    /// The fully qualified URI of the backupdr backup.
+    #[prost(string, tag = "6")]
+    pub backup: ::prost::alloc::string::String,
+    /// Output only. Indicates whether the backup was explicitly passed in the
+    /// request.
+    #[prost(bool, tag = "7")]
+    pub is_backup_explicitly_passed: bool,
+    /// Output only. The restore verification plan association associated with the
+    /// execution.
+    #[prost(string, tag = "8")]
+    pub restore_verification_plan_association: ::prost::alloc::string::String,
+}
+/// Info for Pre-Restore phase execution.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PreRestorePhaseInfo {
+    /// Output only. The state of this phase.
+    #[prost(enumeration = "PhaseState", tag = "1")]
+    pub phase_state: i32,
+    /// Output only. Error details if the phase failed.
+    #[prost(message, optional, tag = "2")]
+    pub error: ::core::option::Option<super::super::super::rpc::Status>,
+    /// Output only. Start time of the phase.
+    #[prost(message, optional, tag = "3")]
+    pub start_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. End time of the phase.
+    #[prost(message, optional, tag = "4")]
+    pub end_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Snapshot of config that will be executed before restore
+    /// operation.
+    #[prost(message, optional, tag = "5")]
+    pub pre_restore_config: ::core::option::Option<PreRestoreConfig>,
+    /// The result of the pre-restore action.
+    #[prost(oneof = "pre_restore_phase_info::Result", tags = "6")]
+    pub result: ::core::option::Option<pre_restore_phase_info::Result>,
+}
+/// Nested message and enum types in `PreRestorePhaseInfo`.
+pub mod pre_restore_phase_info {
+    /// The result of the pre-restore action.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Result {
+        /// Output only. The fully qualified URI of the Cloud Run Execution triggered
+        /// for pre-restore actions.
+        #[prost(string, tag = "6")]
+        CloudRunExecution(::prost::alloc::string::String),
+    }
+}
+/// Info for Restore phase execution.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RestorePhaseInfo {
+    /// Output only. The state of this phase.
+    #[prost(enumeration = "PhaseState", tag = "1")]
+    pub phase_state: i32,
+    /// Output only. Error details if the phase failed.
+    #[prost(message, optional, tag = "2")]
+    pub error: ::core::option::Option<super::super::super::rpc::Status>,
+    /// Output only. Start time of the phase.
+    #[prost(message, optional, tag = "3")]
+    pub start_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. End time of the phase.
+    #[prost(message, optional, tag = "4")]
+    pub end_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Snapshot of environment config used during restore of this
+    /// RestoreTemplateExecution.
+    #[prost(message, optional, tag = "5")]
+    pub restore_properties: ::core::option::Option<::prost_types::Struct>,
+    /// Output only. The resource created or restored by this execution.
+    #[prost(string, tag = "7")]
+    pub restore_resource: ::prost::alloc::string::String,
+    /// Output only. Time taken to restore the resource.
+    #[prost(message, optional, tag = "8")]
+    pub restore_duration: ::core::option::Option<::prost_types::Duration>,
+}
+/// Info for Post-Restore phase execution.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PostRestorePhaseInfo {
+    /// Output only. The state of this phase.
+    #[prost(enumeration = "PhaseState", tag = "1")]
+    pub phase_state: i32,
+    /// Output only. Error details if the phase failed.
+    #[prost(message, optional, tag = "2")]
+    pub error: ::core::option::Option<super::super::super::rpc::Status>,
+    /// Output only. Start time of the phase.
+    #[prost(message, optional, tag = "3")]
+    pub start_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. End time of the phase.
+    #[prost(message, optional, tag = "4")]
+    pub end_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Snapshot of config that will be executed after successful
+    /// restore operation.
+    #[prost(message, optional, tag = "5")]
+    pub post_restore_config: ::core::option::Option<PostRestoreConfig>,
+    /// The result of the post-restore action.
+    #[prost(oneof = "post_restore_phase_info::Result", tags = "6")]
+    pub result: ::core::option::Option<post_restore_phase_info::Result>,
+}
+/// Nested message and enum types in `PostRestorePhaseInfo`.
+pub mod post_restore_phase_info {
+    /// The result of the post-restore action.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Result {
+        /// Output only. The fully qualified URI of the Cloud Run Execution triggered
+        /// for post-restore actions.
+        #[prost(string, tag = "6")]
+        CloudRunExecution(::prost::alloc::string::String),
+    }
+}
+/// Info for Verification phase execution.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VerificationPhaseInfo {
+    /// Output only. The state of this phase.
+    #[prost(enumeration = "PhaseState", tag = "1")]
+    pub phase_state: i32,
+    /// Output only. Error details if the phase failed.
+    #[prost(message, optional, tag = "2")]
+    pub error: ::core::option::Option<super::super::super::rpc::Status>,
+    /// Output only. Start time of the phase.
+    #[prost(message, optional, tag = "3")]
+    pub start_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. End time of the phase.
+    #[prost(message, optional, tag = "4")]
+    pub end_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Snapshot of config that will be executed after successful post
+    /// restore validation.
+    #[prost(message, optional, tag = "5")]
+    pub verification_config: ::core::option::Option<VerificationConfig>,
+    /// The result of the verification action.
+    #[prost(oneof = "verification_phase_info::Result", tags = "6")]
+    pub result: ::core::option::Option<verification_phase_info::Result>,
+}
+/// Nested message and enum types in `VerificationPhaseInfo`.
+pub mod verification_phase_info {
+    /// The result of the verification action.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Result {
+        /// Output only. The fully qualified URI of the Cloud Run Execution triggered
+        /// for verification.
+        #[prost(string, tag = "6")]
+        CloudRunExecution(::prost::alloc::string::String),
+    }
+}
+/// Info for Cleanup phase execution.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CleanupPhaseInfo {
+    /// Output only. The state of this phase.
+    #[prost(enumeration = "PhaseState", tag = "1")]
+    pub phase_state: i32,
+    /// Output only. Error details if the phase failed.
+    #[prost(message, optional, tag = "2")]
+    pub error: ::core::option::Option<super::super::super::rpc::Status>,
+    /// Output only. Start time of the phase.
+    #[prost(message, optional, tag = "3")]
+    pub start_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. End time of the phase.
+    #[prost(message, optional, tag = "4")]
+    pub end_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Time taken to perform the cleanup of restored resource.
+    #[prost(message, optional, tag = "5")]
+    pub cleanup_duration: ::core::option::Option<::prost_types::Duration>,
+    /// Output only. Snapshot of cleanup rule provided for this execution when
+    /// execution is successful.
+    #[prost(message, optional, tag = "6")]
+    pub success_cleanup_rule: ::core::option::Option<RestoreVerificationCleanupRule>,
+    /// Output only. Snapshot of cleanup rule provided for this execution when
+    /// execution is failed.
+    #[prost(message, optional, tag = "7")]
+    pub failure_cleanup_rule: ::core::option::Option<RestoreVerificationCleanupRule>,
+    /// Output only. The time when the resources will be cleaned up.
+    #[prost(message, optional, tag = "8")]
+    pub cleanup_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// Request message for getting a RestoreTemplateExecution instance.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetRestoreTemplateExecutionRequest {
+    /// Required. The name of the restore template execution to retrieve.
+    /// Format:
+    /// 'projects/{project_id}/locations/{location}/restoreTemplates/{restore_template_id}/executions/{execution_id}'
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Request message for triggering a restore cleanup.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TriggerRestoreCleanupRequest {
+    /// Required. Name of the restore template execution.
+    /// Format:
+    /// 'projects/{project_id}/locations/{location}/restoreTemplates/{restore_template_id}/executions/{execution_id}'
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know to
+    /// ignore the request if it has already been completed. The server will
+    /// guarantee that for at least 60 minutes after the first request.
+    ///
+    /// The request ID must be a valid UUID with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    #[prost(string, tag = "2")]
+    pub request_id: ::prost::alloc::string::String,
+}
+/// Request message for listing RestoreTemplateExecutions.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListRestoreTemplateExecutionsRequest {
+    /// Required. The project, location, and restore template for which to retrieve
+    /// executions information.
+    /// Format:
+    /// `projects/{project}/locations/{location}/restoreTemplates/{restore_template}`.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Requested page size.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A token identifying a page of results.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. Filtering results.
+    #[prost(string, tag = "4")]
+    pub filter: ::prost::alloc::string::String,
+    /// Optional. Hint for how to order the results.
+    #[prost(string, tag = "5")]
+    pub order_by: ::prost::alloc::string::String,
+}
+/// Response message for listing RestoreTemplateExecutions.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRestoreTemplateExecutionsResponse {
+    /// The list of RestoreTemplateExecution instances.
+    #[prost(message, repeated, tag = "1")]
+    pub restore_template_executions: ::prost::alloc::vec::Vec<RestoreTemplateExecution>,
+    /// A token identifying a page of results.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    /// Locations that could not be reached.
+    #[prost(string, repeated, tag = "3")]
+    pub unreachable: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// Represents the state of a specific phase (RUNNING, SUCCEEDED, FAILED, etc.).
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum PhaseState {
+    /// Phase state is not set.
+    Unspecified = 0,
+    /// This phase is pending execution.
+    Pending = 1,
+    /// The phase is actively executing.
+    Running = 2,
+    /// The phase completed successfully.
+    Succeeded = 3,
+    /// The phase encountered an error and failed.
+    Failed = 4,
+    /// The phase timed out.
+    TimedOut = 5,
+    /// The phase was skipped.
+    Skipped = 6,
+    /// The phase is waiting to be executed.
+    Waiting = 7,
+}
+impl PhaseState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "PHASE_STATE_UNSPECIFIED",
+            Self::Pending => "PENDING",
+            Self::Running => "RUNNING",
+            Self::Succeeded => "SUCCEEDED",
+            Self::Failed => "FAILED",
+            Self::TimedOut => "TIMED_OUT",
+            Self::Skipped => "SKIPPED",
+            Self::Waiting => "WAITING",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "PHASE_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "PENDING" => Some(Self::Pending),
+            "RUNNING" => Some(Self::Running),
+            "SUCCEEDED" => Some(Self::Succeeded),
+            "FAILED" => Some(Self::Failed),
+            "TIMED_OUT" => Some(Self::TimedOut),
+            "SKIPPED" => Some(Self::Skipped),
+            "WAITING" => Some(Self::Waiting),
+            _ => None,
+        }
+    }
+}
+/// A `RestoreTemplate` encapsulates DR readiness configurations for validating
+/// backups.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RestoreTemplate {
+    /// Identifier. The resource name of the RestoreTemplate.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. User-provided description of the restore template.
+    #[prost(string, tag = "2")]
+    pub description: ::prost::alloc::string::String,
+    /// Output only. The time when the restore template was created.
+    #[prost(message, optional, tag = "3")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The time when the restore template was last updated.
+    #[prost(message, optional, tag = "4")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Required. Immutable. The specific type of the workload being restored.
+    /// The format is "{service_name}/{resource_kind}", for example,
+    /// "compute.googleapis.com/Instance".
+    #[prost(string, tag = "5")]
+    pub resource_type: ::prost::alloc::string::String,
+    /// Optional. User-defined labels.
+    #[prost(map = "string, string", tag = "6")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    /// Required. Backup selection configuration.
+    #[prost(message, optional, tag = "7")]
+    pub backup_selection_config: ::core::option::Option<BackupSelectionConfig>,
+    /// Optional. Pre-restore configuration.
+    #[prost(message, optional, tag = "8")]
+    pub pre_restore_config: ::core::option::Option<PreRestoreConfig>,
+    /// Optional. Post-restore configuration.
+    #[prost(message, optional, tag = "9")]
+    pub post_restore_config: ::core::option::Option<PostRestoreConfig>,
+    /// Optional. Verification configuration.
+    #[prost(message, optional, tag = "10")]
+    pub verification_config: ::core::option::Option<VerificationConfig>,
+    /// Required. Defines target environments where the resource will be restored.
+    ///
+    /// The target resource name in `restore_properties` supports the
+    /// `{EXECUTION_ID}` token to dynamically generate unique resource names for
+    /// each execution. During restore execution, every occurrence of
+    /// `{EXECUTION_ID}` in the target resource name is replaced with the
+    /// 8-character `RestoreTemplateExecution` ID (for example,
+    /// `"restored-resource-{EXECUTION_ID}"` or
+    /// `"restored-{EXECUTION_ID}-resource"` resolves to
+    /// `"restored-resource-5d437b06"` or `"restored-5d437b06-resource"`).
+    #[prost(message, optional, tag = "11")]
+    pub restore_properties: ::core::option::Option<::prost_types::Struct>,
+    /// Output only. The state of the restore template.
+    #[prost(enumeration = "restore_template::State", tag = "12")]
+    pub state: i32,
+    /// Output only. Summary of the last execution.
+    #[prost(message, optional, tag = "13")]
+    pub execution_summary: ::core::option::Option<ExecutionSummary>,
+    /// Optional. Etag for concurrency control.
+    #[prost(string, tag = "14")]
+    pub etag: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `RestoreTemplate`.
+pub mod restore_template {
+    /// The state of the RestoreTemplate.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// State not specified.
+        Unspecified = 0,
+        /// The template is being created.
+        Creating = 1,
+        /// The template is active and ready to use.
+        Active = 2,
+        /// The template is being updated.
+        Updating = 3,
+        /// The template is being deleted.
+        Deleting = 4,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Creating => "CREATING",
+                Self::Active => "ACTIVE",
+                Self::Updating => "UPDATING",
+                Self::Deleting => "DELETING",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CREATING" => Some(Self::Creating),
+                "ACTIVE" => Some(Self::Active),
+                "UPDATING" => Some(Self::Updating),
+                "DELETING" => Some(Self::Deleting),
+                _ => None,
+            }
+        }
+    }
+}
+/// Summary of the last execution.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ExecutionSummary {
+    /// Output only. The resource name of the last execution.
+    /// Format:
+    /// `projects/{project}/locations/{location}/restoreTemplates/{restore_template}/executions/{execution}`
+    #[prost(string, tag = "1")]
+    pub last_execution: ::prost::alloc::string::String,
+    /// Output only. The state of the last execution.
+    #[prost(enumeration = "restore_template_execution::ExecutionState", tag = "2")]
+    pub last_execution_state: i32,
+}
+/// Request message for creating a RestoreTemplate instance.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateRestoreTemplateRequest {
+    /// Required. The restore template project and location in the format
+    /// 'projects/{project_id}/locations/{location}'.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. The ID of the restore template to create. The ID must be
+    /// unique for the specified project and location.
+    #[prost(string, tag = "2")]
+    pub restore_template_id: ::prost::alloc::string::String,
+    /// Required. A RestoreTemplate resource.
+    #[prost(message, optional, tag = "3")]
+    pub restore_template: ::core::option::Option<RestoreTemplate>,
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know to
+    /// ignore the request if it has already been completed.
+    ///
+    /// The request ID must be a valid UUID with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    #[prost(string, tag = "4")]
+    pub request_id: ::prost::alloc::string::String,
+}
+/// Request message for getting a RestoreTemplate instance.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetRestoreTemplateRequest {
+    /// Required. The name of the restore template to retrieve.
+    /// Format:
+    /// 'projects/{project_id}/locations/{location}/restoreTemplates/{restore_template_id}'
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Request message for updating a RestoreTemplate instance.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateRestoreTemplateRequest {
+    /// Optional. The list of fields to update.
+    /// Field mask is used to specify the fields to be overwritten in the
+    /// RestoreTemplate resource by the update.
+    /// The fields specified in the update_mask are relative to the resource, not
+    /// the full request. A field will be overwritten if it is in the mask.
+    #[prost(message, optional, tag = "1")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+    /// Required. The restore template to update.
+    #[prost(message, optional, tag = "2")]
+    pub restore_template: ::core::option::Option<RestoreTemplate>,
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know to
+    /// ignore the request if it has already been completed.
+    ///
+    /// The request ID must be a valid UUID with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    #[prost(string, tag = "3")]
+    pub request_id: ::prost::alloc::string::String,
+    /// Optional. Only validate the request, but do not perform mutations.
+    /// The default is 'false'.
+    #[prost(bool, tag = "4")]
+    pub validate_only: bool,
+}
+/// Request message for deleting a RestoreTemplate instance.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteRestoreTemplateRequest {
+    /// Required. The name of the restore template to delete.
+    /// Format:
+    /// 'projects/{project_id}/locations/{location}/restoreTemplates/{restore_template_id}'
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know to
+    /// ignore the request if it has already been completed.
+    ///
+    /// The request ID must be a valid UUID with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    #[prost(string, tag = "2")]
+    pub request_id: ::prost::alloc::string::String,
+    /// Optional. If set to true, any child RestoreTemplateExecutions will also be
+    /// deleted. If false and the RestoreTemplate has any child executions, the
+    /// request will fail.
+    #[prost(bool, tag = "3")]
+    pub force: bool,
+}
+/// Request message for running a RestoreTemplate.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RunRestoreTemplateRequest {
+    /// Required. The name of the restore template to run.
+    /// Format:
+    /// 'projects/{project_id}/locations/{location}/restoreTemplates/{restore_template_id}'
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. The resource name of the Backup to restore from.
+    /// If not specified, the latest backup matching the backup selection
+    /// configuration in the RestoreTemplate will be used.
+    /// Format:
+    /// 'projects/{project}/locations/{location}/backupVaults/{backup_vault}/dataSources/{data_source}/backups/{backup}'
+    #[prost(string, tag = "2")]
+    pub backup: ::prost::alloc::string::String,
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know to
+    /// ignore the request if it has already been completed.
+    ///
+    /// The request ID must be a valid UUID with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    #[prost(string, tag = "3")]
+    pub request_id: ::prost::alloc::string::String,
+}
+/// Response message for RunRestoreTemplate.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RunRestoreTemplateResponse {
+    /// Output only. The resource name of the initiated RestoreTemplateExecution.
+    /// Format:
+    /// `projects/{project}/locations/{location}/restoreTemplates/{restore_template}/executions/{execution}`
+    #[prost(string, tag = "1")]
+    pub restore_template_execution: ::prost::alloc::string::String,
+}
+/// Request message for listing RestoreTemplates.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListRestoreTemplatesRequest {
+    /// Required. The project and location from which to list the restore
+    /// templates.
+    /// Format: `projects/{project}/locations/{location}`.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The maximum number of items to return.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A page token, received from a previous `ListRestoreTemplates`
+    /// call.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. Field match expression used to filter the results.
+    #[prost(string, tag = "4")]
+    pub filter: ::prost::alloc::string::String,
+    /// Optional. Field by which to sort the results.
+    #[prost(string, tag = "5")]
+    pub order_by: ::prost::alloc::string::String,
+}
+/// Response message for listing RestoreTemplates.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRestoreTemplatesResponse {
+    /// The list of RestoreTemplates.
+    #[prost(message, repeated, tag = "1")]
+    pub restore_templates: ::prost::alloc::vec::Vec<RestoreTemplate>,
+    /// A token which may be sent as `page_token` in a subsequent
+    /// `ListRestoreTemplates` call.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    /// Locations that could not be reached.
+    #[prost(string, repeated, tag = "3")]
+    pub unreachable: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// A `RestoreVerificationPlanAssociation` binds a specific workload to a
+/// `RestoreVerificationPlan`.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RestoreVerificationPlanAssociation {
+    /// Output only. Identifier. The resource name of the
+    /// `RestoreVerificationPlanAssociation`.
+    ///
+    /// Format:
+    /// `projects/{project}/locations/{location}/restoreVerificationPlans/{restore_verification_plan}/associations/{association}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. The description of the `RestoreVerificationPlanAssociation`
+    /// resource.
+    #[prost(string, tag = "2")]
+    pub description: ::prost::alloc::string::String,
+    /// Output only. The time when the association was created.
+    #[prost(message, optional, tag = "3")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The time when the association was updated.
+    #[prost(message, optional, tag = "4")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The `State` for the `RestoreVerificationPlanAssociation`.
+    #[prost(enumeration = "restore_verification_plan_association::State", tag = "5")]
+    pub state: i32,
+    /// Output only. Results of the most recent automated restore initiation
+    /// and the next scheduled execution time.
+    #[prost(message, optional, tag = "6")]
+    pub trigger_summary: ::core::option::Option<TriggerSummary>,
+    /// Required. Immutable. The type of the Google Cloud resource (e.g.,
+    /// `compute.googleapis.com/Instance`, `sqladmin.googleapis.com/Instance`).
+    #[prost(string, tag = "7")]
+    pub resource_type: ::prost::alloc::string::String,
+    /// Optional. User-defined labels.
+    #[prost(map = "string, string", tag = "9")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    /// The specific association link.
+    #[prost(oneof = "restore_verification_plan_association::Association", tags = "8")]
+    pub association: ::core::option::Option<
+        restore_verification_plan_association::Association,
+    >,
+}
+/// Nested message and enum types in `RestoreVerificationPlanAssociation`.
+pub mod restore_verification_plan_association {
+    /// `State` enumerates the possible states for a
+    /// `RestoreVerificationPlanAssociation`.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// State not set.
+        Unspecified = 0,
+        /// The resource is being created.
+        Creating = 1,
+        /// The resource has been created and is fully usable.
+        Active = 2,
+        /// The resource is being deleted.
+        Deleting = 3,
+        /// The resource has been created but is not usable.
+        Inactive = 4,
+        /// The resource is being updated.
+        Updating = 5,
+        /// The resource is in an error state due to a configuration issue.
+        Error = 6,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Creating => "CREATING",
+                Self::Active => "ACTIVE",
+                Self::Deleting => "DELETING",
+                Self::Inactive => "INACTIVE",
+                Self::Updating => "UPDATING",
+                Self::Error => "ERROR",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CREATING" => Some(Self::Creating),
+                "ACTIVE" => Some(Self::Active),
+                "DELETING" => Some(Self::Deleting),
+                "INACTIVE" => Some(Self::Inactive),
+                "UPDATING" => Some(Self::Updating),
+                "ERROR" => Some(Self::Error),
+                _ => None,
+            }
+        }
+    }
+    /// The specific association link.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Association {
+        /// Required. Immutable. The canonical name of the RestoreTemplate to
+        /// trigger.
+        #[prost(string, tag = "8")]
+        RestoreTemplate(::prost::alloc::string::String),
+    }
+}
+/// `TriggerSummary` contains the results of the most recent automated restore
+/// initiation and the next scheduled execution time.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TriggerSummary {
+    /// Output only. The time of the most recent trigger initiation.
+    #[prost(message, optional, tag = "1")]
+    pub last_trigger_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The scheduled time of the next trigger initiation.
+    #[prost(message, optional, tag = "2")]
+    pub next_trigger_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The error status of the most recent failed trigger.
+    #[prost(message, optional, tag = "3")]
+    pub last_trigger_error: ::core::option::Option<super::super::super::rpc::Status>,
+    /// Output only. The resource name of the most recent initiated
+    /// RestoreTemplateExecution.
+    /// Format:
+    /// `projects/{project}/locations/{location}/restoreTemplates/{restore_template}/executions/{execution}`
+    #[prost(string, tag = "4")]
+    pub last_verification_execution: ::prost::alloc::string::String,
+}
+/// Request message for CreateRestoreVerificationPlanAssociation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateRestoreVerificationPlanAssociationRequest {
+    /// Required. The parent resource where this association will be created.
+    /// Format:
+    /// `projects/{project}/locations/{location}/restoreVerificationPlans/{restore_verification_plan}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. The ID to use for the association, which will become the final
+    /// component of the association's resource name.
+    ///
+    /// This value should be 1-63 characters, and valid characters are
+    /// /\[a-z0-9\_-\]/.
+    #[prost(string, tag = "2")]
+    pub restore_verification_plan_association_id: ::prost::alloc::string::String,
+    /// Required. The RestoreVerificationPlanAssociation resource to create.
+    #[prost(message, optional, tag = "3")]
+    pub restore_verification_plan_association: ::core::option::Option<
+        RestoreVerificationPlanAssociation,
+    >,
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know
+    /// that the server has already received the duplicate request and can avoid
+    /// responding with an error. The request ID must be a valid UUID with the
+    /// exception that zero UUID is not supported
+    /// (00000000-0000-0000-0000-000000000000).
+    #[prost(string, tag = "4")]
+    pub request_id: ::prost::alloc::string::String,
+}
+/// Request message for GetRestoreVerificationPlanAssociation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetRestoreVerificationPlanAssociationRequest {
+    /// Required. The resource name of the RestoreVerificationPlanAssociation to
+    /// retrieve.
+    /// Format:
+    /// `projects/{project}/locations/{location}/restoreVerificationPlans/{restore_verification_plan}/associations/{association}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Request message for ListRestoreVerificationPlanAssociations.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListRestoreVerificationPlanAssociationsRequest {
+    /// Required. The parent RestoreVerificationPlan name.
+    /// Format:
+    /// `projects/{project}/locations/{location}/restoreVerificationPlans/{restore_verification_plan}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The maximum number of associations to return. The service may
+    /// return fewer than this value.
+    /// If unspecified, at most 500 associations will be returned.
+    /// The maximum value is 1000; values above 1000 will be coerced to 1000.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A page token, received from a previous
+    /// `ListRestoreVerificationPlanAssociations` call.
+    /// Provide this to retrieve the subsequent page.
+    ///
+    /// When paginating, all other parameters provided to
+    /// `ListRestoreVerificationPlanAssociations` must match the call that provided
+    /// the page token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. Filtering results.
+    #[prost(string, tag = "4")]
+    pub filter: ::prost::alloc::string::String,
+    /// Optional. Hint for how to order the results.
+    #[prost(string, tag = "5")]
+    pub order_by: ::prost::alloc::string::String,
+}
+/// Response message for ListRestoreVerificationPlanAssociations.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRestoreVerificationPlanAssociationsResponse {
+    /// The list of RestoreVerificationPlanAssociations.
+    #[prost(message, repeated, tag = "1")]
+    pub restore_verification_plan_associations: ::prost::alloc::vec::Vec<
+        RestoreVerificationPlanAssociation,
+    >,
+    /// A token, which can be sent as `page_token` to retrieve the next page.
+    /// If this field is omitted, there are no subsequent pages.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    /// Unordered list. Locations that could not be reached.
+    #[prost(string, repeated, tag = "3")]
+    pub unreachable: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// Request message for DeleteRestoreVerificationPlanAssociation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteRestoreVerificationPlanAssociationRequest {
+    /// Required. The resource name of the RestoreVerificationPlanAssociation to
+    /// delete.
+    /// Format:
+    /// `projects/{project}/locations/{location}/restoreVerificationPlans/{restore_verification_plan}/associations/{association}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know
+    /// that the server has already received the duplicate request and can avoid
+    /// responding with an error. The request ID must be a valid UUID with the
+    /// exception that zero UUID is not supported
+    /// (00000000-0000-0000-0000-000000000000).
+    #[prost(string, tag = "2")]
+    pub request_id: ::prost::alloc::string::String,
+}
+/// Request message for TriggerRestoreVerification.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TriggerRestoreVerificationRequest {
+    /// Required. The resource name of the RestoreVerificationPlanAssociation to
+    /// trigger.
+    /// Format:
+    /// `projects/{project}/locations/{location}/restoreVerificationPlans/{restore_verification_plan}/associations/{association}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know
+    /// that the server has already received the duplicate request and can avoid
+    /// responding with an error. The request ID must be a valid UUID with the
+    /// exception that zero UUID is not supported
+    /// (00000000-0000-0000-0000-000000000000).
+    #[prost(string, tag = "2")]
+    pub request_id: ::prost::alloc::string::String,
+}
+/// Response message for TriggerRestoreVerification.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TriggerRestoreVerificationResponse {
+    /// Output only. The resource name of the initiated RestoreTemplateExecution.
+    /// Format:
+    /// `projects/{project}/locations/{location}/restoreTemplates/{restore_template}/executions/{execution}`
+    #[prost(string, tag = "1")]
+    pub restore_template_execution: ::prost::alloc::string::String,
 }
 /// Network configuration for ManagementServer instance.
 #[allow(clippy::all)]
@@ -7947,6 +9461,563 @@ pub mod backup_dr_client {
                     GrpcMethod::new(
                         "google.cloud.backupdr.v1.BackupDR",
                         "ListBindingMatchingResources",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Creates a new RestoreTemplate in a given project and location.
+        pub async fn create_restore_template(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateRestoreTemplateRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/CreateRestoreTemplate",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "CreateRestoreTemplate",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets details of a RestoreTemplate.
+        pub async fn get_restore_template(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetRestoreTemplateRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RestoreTemplate>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/GetRestoreTemplate",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "GetRestoreTemplate",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists RestoreTemplates in a given project and location.
+        pub async fn list_restore_templates(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListRestoreTemplatesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRestoreTemplatesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/ListRestoreTemplates",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "ListRestoreTemplates",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Updates the settings of a RestoreTemplate.
+        pub async fn update_restore_template(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateRestoreTemplateRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/UpdateRestoreTemplate",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "UpdateRestoreTemplate",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Deletes a RestoreTemplate.
+        pub async fn delete_restore_template(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteRestoreTemplateRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/DeleteRestoreTemplate",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "DeleteRestoreTemplate",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Runs a RestoreTemplate.
+        pub async fn run_restore_template(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RunRestoreTemplateRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/RunRestoreTemplate",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "RunRestoreTemplate",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets details of a RestoreTemplateExecution.
+        pub async fn get_restore_template_execution(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetRestoreTemplateExecutionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RestoreTemplateExecution>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/GetRestoreTemplateExecution",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "GetRestoreTemplateExecution",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists RestoreTemplateExecutions in a given project, location and restore
+        /// template.
+        pub async fn list_restore_template_executions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListRestoreTemplateExecutionsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRestoreTemplateExecutionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/ListRestoreTemplateExecutions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "ListRestoreTemplateExecutions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Triggers cleanup of restored resources created during execution.
+        pub async fn trigger_restore_cleanup(
+            &mut self,
+            request: impl tonic::IntoRequest<super::TriggerRestoreCleanupRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/TriggerRestoreCleanup",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "TriggerRestoreCleanup",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Creates a new RestoreVerificationPlan in a given project and location.
+        pub async fn create_restore_verification_plan(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateRestoreVerificationPlanRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/CreateRestoreVerificationPlan",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "CreateRestoreVerificationPlan",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Creates a new RestoreVerificationPlanAssociation in a given
+        /// RestoreVerificationPlan.
+        pub async fn create_restore_verification_plan_association(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::CreateRestoreVerificationPlanAssociationRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/CreateRestoreVerificationPlanAssociation",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "CreateRestoreVerificationPlanAssociation",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets details of a single RestoreVerificationPlanAssociation in a given
+        /// RestoreVerificationPlan.
+        pub async fn get_restore_verification_plan_association(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::GetRestoreVerificationPlanAssociationRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::RestoreVerificationPlanAssociation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/GetRestoreVerificationPlanAssociation",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "GetRestoreVerificationPlanAssociation",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists RestoreVerificationPlanAssociations in a given
+        /// RestoreVerificationPlan.
+        pub async fn list_restore_verification_plan_associations(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ListRestoreVerificationPlanAssociationsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRestoreVerificationPlanAssociationsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/ListRestoreVerificationPlanAssociations",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "ListRestoreVerificationPlanAssociations",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Deletes a single RestoreVerificationPlanAssociation in a given
+        /// RestoreVerificationPlan.
+        pub async fn delete_restore_verification_plan_association(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::DeleteRestoreVerificationPlanAssociationRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/DeleteRestoreVerificationPlanAssociation",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "DeleteRestoreVerificationPlanAssociation",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Triggers a new Restore Verification for the association in a given
+        /// RestoreVerificationPlan.
+        pub async fn trigger_restore_verification(
+            &mut self,
+            request: impl tonic::IntoRequest<super::TriggerRestoreVerificationRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/TriggerRestoreVerification",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "TriggerRestoreVerification",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets details of a single RestoreVerificationPlan. Returns the requested
+        /// RestoreVerificationPlan.
+        pub async fn get_restore_verification_plan(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetRestoreVerificationPlanRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RestoreVerificationPlan>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/GetRestoreVerificationPlan",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "GetRestoreVerificationPlan",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists RestoreVerificationPlans in a given project and location.
+        pub async fn list_restore_verification_plans(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListRestoreVerificationPlansRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRestoreVerificationPlansResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/ListRestoreVerificationPlans",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "ListRestoreVerificationPlans",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Deletes a single RestoreVerificationPlan. If the `force` flag is set to
+        /// `true`, any RestoreVerificationPlanAssociations linked to this
+        /// RestoreVerificationPlan will also be deleted.
+        pub async fn delete_restore_verification_plan(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteRestoreVerificationPlanRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.backupdr.v1.BackupDR/DeleteRestoreVerificationPlan",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.backupdr.v1.BackupDR",
+                        "DeleteRestoreVerificationPlan",
                     ),
                 );
             self.inner.unary(req, path, codec).await

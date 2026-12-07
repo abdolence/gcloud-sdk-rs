@@ -908,6 +908,261 @@ pub mod agent {
         RemoteDialogflowAgent(RemoteDialogflowAgent),
     }
 }
+/// Configurations for authentication with API key.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ApiKeyConfig {
+    /// Required. The parameter name or the header name of the API key.
+    /// E.g., If the API request is "<https://example.com/act?X-Api-Key=<API>
+    /// KEY>", "X-Api-Key" would be the parameter name.
+    #[prost(string, tag = "1")]
+    pub key_name: ::prost::alloc::string::String,
+    /// Required. The name of the SecretManager secret version resource storing the
+    /// API key. Format: `projects/{project}/secrets/{secret}/versions/{version}`
+    ///
+    /// Note: You should grant `roles/secretmanager.secretAccessor` role to the CES
+    /// service agent
+    /// `service-<PROJECT-NUMBER>@gcp-sa-ces.iam.gserviceaccount.com`.
+    #[prost(string, tag = "2")]
+    pub api_key_secret_version: ::prost::alloc::string::String,
+    /// Required. Key location in the request.
+    #[prost(enumeration = "api_key_config::RequestLocation", tag = "3")]
+    pub request_location: i32,
+}
+/// Nested message and enum types in `ApiKeyConfig`.
+pub mod api_key_config {
+    /// The location of the API key in the request.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum RequestLocation {
+        /// Unspecified. This value should not be used.
+        Unspecified = 0,
+        /// Represents the key in http header.
+        Header = 1,
+        /// Represents the key in query string.
+        QueryString = 2,
+    }
+    impl RequestLocation {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "REQUEST_LOCATION_UNSPECIFIED",
+                Self::Header => "HEADER",
+                Self::QueryString => "QUERY_STRING",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "REQUEST_LOCATION_UNSPECIFIED" => Some(Self::Unspecified),
+                "HEADER" => Some(Self::Header),
+                "QUERY_STRING" => Some(Self::QueryString),
+                _ => None,
+            }
+        }
+    }
+}
+/// Configurations for authentication with OAuth.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OAuthConfig {
+    /// Required. OAuth grant types.
+    #[prost(enumeration = "o_auth_config::OauthGrantType", tag = "1")]
+    pub oauth_grant_type: i32,
+    /// Required. The client ID from the OAuth provider.
+    #[prost(string, tag = "2")]
+    pub client_id: ::prost::alloc::string::String,
+    /// Required. The name of the SecretManager secret version resource storing the
+    /// client secret.
+    /// Format: `projects/{project}/secrets/{secret}/versions/{version}`
+    ///
+    /// Note: You should grant `roles/secretmanager.secretAccessor` role to the CES
+    /// service agent
+    /// `service-<PROJECT-NUMBER>@gcp-sa-ces.iam.gserviceaccount.com`.
+    #[prost(string, tag = "3")]
+    pub client_secret_version: ::prost::alloc::string::String,
+    /// Required. The token endpoint in the OAuth provider to exchange for an
+    /// access token.
+    #[prost(string, tag = "4")]
+    pub token_endpoint: ::prost::alloc::string::String,
+    /// Optional. The OAuth scopes to grant.
+    #[prost(string, repeated, tag = "5")]
+    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// Nested message and enum types in `OAuthConfig`.
+pub mod o_auth_config {
+    /// OAuth grant types. Only [client credential
+    /// grant](<https://oauth.net/2/grant-types/client-credentials>) is supported.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum OauthGrantType {
+        /// Unspecified. Defaults to CLIENT_CREDENTIAL.
+        Unspecified = 0,
+        /// Represents the [client credential
+        /// flow](<https://oauth.net/2/grant-types/client-credentials>).
+        ClientCredential = 1,
+    }
+    impl OauthGrantType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "OAUTH_GRANT_TYPE_UNSPECIFIED",
+                Self::ClientCredential => "CLIENT_CREDENTIAL",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "OAUTH_GRANT_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CLIENT_CREDENTIAL" => Some(Self::ClientCredential),
+                _ => None,
+            }
+        }
+    }
+}
+/// Configurations for authentication with [ID
+/// token](<https://cloud.google.com/docs/authentication/token-types#id>) generated
+/// from service agent.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ServiceAgentIdTokenAuthConfig {}
+/// Configurations for authentication using a custom service account.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ServiceAccountAuthConfig {
+    /// Required. The email address of the service account used for authentication.
+    /// CES uses this service account to exchange an access token and the access
+    /// token is then sent in the `Authorization` header of the request.
+    ///
+    /// The service account must have the
+    /// `roles/iam.serviceAccountTokenCreator` role granted to the
+    /// CES service agent
+    /// `service-<PROJECT-NUMBER>@gcp-sa-ces.iam.gserviceaccount.com`.
+    #[prost(string, tag = "1")]
+    pub service_account: ::prost::alloc::string::String,
+    /// Optional. The OAuth scopes to grant. If not specified, the default scope
+    /// `<https://www.googleapis.com/auth/cloud-platform`> is used.
+    #[prost(string, repeated, tag = "2")]
+    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// Configurations for authentication with a bearer token.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BearerTokenConfig {
+    /// Required. The bearer token.
+    /// Must be in the format `$context.variables.<name_of_variable>`.
+    #[prost(string, tag = "1")]
+    pub token: ::prost::alloc::string::String,
+}
+/// End-user authentication configuration used for Connection calls.
+/// The field values must be the names of context variables in the format
+/// `$context.variables.<name_of_variable>`.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EndUserAuthConfig {
+    /// The auth configuration.
+    #[prost(oneof = "end_user_auth_config::AuthConfig", tags = "2, 3")]
+    pub auth_config: ::core::option::Option<end_user_auth_config::AuthConfig>,
+}
+/// Nested message and enum types in `EndUserAuthConfig`.
+pub mod end_user_auth_config {
+    /// Oauth 2.0 Authorization Code authentication configuration.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct Oauth2AuthCodeConfig {
+        /// Required. Oauth token parameter name to pass through.
+        /// Must be in the format `$context.variables.<name_of_variable>`.
+        #[prost(string, tag = "1")]
+        pub oauth_token: ::prost::alloc::string::String,
+    }
+    /// JWT Profile Oauth 2.0 Authorization Grant authentication configuration.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct Oauth2JwtBearerConfig {
+        /// Required. Issuer parameter name to pass through.
+        /// Must be in the format `$context.variables.<name_of_variable>`.
+        #[prost(string, tag = "1")]
+        pub issuer: ::prost::alloc::string::String,
+        /// Required. Subject parameter name to pass through.
+        /// Must be in the format `$context.variables.<name_of_variable>`.
+        #[prost(string, tag = "2")]
+        pub subject: ::prost::alloc::string::String,
+        /// Required. Client parameter name to pass through.
+        /// Must be in the format `$context.variables.<name_of_variable>`.
+        #[prost(string, tag = "3")]
+        pub client_key: ::prost::alloc::string::String,
+    }
+    /// The auth configuration.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum AuthConfig {
+        /// Oauth 2.0 Authorization Code authentication.
+        #[prost(message, tag = "2")]
+        Oauth2AuthCodeConfig(Oauth2AuthCodeConfig),
+        /// JWT Profile Oauth 2.0 Authorization Grant authentication.
+        #[prost(message, tag = "3")]
+        Oauth2JwtBearerConfig(Oauth2JwtBearerConfig),
+    }
+}
+/// Authentication information required for API calls.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ApiAuthentication {
+    /// The auth configuration.
+    #[prost(oneof = "api_authentication::AuthConfig", tags = "1, 2, 3, 4, 5")]
+    pub auth_config: ::core::option::Option<api_authentication::AuthConfig>,
+}
+/// Nested message and enum types in `ApiAuthentication`.
+pub mod api_authentication {
+    /// The auth configuration.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum AuthConfig {
+        /// Optional. Config for API key auth.
+        #[prost(message, tag = "1")]
+        ApiKeyConfig(super::ApiKeyConfig),
+        /// Optional. Config for OAuth.
+        #[prost(message, tag = "2")]
+        OauthConfig(super::OAuthConfig),
+        /// Optional. Config for ID token auth generated from CES service agent.
+        #[prost(message, tag = "3")]
+        ServiceAgentIdTokenAuthConfig(super::ServiceAgentIdTokenAuthConfig),
+        /// Optional. Config for service account authentication.
+        #[prost(message, tag = "4")]
+        ServiceAccountAuthConfig(super::ServiceAccountAuthConfig),
+        /// Optional. Config for bearer token auth.
+        #[prost(message, tag = "5")]
+        BearerTokenConfig(super::BearerTokenConfig),
+    }
+}
 /// AgentCard conveys key information about a remote agent.
 /// It is a trimmed version of the AgentCard defined in the A2A protocol
 /// <https://a2a-protocol.org/dev/specification/#441-agentcard>
@@ -999,6 +1254,29 @@ pub struct RemoteAgentTool {
     /// Required. The agent card of the remote agent that this tool invokes.
     #[prost(message, optional, tag = "3")]
     pub agent_card: ::core::option::Option<AgentCard>,
+    /// Optional. Authentication configuration for calling the remote agent.
+    #[prost(message, optional, tag = "4")]
+    pub api_authentication: ::core::option::Option<ApiAuthentication>,
+    /// Optional. When enabled, the interaction between the CXAS app and the remote
+    /// agent will share the same context. If the remote agent returns a
+    /// context_id, it will be persisted for the entirety of the session for this
+    /// remote agent tool.
+    #[prost(bool, tag = "5")]
+    pub stateful_agent: bool,
+    /// Optional. Mapping of input variable names of remote agent to GECX variable
+    /// names.
+    #[prost(map = "string, string", tag = "6")]
+    pub input_variable_mapping: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    /// Optional. Mapping of output variable names of remote agent to GECX variable
+    /// names.
+    #[prost(map = "string, string", tag = "7")]
+    pub output_variable_mapping: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
 }
 /// Settings to describe the BigQuery export behaviors for the app.
 #[allow(clippy::all)]
@@ -2919,261 +3197,6 @@ pub struct ClientFunction {
     #[prost(message, optional, tag = "4")]
     pub response: ::core::option::Option<Schema>,
 }
-/// Configurations for authentication with API key.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ApiKeyConfig {
-    /// Required. The parameter name or the header name of the API key.
-    /// E.g., If the API request is "<https://example.com/act?X-Api-Key=<API>
-    /// KEY>", "X-Api-Key" would be the parameter name.
-    #[prost(string, tag = "1")]
-    pub key_name: ::prost::alloc::string::String,
-    /// Required. The name of the SecretManager secret version resource storing the
-    /// API key. Format: `projects/{project}/secrets/{secret}/versions/{version}`
-    ///
-    /// Note: You should grant `roles/secretmanager.secretAccessor` role to the CES
-    /// service agent
-    /// `service-<PROJECT-NUMBER>@gcp-sa-ces.iam.gserviceaccount.com`.
-    #[prost(string, tag = "2")]
-    pub api_key_secret_version: ::prost::alloc::string::String,
-    /// Required. Key location in the request.
-    #[prost(enumeration = "api_key_config::RequestLocation", tag = "3")]
-    pub request_location: i32,
-}
-/// Nested message and enum types in `ApiKeyConfig`.
-pub mod api_key_config {
-    /// The location of the API key in the request.
-    #[allow(clippy::all)]
-    #[derive(
-        Clone,
-        Copy,
-        Debug,
-        PartialEq,
-        Eq,
-        Hash,
-        PartialOrd,
-        Ord,
-        ::prost::Enumeration
-    )]
-    #[repr(i32)]
-    pub enum RequestLocation {
-        /// Unspecified. This value should not be used.
-        Unspecified = 0,
-        /// Represents the key in http header.
-        Header = 1,
-        /// Represents the key in query string.
-        QueryString = 2,
-    }
-    impl RequestLocation {
-        /// String value of the enum field names used in the ProtoBuf definition.
-        ///
-        /// The values are not transformed in any way and thus are considered stable
-        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-        pub fn as_str_name(&self) -> &'static str {
-            match self {
-                Self::Unspecified => "REQUEST_LOCATION_UNSPECIFIED",
-                Self::Header => "HEADER",
-                Self::QueryString => "QUERY_STRING",
-            }
-        }
-        /// Creates an enum from field names used in the ProtoBuf definition.
-        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-            match value {
-                "REQUEST_LOCATION_UNSPECIFIED" => Some(Self::Unspecified),
-                "HEADER" => Some(Self::Header),
-                "QUERY_STRING" => Some(Self::QueryString),
-                _ => None,
-            }
-        }
-    }
-}
-/// Configurations for authentication with OAuth.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct OAuthConfig {
-    /// Required. OAuth grant types.
-    #[prost(enumeration = "o_auth_config::OauthGrantType", tag = "1")]
-    pub oauth_grant_type: i32,
-    /// Required. The client ID from the OAuth provider.
-    #[prost(string, tag = "2")]
-    pub client_id: ::prost::alloc::string::String,
-    /// Required. The name of the SecretManager secret version resource storing the
-    /// client secret.
-    /// Format: `projects/{project}/secrets/{secret}/versions/{version}`
-    ///
-    /// Note: You should grant `roles/secretmanager.secretAccessor` role to the CES
-    /// service agent
-    /// `service-<PROJECT-NUMBER>@gcp-sa-ces.iam.gserviceaccount.com`.
-    #[prost(string, tag = "3")]
-    pub client_secret_version: ::prost::alloc::string::String,
-    /// Required. The token endpoint in the OAuth provider to exchange for an
-    /// access token.
-    #[prost(string, tag = "4")]
-    pub token_endpoint: ::prost::alloc::string::String,
-    /// Optional. The OAuth scopes to grant.
-    #[prost(string, repeated, tag = "5")]
-    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-}
-/// Nested message and enum types in `OAuthConfig`.
-pub mod o_auth_config {
-    /// OAuth grant types. Only [client credential
-    /// grant](<https://oauth.net/2/grant-types/client-credentials>) is supported.
-    #[allow(clippy::all)]
-    #[derive(
-        Clone,
-        Copy,
-        Debug,
-        PartialEq,
-        Eq,
-        Hash,
-        PartialOrd,
-        Ord,
-        ::prost::Enumeration
-    )]
-    #[repr(i32)]
-    pub enum OauthGrantType {
-        /// Unspecified. Defaults to CLIENT_CREDENTIAL.
-        Unspecified = 0,
-        /// Represents the [client credential
-        /// flow](<https://oauth.net/2/grant-types/client-credentials>).
-        ClientCredential = 1,
-    }
-    impl OauthGrantType {
-        /// String value of the enum field names used in the ProtoBuf definition.
-        ///
-        /// The values are not transformed in any way and thus are considered stable
-        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-        pub fn as_str_name(&self) -> &'static str {
-            match self {
-                Self::Unspecified => "OAUTH_GRANT_TYPE_UNSPECIFIED",
-                Self::ClientCredential => "CLIENT_CREDENTIAL",
-            }
-        }
-        /// Creates an enum from field names used in the ProtoBuf definition.
-        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-            match value {
-                "OAUTH_GRANT_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
-                "CLIENT_CREDENTIAL" => Some(Self::ClientCredential),
-                _ => None,
-            }
-        }
-    }
-}
-/// Configurations for authentication with [ID
-/// token](<https://cloud.google.com/docs/authentication/token-types#id>) generated
-/// from service agent.
-#[allow(clippy::all)]
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ServiceAgentIdTokenAuthConfig {}
-/// Configurations for authentication using a custom service account.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ServiceAccountAuthConfig {
-    /// Required. The email address of the service account used for authentication.
-    /// CES uses this service account to exchange an access token and the access
-    /// token is then sent in the `Authorization` header of the request.
-    ///
-    /// The service account must have the
-    /// `roles/iam.serviceAccountTokenCreator` role granted to the
-    /// CES service agent
-    /// `service-<PROJECT-NUMBER>@gcp-sa-ces.iam.gserviceaccount.com`.
-    #[prost(string, tag = "1")]
-    pub service_account: ::prost::alloc::string::String,
-    /// Optional. The OAuth scopes to grant. If not specified, the default scope
-    /// `<https://www.googleapis.com/auth/cloud-platform`> is used.
-    #[prost(string, repeated, tag = "2")]
-    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-}
-/// Configurations for authentication with a bearer token.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct BearerTokenConfig {
-    /// Required. The bearer token.
-    /// Must be in the format `$context.variables.<name_of_variable>`.
-    #[prost(string, tag = "1")]
-    pub token: ::prost::alloc::string::String,
-}
-/// End-user authentication configuration used for Connection calls.
-/// The field values must be the names of context variables in the format
-/// `$context.variables.<name_of_variable>`.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct EndUserAuthConfig {
-    /// The auth configuration.
-    #[prost(oneof = "end_user_auth_config::AuthConfig", tags = "2, 3")]
-    pub auth_config: ::core::option::Option<end_user_auth_config::AuthConfig>,
-}
-/// Nested message and enum types in `EndUserAuthConfig`.
-pub mod end_user_auth_config {
-    /// Oauth 2.0 Authorization Code authentication configuration.
-    #[allow(clippy::all)]
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-    pub struct Oauth2AuthCodeConfig {
-        /// Required. Oauth token parameter name to pass through.
-        /// Must be in the format `$context.variables.<name_of_variable>`.
-        #[prost(string, tag = "1")]
-        pub oauth_token: ::prost::alloc::string::String,
-    }
-    /// JWT Profile Oauth 2.0 Authorization Grant authentication configuration.
-    #[allow(clippy::all)]
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-    pub struct Oauth2JwtBearerConfig {
-        /// Required. Issuer parameter name to pass through.
-        /// Must be in the format `$context.variables.<name_of_variable>`.
-        #[prost(string, tag = "1")]
-        pub issuer: ::prost::alloc::string::String,
-        /// Required. Subject parameter name to pass through.
-        /// Must be in the format `$context.variables.<name_of_variable>`.
-        #[prost(string, tag = "2")]
-        pub subject: ::prost::alloc::string::String,
-        /// Required. Client parameter name to pass through.
-        /// Must be in the format `$context.variables.<name_of_variable>`.
-        #[prost(string, tag = "3")]
-        pub client_key: ::prost::alloc::string::String,
-    }
-    /// The auth configuration.
-    #[allow(clippy::all)]
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
-    pub enum AuthConfig {
-        /// Oauth 2.0 Authorization Code authentication.
-        #[prost(message, tag = "2")]
-        Oauth2AuthCodeConfig(Oauth2AuthCodeConfig),
-        /// JWT Profile Oauth 2.0 Authorization Grant authentication.
-        #[prost(message, tag = "3")]
-        Oauth2JwtBearerConfig(Oauth2JwtBearerConfig),
-    }
-}
-/// Authentication information required for API calls.
-#[allow(clippy::all)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ApiAuthentication {
-    /// The auth configuration.
-    #[prost(oneof = "api_authentication::AuthConfig", tags = "1, 2, 3, 4, 5")]
-    pub auth_config: ::core::option::Option<api_authentication::AuthConfig>,
-}
-/// Nested message and enum types in `ApiAuthentication`.
-pub mod api_authentication {
-    /// The auth configuration.
-    #[allow(clippy::all)]
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
-    pub enum AuthConfig {
-        /// Optional. Config for API key auth.
-        #[prost(message, tag = "1")]
-        ApiKeyConfig(super::ApiKeyConfig),
-        /// Optional. Config for OAuth.
-        #[prost(message, tag = "2")]
-        OauthConfig(super::OAuthConfig),
-        /// Optional. Config for ID token auth generated from CES service agent.
-        #[prost(message, tag = "3")]
-        ServiceAgentIdTokenAuthConfig(super::ServiceAgentIdTokenAuthConfig),
-        /// Optional. Config for service account authentication.
-        #[prost(message, tag = "4")]
-        ServiceAccountAuthConfig(super::ServiceAccountAuthConfig),
-        /// Optional. Config for bearer token auth.
-        #[prost(message, tag = "5")]
-        BearerTokenConfig(super::BearerTokenConfig),
-    }
-}
 /// Configuration of an Action for the tool to use.
 /// Note: This can be either an Action or an Operation. See
 /// <https://cloud.google.com/integration-connectors/docs/entities-operation-action>
@@ -4943,12 +4966,7 @@ pub struct Conversation {
     #[prost(enumeration = "conversation::Source", tag = "9")]
     pub source: i32,
     /// Output only. The input types of the conversation.
-    #[prost(
-        enumeration = "conversation::InputType",
-        repeated,
-        packed = "false",
-        tag = "10"
-    )]
+    #[prost(enumeration = "conversation::InputType", repeated, tag = "10")]
     pub input_types: ::prost::alloc::vec::Vec<i32>,
     /// Output only. The agent that initially handles the conversation. If not
     /// specified, the conversation is handled by the root agent. Format:
@@ -6029,7 +6047,7 @@ pub struct ListConversationsRequest {
     pub source: i32,
     /// Optional. Indicate the sources of the conversations. If not set, all
     /// available sources will be applied by default.
-    #[prost(enumeration = "conversation::Source", repeated, packed = "false", tag = "6")]
+    #[prost(enumeration = "conversation::Source", repeated, tag = "6")]
     pub sources: ::prost::alloc::vec::Vec<i32>,
 }
 /// Response message for
