@@ -11,6 +11,7 @@ use std::{collections::HashSet, fmt};
 const KEPT_PRERELEASE_VERSIONS: &[&str] = &[
     "google.ai.generativelanguage.v1beta",
     "google.cloud.aiplatform.v1beta1",
+    "google.cloud.saasplatform.saasservicemgmt.v1beta1",
     "google.cloud.texttospeech.v1beta1",
 ];
 
