@@ -59,7 +59,7 @@ New features:
 `id-token-verify` now needs one of `jwt-aws-lc-rs`, `jwt-rust-crypto` or `jwt-custom-provider`, otherwise the build fails.
 
 ### Behaviour changes
-- The middleware sends every header the credentials produce, not only `authorization`, so the quota project reaches the server as `x-goog-user-project`.
+- The middleware sends every header the credentials produce, so the quota project reaches the server as `x-goog-user-project`. In 0.32 `authorization` was the only credentials header it sent.
 - Tokens are refreshed before they expire, and failed token requests are retried.
 - Service account keys sign a JWT that is used as the access token directly, without the exchange at `token_uri`.
 - `GoogleEnvironment::detect_google_project_id` takes the first project ID it finds:
