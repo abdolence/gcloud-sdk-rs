@@ -360,6 +360,7 @@ impl CredentialsProvider for IdTokenHeaders {
 mod tests {
     use super::*;
     use crate::error::{ErrorKind, IdTokenUnsupportedCredentials};
+    use crate::test_support::install_crypto_provider;
     use google_cloud_auth::credentials::idtoken::IDTokenCredentialsProvider;
     use serde_json::json;
     use std::sync::Mutex;
@@ -536,13 +537,6 @@ mod tests {
             &IdTokenAudience::new(AUDIENCE),
         )
         .unwrap();
-    }
-
-    /// Installs the rustls provider the README tells applications to install when the
-    /// `auth-default-crypto` feature is off.
-    fn install_crypto_provider() {
-        #[cfg(not(feature = "auth-default-crypto"))]
-        let _ = rustls::crypto::ring::default_provider().install_default();
     }
 
     fn service_account_key() -> serde_json::Value {

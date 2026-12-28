@@ -2,6 +2,22 @@
 
 Breaking changes between minor versions, newest first.
 
+## From 0.34 to 0.35
+0.35 is a breaking release. `tls-roots` uses rustls instead of native-tls, so gcloud-sdk no longer depends on OpenSSL.
+
+### Behaviour changes
+- The HTTPS requests of gcloud-sdk and `google-cloud-auth` use rustls, as the gRPC connections already did. The roots still come from the system, private CAs included.
+- rustls accepts TLS 1.2 and 1.3 only, and rejects server certificates without a subject alternative name.
+- On Linux, building an HTTP client fails when the system has no CA certificates.
+- With `tls-roots` and neither `auth-default-crypto` nor `tls-webpki-roots`, building an HTTP client panics unless a rustls `CryptoProvider` is installed.
+  Install one before the first call of the library, see [crypto providers](README.md#crypto-providers).
+
+### Dependency changes
+- Cargo unifies features across a build. An application that got the native-tls backend of its own `reqwest` clients through gcloud-sdk now gets rustls,
+  and native-tls methods such as `tls_backend_native` or `Identity::from_pkcs12_der` no longer compile.
+- To keep native-tls for the HTTPS requests, enable it in the application: `reqwest = { version = "0.13", features = ["native-tls"] }`.
+  The gRPC connections use rustls either way.
+
 ## From 0.33 to 0.34
 0.34 is a breaking release. gcloud-sdk moves from jiff 0.2 to jiff 1.0, and `jiff::Timestamp` is part of its public API.
 

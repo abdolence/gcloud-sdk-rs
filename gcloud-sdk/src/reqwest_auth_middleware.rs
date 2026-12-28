@@ -43,7 +43,7 @@ impl Middleware for GoogleAuthReqwestMiddleware {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_support::StubCredentials;
+    use crate::test_support::{install_crypto_provider, StubCredentials};
     use google_cloud_auth::credentials::Credentials;
     use reqwest::header::{HeaderMap, HeaderValue};
     use std::sync::Mutex;
@@ -72,6 +72,7 @@ mod tests {
 
     #[tokio::test]
     async fn every_credentials_header_is_forwarded_and_authorization_is_sensitive() {
+        install_crypto_provider();
         let mut credentials_headers = HeaderMap::new();
         credentials_headers.insert(
             reqwest::header::AUTHORIZATION,

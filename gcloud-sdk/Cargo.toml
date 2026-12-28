@@ -17,7 +17,7 @@ doctest = false
 
 [features]
 default = ["tls-roots", "jwt-aws-lc-rs", "auth-default-crypto"]
-tls-roots = ["reqwest/native-tls", "tonic/tls-native-roots"]
+tls-roots = ["reqwest/rustls-no-provider", "tonic/tls-native-roots"]
 tls-webpki-roots = ["tonic/tls-webpki-roots", "reqwest/rustls"]
 # google-cloud-auth's default rustls crypto provider and ID token backend (aws-lc-rs).
 # Without it, the application installs a rustls `CryptoProvider` before building credentials.
