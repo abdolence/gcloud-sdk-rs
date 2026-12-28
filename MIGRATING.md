@@ -6,17 +6,28 @@ Breaking changes between minor versions, newest first.
 0.35 is a breaking release. `tls-roots` uses rustls instead of native-tls, so gcloud-sdk no longer depends on OpenSSL.
 
 ### Behaviour changes
-- The HTTPS requests of gcloud-sdk and `google-cloud-auth` use rustls, as the gRPC connections already did. The roots still come from the system, private CAs included.
-- rustls accepts TLS 1.2 and 1.3 only, and rejects server certificates without a subject alternative name.
-- On Linux, building an HTTP client fails when the system has no CA certificates.
-- With `tls-roots` and neither `auth-default-crypto` nor `tls-webpki-roots`, building an HTTP client panics unless a rustls `CryptoProvider` is installed.
-  Install one before the first call of the library, see [crypto providers](README.md#crypto-providers).
+- The HTTPS requests of gcloud-sdk and `google-cloud-auth` use rustls, as the gRPC connections already did. The roots still come from the system,
+  so a private CA in the system store keeps working.
+- On Linux, `SSL_CERT_FILE` and `SSL_CERT_DIR` replace the system roots for the HTTPS requests, as they already did for gRPC.
+  If they name only a private CA, point them at a bundle that holds the public roots too.
+- Server certificates without a subject alternative name are rejected. Reissue such a certificate, for example the one of a TLS-inspecting proxy.
+- On Linux without CA certificates, HTTP clients cannot be built: `IdTokenVerifier::new` returns an error, `detect_google_project_id` returns `None`
+  where it would ask the metadata server, and the metadata client of `google-cloud-auth` panics.
+  Install `ca-certificates` or set `SSL_CERT_FILE`. `tls-webpki-roots` does not help.
+- With `tls-roots` and neither `auth-default-crypto` nor `tls-webpki-roots`, install a rustls `CryptoProvider` before the first call of the library,
+  see [crypto providers](README.md#crypto-providers). A single provider feature of `rustls` was enough in 0.34, now the provider has to be installed.
+  Without it, `IdTokenVerifier::new` panics, and so do `detect_google_project_id` where it asks the metadata server
+  and `GoogleAuthHeaders::from_adc` with metadata server credentials.
+  With user credentials the refresh task panics and calls return `token refresh task terminated`.
+  `GoogleApi::from_function` still works with such a feature, since opening the channel installs its provider.
 
 ### Dependency changes
 - Cargo unifies features across a build. An application that got the native-tls backend of its own `reqwest` clients through gcloud-sdk now gets rustls,
   and native-tls methods such as `tls_backend_native` or `Identity::from_pkcs12_der` no longer compile.
-- To keep native-tls for the HTTPS requests, enable it in the application: `reqwest = { version = "0.13", features = ["native-tls"] }`.
-  The gRPC connections use rustls either way.
+  To keep native-tls, enable it in the application, which also brings the HTTPS requests of gcloud-sdk back to it:
+  `reqwest = { version = "0.13", default-features = false, features = ["native-tls"] }`.
+  `default-features = false` keeps reqwest from adding rustls with aws-lc-rs. The gRPC connections use rustls either way,
+  and the `http3` feature of reqwest makes rustls the default again.
 
 ## From 0.33 to 0.34
 0.34 is a breaking release. gcloud-sdk moves from jiff 0.2 to jiff 1.0, and `jiff::Timestamp` is part of its public API.

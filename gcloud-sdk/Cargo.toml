@@ -1,6 +1,6 @@
 [package]
 name = "gcloud-sdk"
-version = "0.34.2"
+version = "0.35.0"
 authors = ["Abdulla Abdurakhmanov <me@abdolence.dev>"]
 edition = "2021"
 license = "MIT OR Apache-2.0"
@@ -20,7 +20,7 @@ default = ["tls-roots", "jwt-aws-lc-rs", "auth-default-crypto"]
 tls-roots = ["reqwest/rustls-no-provider", "tonic/tls-native-roots"]
 tls-webpki-roots = ["tonic/tls-webpki-roots", "reqwest/rustls"]
 # google-cloud-auth's default rustls crypto provider and ID token backend (aws-lc-rs).
-# Without it, the application installs a rustls `CryptoProvider` before building credentials.
+# Without it, the application installs a rustls `CryptoProvider` before the first call of the library.
 auth-default-crypto = ["google-cloud-auth/default-rustls-provider", "google-cloud-auth/default-idtoken-backend"]
 # The crypto provider `id-token-verify` checks signatures with. It needs one of these three.
 jwt-aws-lc-rs = ["jsonwebtoken?/aws_lc_rs"]

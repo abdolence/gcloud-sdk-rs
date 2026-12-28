@@ -14,7 +14,7 @@ The library provides:
   [google-cloud-auth](https://crates.io/crates/google-cloud-auth) crate;
 - [service-to-service authentication](#service-to-service-authentication) with Google ID tokens: minting them for Cloud Run and IAP,
   a reqwest middleware, and an axum/tower layer that verifies them;
-- `tls-roots` (system roots) and `tls-webpki-roots` (webpki roots) options for the connections, both on rustls.
+- `tls-roots` (system roots) and `tls-webpki-roots` (webpki roots for gRPC, system roots for HTTPS requests) options for the connections, both on rustls.
 
 This is not an official Google project.
 
@@ -74,7 +74,7 @@ The full list is on [docs.rs](https://docs.rs/crate/gcloud-sdk/latest/features),
 
 The library features:
 - `tls-roots`: default, rustls with the system roots;
-- `tls-webpki-roots`: rustls with the webpki roots;
+- `tls-webpki-roots`: rustls with the webpki roots for gRPC; the HTTPS requests use the system roots through rustls-platform-verifier;
 - `auth-default-crypto`: default, the aws-lc-rs crypto of `google-cloud-auth`;
 - `jwt-aws-lc-rs` (default), `jwt-rust-crypto` and `jwt-custom-provider`: the crypto of the ID token verifier, see [JWT crypto provider](#jwt-crypto-provider);
 - `id-token-verify`, `axum`, `reqwest-middleware`: [service-to-service authentication](#service-to-service-authentication).
@@ -83,7 +83,7 @@ The library features:
 
 ```toml
 [dependencies]
-gcloud-sdk = { version = "0.34", features = ["google-firestore-v1"] }
+gcloud-sdk = { version = "0.35", features = ["google-firestore-v1"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -153,7 +153,7 @@ with the same `rustls` version as `google-cloud-auth` (0.23):
 
 ```toml
 [dependencies]
-gcloud-sdk = { version = "0.34", default-features = false, features = ["tls-roots", "google-firestore-v1"] }
+gcloud-sdk = { version = "0.35", default-features = false, features = ["tls-roots", "google-firestore-v1"] }
 rustls = { version = "0.23", features = ["ring"] }
 ```
 
@@ -299,7 +299,7 @@ let orders_client: GoogleApi<OrdersClient<GoogleAuthMiddleware>> =
 HTTP with `reqwest-middleware` feature:
 
 ```toml
-gcloud-sdk = { version = "0.34", features = ["reqwest-middleware"] }
+gcloud-sdk = { version = "0.35", features = ["reqwest-middleware"] }
 reqwest = "0.13"
 reqwest-middleware = "0.5"
 ```
@@ -370,12 +370,11 @@ The keys are cached for the `max-age` of the response. A token signed with an un
 at most once every 30 seconds. When a fetch fails, the cached keys stay in use until their `max-age` passes.
 
 ```toml
-gcloud-sdk = { version = "0.34", features = ["id-token-verify"] }
+gcloud-sdk = { version = "0.35", features = ["id-token-verify"] }
 ```
 
-The verifier fetches the keys over HTTPS, so it needs `tls-roots` or `tls-webpki-roots`, or a TLS feature of reqwest in your application.
-Without one, every key fetch fails at runtime with `KeysUnavailable`.
-With `auth-default-crypto` off, install a [crypto provider](#crypto-providers) before `IdTokenVerifier::new`.
+The verifier fetches the keys over HTTPS with rustls and checks the server against the system roots.
+With neither `auth-default-crypto` nor `tls-webpki-roots`, install a [crypto provider](#crypto-providers) before `IdTokenVerifier::new`.
 
 ```rust
 use gcloud_sdk::id_token_verify::{IdTokenVerifier, IdTokenVerifyError};
@@ -410,7 +409,7 @@ The verifier checks signatures with the [JWT crypto provider](#jwt-crypto-provid
 Handlers receive the verified claims as `VerifiedIdToken`:
 
 ```toml
-gcloud-sdk = { version = "0.34", features = ["id-token-verify", "axum"] }
+gcloud-sdk = { version = "0.35", features = ["id-token-verify", "axum"] }
 axum = "0.8"
 ```
 
