@@ -653,7 +653,7 @@ mod tests {
         let token = jsonwebtoken::encode(
             &header,
             &claims(),
-            &jsonwebtoken::EncodingKey::from_secret(&public_key),
+            &jsonwebtoken::EncodingKey::from_secret(&public_key).unwrap(),
         )
         .unwrap();
 

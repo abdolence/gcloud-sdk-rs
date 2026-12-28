@@ -4,6 +4,7 @@ Breaking changes between minor versions, newest first.
 
 ## From 0.34 to 0.35
 0.35 is a breaking release. `tls-roots` uses rustls instead of native-tls, so gcloud-sdk no longer depends on OpenSSL.
+It also moves to jsonwebtoken 12, which is part of its public API.
 
 ### Behaviour changes
 - The HTTPS requests of gcloud-sdk and `google-cloud-auth` use rustls, as the gRPC connections already did. The roots still come from the system,
@@ -28,6 +29,9 @@ Breaking changes between minor versions, newest first.
   `reqwest = { version = "0.13", default-features = false, features = ["native-tls"] }`.
   `default-features = false` keeps reqwest from adding rustls with aws-lc-rs. The gRPC connections use rustls either way,
   and the `http3` feature of reqwest makes rustls the default again.
+- `id_token_verify::jsonwebtoken` and `JwkSet` are from jsonwebtoken 12, the version `google-cloud-auth` 1.20 uses too.
+  An application with its own `jsonwebtoken` dependency, for a custom key source or for `jwt-custom-provider`, moves it to `"12"`.
+- `google-cloud-auth` 1.20 is required, and with it Rust 1.93.
 
 ## From 0.33 to 0.34
 0.34 is a breaking release. gcloud-sdk moves from jiff 0.2 to jiff 1.0, and `jiff::Timestamp` is part of its public API.
