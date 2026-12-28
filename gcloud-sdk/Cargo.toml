@@ -325,7 +325,7 @@ axum-core = { version = "0.5", optional = true }
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-util", "test-util"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
-rustls = { version = "0.23.38", default-features = false, features = ["std", "ring"] }
+rustls = { version = "0.23.38", default-features = false, features = ["std", "aws_lc_rs"] }
 
 [package.metadata.release]
 tag-prefix=""

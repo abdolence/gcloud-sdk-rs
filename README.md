@@ -154,11 +154,11 @@ with the same `rustls` version as `google-cloud-auth` (0.23):
 ```toml
 [dependencies]
 gcloud-sdk = { version = "0.35", default-features = false, features = ["tls-roots", "google-firestore-v1"] }
-rustls = { version = "0.23", features = ["ring"] }
+rustls = "0.23"
 ```
 
 ```rust
-rustls::crypto::ring::default_provider()
+rustls::crypto::aws_lc_rs::default_provider()
     .install_default()
     .expect("Failed to install rustls crypto provider");
 ```
