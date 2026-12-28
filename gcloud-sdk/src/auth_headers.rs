@@ -30,7 +30,9 @@ use crate::{IdTokenAudience, ServiceAccountEmail, GCP_DEFAULT_SCOPES};
 /// [`id_token_impersonating`](Self::id_token_impersonating) build credentials, which
 /// spawns their refresh task on the current Tokio runtime. All but the last check for the
 /// rustls crypto provider a service account key signs with, and fail with
-/// [`ErrorKind::CryptoProviderMissing`] instead of panicking in that task.
+/// [`ErrorKind::CryptoProviderMissing`] instead of panicking in that task. Other
+/// credentials are not checked: their HTTP client panics when no provider is installed or
+/// compiled into reqwest.
 #[derive(Debug)]
 pub struct GoogleAuthHeaders {
     credentials: Credentials,
@@ -65,6 +67,13 @@ impl GoogleAuthHeaders {
     /// Fails with [`ErrorKind::CryptoProviderMissing`] for a service account key, used
     /// directly or as the source of an impersonation, when the `auth-default-crypto`
     /// feature is off and no rustls crypto provider is installed.
+    ///
+    /// # Panics
+    ///
+    /// When no rustls crypto provider is installed or compiled into reqwest: with
+    /// metadata server credentials in this call, with impersonated user credentials or
+    /// workload identity federation in their refresh task, after which
+    /// [`headers`](Self::headers) fails.
     pub async fn id_token_from_adc(audience: &IdTokenAudience) -> crate::error::Result<Self> {
         Self::id_token_from_adc_file(AdcFile::load(), audience)
     }
@@ -135,6 +144,10 @@ impl GoogleAuthHeaders {
     /// Access tokens for the `cloud-platform` scope, minted with the Application Default
     /// Credentials: [`from_adc_with_scopes`](Self::from_adc_with_scopes) with
     /// [`GCP_DEFAULT_SCOPES`].
+    ///
+    /// # Panics
+    ///
+    /// As [`from_adc_with_scopes`](Self::from_adc_with_scopes).
     pub async fn from_adc() -> crate::error::Result<Self> {
         Self::from_adc_with_scopes(GCP_DEFAULT_SCOPES.clone()).await
     }
@@ -146,6 +159,13 @@ impl GoogleAuthHeaders {
     /// feature is off and no rustls crypto provider is installed. Credentials built with
     /// google-cloud-auth's `Builder` and converted with `GoogleAuthHeaders::from` are not
     /// checked, and a missing provider panics in their refresh task instead.
+    ///
+    /// # Panics
+    ///
+    /// When no rustls crypto provider is installed or compiled into reqwest, for
+    /// credentials other than a service account key or an impersonation of one: metadata
+    /// server credentials panic in this call, the others in their refresh task, after
+    /// which [`headers`](Self::headers) fails.
     pub async fn from_adc_with_scopes(scopes: Vec<String>) -> crate::error::Result<Self> {
         if let Some(adc) = AdcFile::load() {
             adc.ensure_signing_provider()?;
@@ -360,6 +380,7 @@ impl CredentialsProvider for IdTokenHeaders {
 mod tests {
     use super::*;
     use crate::error::{ErrorKind, IdTokenUnsupportedCredentials};
+    use crate::test_support::install_crypto_provider;
     use google_cloud_auth::credentials::idtoken::IDTokenCredentialsProvider;
     use serde_json::json;
     use std::sync::Mutex;
@@ -536,13 +557,6 @@ mod tests {
             &IdTokenAudience::new(AUDIENCE),
         )
         .unwrap();
-    }
-
-    /// Installs the rustls provider the README tells applications to install when the
-    /// `auth-default-crypto` feature is off.
-    fn install_crypto_provider() {
-        #[cfg(not(feature = "auth-default-crypto"))]
-        let _ = rustls::crypto::ring::default_provider().install_default();
     }
 
     fn service_account_key() -> serde_json::Value {

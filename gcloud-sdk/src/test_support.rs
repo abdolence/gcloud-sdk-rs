@@ -29,6 +29,14 @@ use tonic::transport::{Channel, Endpoint};
 use tonic::Status;
 use tonic_prost::ProstCodec;
 
+/// Installs the rustls provider the README tells applications to install when the
+/// `auth-default-crypto` feature is off. A test that builds an HTTP client calls it,
+/// since each test must pass in a process of its own.
+pub(crate) fn install_crypto_provider() {
+    #[cfg(not(feature = "auth-default-crypto"))]
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+}
+
 /// Credentials that serve scripted headers the way google-cloud-auth's do: under an entity
 /// tag that changes when the headers do, answering `NotModified` to a caller that holds
 /// the current tag. Clones share their script and counters.

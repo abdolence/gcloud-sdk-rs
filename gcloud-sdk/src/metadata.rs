@@ -70,10 +70,11 @@ impl MetadataServer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_support::{StubResponse, StubServer};
+    use crate::test_support::{install_crypto_provider, StubResponse, StubServer};
 
     #[tokio::test]
     async fn project_id_comes_from_the_metadata_server() {
+        install_crypto_provider();
         let server =
             StubServer::start(vec![StubResponse::text("200 OK", "my-project\n")
                 .with_header("Metadata-Flavor", "Google")])
@@ -91,6 +92,7 @@ mod tests {
 
     #[tokio::test]
     async fn an_answer_without_the_metadata_flavor_is_not_a_project_id() {
+        install_crypto_provider();
         let server =
             StubServer::start(vec![StubResponse::text("200 OK", "<html>sign in</html>")]).await;
         let metadata = MetadataServer::at(server.url.clone());

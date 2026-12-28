@@ -293,6 +293,11 @@ impl IdTokenVerifier {
     /// A verifier that fetches Google's signing keys from
     /// <https://www.googleapis.com/oauth2/v3/certs>. Fails only when the HTTP client
     /// cannot be built.
+    ///
+    /// # Panics
+    ///
+    /// When no rustls crypto provider is installed and none is compiled into reqwest,
+    /// as with `tls-roots` as the only TLS feature and `auth-default-crypto` off.
     pub fn new(audience: IdTokenAudience) -> crate::error::Result<Self> {
         let client = reqwest::Client::builder()
             .user_agent(crate::GCLOUD_SDK_USER_AGENT)
@@ -475,7 +480,9 @@ impl KeyCache {
 #[cfg(all(test, any(feature = "jwt-aws-lc-rs", feature = "jwt-rust-crypto")))]
 mod tests {
     use super::*;
-    use crate::test_support::{signed_jwt, test_jwk_set, StubResponse, StubServer};
+    use crate::test_support::{
+        install_crypto_provider, signed_jwt, test_jwk_set, StubResponse, StubServer,
+    };
     use std::collections::VecDeque;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -646,7 +653,7 @@ mod tests {
         let token = jsonwebtoken::encode(
             &header,
             &claims(),
-            &jsonwebtoken::EncodingKey::from_secret(&public_key),
+            &jsonwebtoken::EncodingKey::from_secret(&public_key).unwrap(),
         )
         .unwrap();
 
@@ -837,6 +844,7 @@ mod tests {
 
     #[tokio::test]
     async fn google_keys_last_for_the_cache_max_age() {
+        install_crypto_provider();
         let keys_endpoint = StubServer::start(vec![StubResponse::json(
             "200 OK",
             serde_json::to_string(&test_jwk_set(&[CURRENT_KEY])).unwrap(),

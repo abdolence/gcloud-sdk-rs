@@ -14,7 +14,7 @@ The library provides:
   [google-cloud-auth](https://crates.io/crates/google-cloud-auth) crate;
 - [service-to-service authentication](#service-to-service-authentication) with Google ID tokens: minting them for Cloud Run and IAP,
   a reqwest middleware, and an axum/tower layer that verifies them;
-- `tls-roots` (native-tls) and `tls-webpki-roots` (rustls) options for the connections.
+- `tls-roots` (system roots) and `tls-webpki-roots` (webpki roots for gRPC, system roots for HTTPS requests) options for the connections, both on rustls.
 
 This is not an official Google project.
 
@@ -44,10 +44,6 @@ The official SDK still leaves gaps, and closes them slowly. As of October 2026:
   Firestore `Listen`, Bigtable `ReadRows`, Speech v1 `StreamingRecognize`, and any streaming method of an API that has no official crate,
   or no gRPC transport in its official crate.
 - **Your own tower stack.** The clients are plain tonic clients over a tower service, so you can add your own layers, timeouts and channels.
-- **native-tls.** The official SDK supports rustls only and declined native-tls in [googleapis/google-cloud-rust#4316](https://github.com/googleapis/google-cloud-rust/issues/4316).
-  With `tls-roots`, gcloud-sdk uses native-tls for the gRPC channels and for the token requests of `google-cloud-auth`.
-  Be aware that if another dependency enables the `http3` feature of reqwest, the default reqwest backend is rustls again,
-  and the token requests use it.
 
 ### Opinionated integrations
 gcloud-sdk makes choices the official SDK leaves to you:
@@ -57,7 +53,7 @@ gcloud-sdk makes choices the official SDK leaves to you:
 
 ### Which one to use
 - The official crates, when a high-level client exists for your service and you need nothing from the list above.
-- gcloud-sdk, for raw gRPC access, the data-plane APIs above, streaming, your own tower layers, native-tls,
+- gcloud-sdk, for raw gRPC access, the data-plane APIs above, streaming, your own tower layers,
   or service-to-service authentication.
 
 The two combine in one application. The authentication of gcloud-sdk is `google-cloud-auth`, re-exported as `gcloud_sdk::google_cloud_auth`,
@@ -77,8 +73,8 @@ The feature name is the proto package name with periods replaced by hyphens: `go
 The full list is on [docs.rs](https://docs.rs/crate/gcloud-sdk/latest/features), and in the `# Google API features` section of [gcloud-sdk/Cargo.toml](https://github.com/abdolence/gcloud-sdk-rs/blob/master/gcloud-sdk/Cargo.toml).
 
 The library features:
-- `tls-roots`: default, native-tls with the system roots;
-- `tls-webpki-roots`: rustls with the webpki roots;
+- `tls-roots`: default, rustls with the system roots;
+- `tls-webpki-roots`: rustls with the webpki roots for gRPC; the HTTPS requests use the system roots through rustls-platform-verifier;
 - `auth-default-crypto`: default, the aws-lc-rs crypto of `google-cloud-auth`;
 - `jwt-aws-lc-rs` (default), `jwt-rust-crypto` and `jwt-custom-provider`: the crypto of the ID token verifier, see [JWT crypto provider](#jwt-crypto-provider);
 - `id-token-verify`, `axum`, `reqwest-middleware`: [service-to-service authentication](#service-to-service-authentication).
@@ -87,7 +83,7 @@ The library features:
 
 ```toml
 [dependencies]
-gcloud-sdk = { version = "0.34", features = ["google-firestore-v1"] }
+gcloud-sdk = { version = "0.35", features = ["google-firestore-v1"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -149,23 +145,27 @@ A call that runs out of a limit fails with `Code::DeadlineExceeded`, and the sou
 Be aware not to set `idle` on a bidirectional stream such as Firestore's `Listen`: it stays quiet until there is something to send.
 
 ### Crypto providers
-`google-cloud-auth` signs service account JWTs with a rustls `CryptoProvider`.
-With the default features it uses aws-lc-rs.
+The TLS connections use a rustls `CryptoProvider`, and `google-cloud-auth` signs service account JWTs with one.
+With the default features it is aws-lc-rs.
 
-With `default-features = false`, enable a TLS feature and install a provider yourself before building credentials,
+With `default-features = false`, enable a TLS feature and install a provider yourself before the first call of the library,
 with the same `rustls` version as `google-cloud-auth` (0.23):
 
 ```toml
 [dependencies]
-gcloud-sdk = { version = "0.34", default-features = false, features = ["tls-roots", "google-firestore-v1"] }
-rustls = { version = "0.23", features = ["ring"] }
+gcloud-sdk = { version = "0.35", default-features = false, features = ["tls-roots", "google-firestore-v1"] }
+rustls = "0.23"
 ```
 
 ```rust
-rustls::crypto::ring::default_provider()
+rustls::crypto::aws_lc_rs::default_provider()
     .install_default()
     .expect("Failed to install rustls crypto provider");
 ```
+
+With `tls-roots` as the only TLS feature and `auth-default-crypto` off, gcloud-sdk compiles in no provider, and building an HTTP client without an installed one panics:
+in `IdTokenVerifier::new`, in `GoogleEnvironment::detect_google_project_id` when it asks the metadata server, and in `google-cloud-auth`.
+Enabling a provider feature of `rustls` is not enough, the provider has to be installed.
 
 Without a provider, the constructors that use the ADC return `ErrorKind::CryptoProviderMissing` when the ADC signs locally,
 with a service account key used directly or as the source of an impersonation:
@@ -299,7 +299,7 @@ let orders_client: GoogleApi<OrdersClient<GoogleAuthMiddleware>> =
 HTTP with `reqwest-middleware` feature:
 
 ```toml
-gcloud-sdk = { version = "0.34", features = ["reqwest-middleware"] }
+gcloud-sdk = { version = "0.35", features = ["reqwest-middleware"] }
 reqwest = "0.13"
 reqwest-middleware = "0.5"
 ```
@@ -370,11 +370,11 @@ The keys are cached for the `max-age` of the response. A token signed with an un
 at most once every 30 seconds. When a fetch fails, the cached keys stay in use until their `max-age` passes.
 
 ```toml
-gcloud-sdk = { version = "0.34", features = ["id-token-verify"] }
+gcloud-sdk = { version = "0.35", features = ["id-token-verify"] }
 ```
 
-The verifier fetches the keys over HTTPS, so it needs `tls-roots` or `tls-webpki-roots`, or a TLS feature of reqwest in your application.
-Without one, every key fetch fails at runtime with `KeysUnavailable`.
+The verifier fetches the keys over HTTPS with rustls and checks the server against the system roots.
+With neither `auth-default-crypto` nor `tls-webpki-roots`, install a [crypto provider](#crypto-providers) before `IdTokenVerifier::new`.
 
 ```rust
 use gcloud_sdk::id_token_verify::{IdTokenVerifier, IdTokenVerifyError};
@@ -409,7 +409,7 @@ The verifier checks signatures with the [JWT crypto provider](#jwt-crypto-provid
 Handlers receive the verified claims as `VerifiedIdToken`:
 
 ```toml
-gcloud-sdk = { version = "0.34", features = ["id-token-verify", "axum"] }
+gcloud-sdk = { version = "0.35", features = ["id-token-verify", "axum"] }
 axum = "0.8"
 ```
 

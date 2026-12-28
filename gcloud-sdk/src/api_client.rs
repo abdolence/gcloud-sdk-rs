@@ -315,6 +315,12 @@ impl GoogleEnvironment {
     /// `PROJECT_ID`, `GCP_PROJECT_ID` and `GOOGLE_CLOUD_PROJECT` environment variables
     /// that is set, else the project the Application Default Credentials file names, else
     /// the project of the metadata server.
+    ///
+    /// # Panics
+    ///
+    /// When it asks the metadata server, no rustls crypto provider is installed and none
+    /// is compiled into reqwest, as with `tls-roots` as the only TLS feature and
+    /// `auth-default-crypto` off.
     pub async fn detect_google_project_id() -> Option<String> {
         Self::detect_project_id_in(
             |name| std::env::var(name).ok(),
@@ -438,7 +444,9 @@ pub static GCP_DEFAULT_SCOPES: Lazy<Vec<String>> =
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_support::{silent_endpoint, StubCredentials, StubResponse, StubServer};
+    use crate::test_support::{
+        install_crypto_provider, silent_endpoint, StubCredentials, StubResponse, StubServer,
+    };
     use serde_json::json;
     use std::sync::atomic::Ordering;
 
@@ -584,6 +592,7 @@ mod tests {
 
     #[tokio::test]
     async fn project_id_sources_are_read_in_order() {
+        install_crypto_provider();
         let metadata = StubServer::start(vec![StubResponse::text("200 OK", "metadata-project")
             .with_header("Metadata-Flavor", "Google")])
         .await;
