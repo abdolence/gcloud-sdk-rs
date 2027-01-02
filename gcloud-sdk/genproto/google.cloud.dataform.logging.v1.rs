@@ -78,10 +78,10 @@ pub struct ActAsDryRunResultLogEntry {
     /// Required. The API method name that triggered the dry run check.
     #[prost(string, tag = "1")]
     pub api_method: ::prost::alloc::string::String,
-    /// Required. The caller that triggered the dry run check.
+    /// Optional. The caller that triggered the dry run check.
     #[prost(string, tag = "2")]
     pub caller: ::prost::alloc::string::String,
-    /// Required. The service account used for the dry run check.
+    /// Optional. The service account used for the dry run check.
     #[prost(string, tag = "3")]
     pub service_account: ::prost::alloc::string::String,
     /// Required. The result of the dry run check. True if check passed, false if
@@ -200,5 +200,206 @@ pub mod act_as_dry_run_result_log_entry {
         /// Optional. Context for `CreateWorkflowConfig` calls.
         #[prost(message, tag = "10")]
         CreateWorkflowConfigContext(CreateWorkflowConfigContext),
+    }
+}
+/// Structured payload for logs generated from Dataform OpenLineage emissions to
+/// the Dataplex Data Lineage API.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct LineageEmissionLogEntry {
+    /// Required. Identifier of the workflow invocation.
+    #[prost(string, tag = "1")]
+    pub workflow_invocation_id: ::prost::alloc::string::String,
+    /// Optional. Target identifier of the Dataform SQL action
+    /// (`database.schema.name`, for example `project.dataset.table`). Populated
+    /// for action-level events (tables, views, incremental tables, materialized
+    /// views, and operations with output); omitted for workflow-invocation-level
+    /// `SKIPPED` events.
+    #[prost(string, tag = "2")]
+    pub action_target: ::prost::alloc::string::String,
+    /// Required. The OpenLineage event type emitted for the action state
+    /// transition.
+    #[prost(enumeration = "lineage_emission_log_entry::EventType", tag = "3")]
+    pub event_type: i32,
+    /// Required. The outcome of the lineage emission attempt.
+    #[prost(enumeration = "lineage_emission_log_entry::Outcome", tag = "4")]
+    pub outcome: i32,
+    /// Optional. Populated when `outcome` is `SKIPPED`.
+    #[prost(enumeration = "lineage_emission_log_entry::SkipReason", tag = "5")]
+    pub skip_reason: i32,
+    /// Optional. Canonical gRPC status code populated when `outcome` is `FAILED`.
+    #[prost(enumeration = "super::super::super::super::rpc::Code", tag = "6")]
+    pub error_code: i32,
+    /// Optional. Actionable diagnostic message populated when `outcome` is
+    /// `SKIPPED` or `FAILED`.
+    #[prost(string, tag = "7")]
+    pub error_message: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `LineageEmissionLogEntry`.
+pub mod lineage_emission_log_entry {
+    /// OpenLineage RunEvent event type.
+    /// New values may be added in the future.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum EventType {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// Emitted when the action transitions to RUNNING.
+        Start = 1,
+        /// Emitted when the action transitions to SUCCEEDED.
+        Complete = 2,
+        /// Emitted when the action transitions to FAILED.
+        Fail = 3,
+        /// Emitted when a running action is cancelled.
+        Abort = 4,
+    }
+    impl EventType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "EVENT_TYPE_UNSPECIFIED",
+                Self::Start => "START",
+                Self::Complete => "COMPLETE",
+                Self::Fail => "FAIL",
+                Self::Abort => "ABORT",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "EVENT_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "START" => Some(Self::Start),
+                "COMPLETE" => Some(Self::Complete),
+                "FAIL" => Some(Self::Fail),
+                "ABORT" => Some(Self::Abort),
+                _ => None,
+            }
+        }
+    }
+    /// Top-level outcome of the lineage emission attempt.
+    /// New values may be added in the future.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum Outcome {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// The lineage event was accepted by the Data Lineage API.
+        Succeeded = 1,
+        /// Lineage emission was skipped for this action or workflow run.
+        Skipped = 2,
+        /// Lineage emission failed after retries or with a non-retryable error.
+        Failed = 3,
+    }
+    impl Outcome {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "OUTCOME_UNSPECIFIED",
+                Self::Succeeded => "SUCCEEDED",
+                Self::Skipped => "SKIPPED",
+                Self::Failed => "FAILED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "OUTCOME_UNSPECIFIED" => Some(Self::Unspecified),
+                "SUCCEEDED" => Some(Self::Succeeded),
+                "SKIPPED" => Some(Self::Skipped),
+                "FAILED" => Some(Self::Failed),
+                _ => None,
+            }
+        }
+    }
+    /// Reason why lineage emission was skipped when `outcome` is `SKIPPED`.
+    /// New values may be added in the future.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum SkipReason {
+        /// Default value. Used when `outcome` is not `SKIPPED`.
+        Unspecified = 0,
+        /// The Data Lineage API (`datalineage.googleapis.com`) is disabled on the
+        /// project.
+        ApiDisabled = 1,
+        /// The execution identity lacks
+        /// `datalineage.locations.processOpenLineageMessage` permission on the
+        /// project.
+        PermissionDenied = 2,
+        /// The workflow invocation runs under End-User Credentials (EUC), which are
+        /// not supported for lineage emission.
+        EucUnsupported = 3,
+        /// No service account is configured, or Dataform could not obtain
+        /// credentials for the configured service account.
+        AuthorityUnavailable = 4,
+        /// The action has no BigQuery location configured, and none could be
+        /// determined from its BigQuery job.
+        MissingLocation = 5,
+    }
+    impl SkipReason {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "SKIP_REASON_UNSPECIFIED",
+                Self::ApiDisabled => "API_DISABLED",
+                Self::PermissionDenied => "PERMISSION_DENIED",
+                Self::EucUnsupported => "EUC_UNSUPPORTED",
+                Self::AuthorityUnavailable => "AUTHORITY_UNAVAILABLE",
+                Self::MissingLocation => "MISSING_LOCATION",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "SKIP_REASON_UNSPECIFIED" => Some(Self::Unspecified),
+                "API_DISABLED" => Some(Self::ApiDisabled),
+                "PERMISSION_DENIED" => Some(Self::PermissionDenied),
+                "EUC_UNSUPPORTED" => Some(Self::EucUnsupported),
+                "AUTHORITY_UNAVAILABLE" => Some(Self::AuthorityUnavailable),
+                "MISSING_LOCATION" => Some(Self::MissingLocation),
+                _ => None,
+            }
+        }
     }
 }

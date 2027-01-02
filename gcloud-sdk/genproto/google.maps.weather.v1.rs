@@ -1700,12 +1700,15 @@ pub struct ForecastHour {
     #[prost(message, optional, tag = "7")]
     pub dew_point: ::core::option::Option<Temperature>,
     /// The forecasted heat index temperature.
+    ///
+    /// **Note:** For locations in Japan and South Korea, `heatIndex` is
+    /// returned for high temperatures and omitted otherwise.
     #[prost(message, optional, tag = "8")]
     pub heat_index: ::core::option::Option<Temperature>,
     /// The forecasted wind chill, air temperature exposed on the skin.
     ///
-    /// **Note:** This field returns an empty object for locations in Japan and
-    /// South Korea.
+    /// **Note:** For locations in Japan and South Korea, `windChill` is
+    /// returned for very low temperatures and omitted otherwise.
     #[prost(message, optional, tag = "9")]
     pub wind_chill: ::core::option::Option<Temperature>,
     /// The forecasted wet bulb temperature, lowest temperature achievable by
@@ -1983,6 +1986,8 @@ pub enum MapType {
     UsPrecipitation = 2,
     /// Represents an EU precipitation map.
     EuPrecipitation = 3,
+    /// Represents a global precipitation map.
+    GlobalPrecipitation = 4,
 }
 impl MapType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -1994,6 +1999,7 @@ impl MapType {
             Self::Unspecified => "MAP_TYPE_UNSPECIFIED",
             Self::UsPrecipitation => "US_PRECIPITATION",
             Self::EuPrecipitation => "EU_PRECIPITATION",
+            Self::GlobalPrecipitation => "GLOBAL_PRECIPITATION",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -2002,6 +2008,7 @@ impl MapType {
             "MAP_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
             "US_PRECIPITATION" => Some(Self::UsPrecipitation),
             "EU_PRECIPITATION" => Some(Self::EuPrecipitation),
+            "GLOBAL_PRECIPITATION" => Some(Self::GlobalPrecipitation),
             _ => None,
         }
     }
@@ -3207,16 +3214,6 @@ pub struct LookupForecastMinutesResponse {
 pub struct LookupMapTileRequest {
     /// Required. The type of the weather map. Defines the weather event that the
     /// map will graphically represent.
-    ///
-    /// ```text
-    /// Allowed values:
-    /// - `US_PRECIPITATION` - US precipitation map.
-    /// - `EU_PRECIPITATION` - EU precipitation map.
-    /// - `US_PRECIPITATION_CURRENT` - Deprecated: Use `US_PRECIPITATION`
-    /// instead.
-    /// - `EU_PRECIPITATION_CURRENT` - Deprecated: Use `EU_PRECIPITATION`
-    /// instead.
-    /// ```
     #[prost(enumeration = "MapType", tag = "2")]
     pub map_type: i32,
     /// Required. The map's zoom level. Defines how large or small the contents
@@ -3254,6 +3251,7 @@ pub mod weather_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

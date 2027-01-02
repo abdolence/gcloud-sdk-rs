@@ -220,6 +220,12 @@ pub mod floor_setting {
         pub multi_language_detection: ::core::option::Option<
             floor_setting_metadata::MultiLanguageDetection,
         >,
+        /// Optional. If false, enable cross-jurisdiction fallback to an available
+        /// Model Armor location to apply Model Armor policies when Model Armor isn't
+        /// available in the requested jurisdiction. If true (default), strict data
+        /// residency is enforced.
+        #[prost(bool, optional, tag = "3")]
+        pub data_residency_compliant: ::core::option::Option<bool>,
     }
     /// Nested message and enum types in `FloorSettingMetadata`.
     pub mod floor_setting_metadata {
@@ -2306,6 +2312,7 @@ pub mod model_armor_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

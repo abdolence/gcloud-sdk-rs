@@ -1034,6 +1034,87 @@ pub struct ControlDetails {
     #[prost(message, optional, tag = "3")]
     pub control_report_summary: ::core::option::Option<ReportSummary>,
 }
+/// Details of an evaluated attribute of a resource.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EvaluatedAttributeDetail {
+    /// Output only. Unique identifier of the attribute.
+    #[prost(string, tag = "1")]
+    pub attribute_id: ::prost::alloc::string::String,
+    /// Output only. Name or hierarchy of the field that was audited.
+    #[prost(string, tag = "2")]
+    pub audited_field: ::prost::alloc::string::String,
+}
+/// Evaluated asset details grouped by type.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EvaluatedAssetTypeDetail {
+    /// Output only. Type of the resource.
+    #[prost(string, tag = "1")]
+    pub resource_type: ::prost::alloc::string::String,
+    /// Output only. Type of the asset (primary or secondary).
+    #[prost(enumeration = "evaluated_asset_type_detail::AssetType", tag = "2")]
+    pub asset_type: i32,
+    /// Output only. Names of the resources.
+    #[prost(string, repeated, tag = "4")]
+    pub resource_names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Output only. Details of the evaluated attributes of the resource.
+    #[prost(message, repeated, tag = "5")]
+    pub evaluated_attribute_details: ::prost::alloc::vec::Vec<EvaluatedAttributeDetail>,
+    /// Output only. Filter expression applied to the asset.
+    #[prost(string, tag = "6")]
+    pub filter_expression: ::prost::alloc::string::String,
+    /// Output only. Unique identifier of the asset.
+    #[prost(string, tag = "7")]
+    pub asset_id: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `EvaluatedAssetTypeDetail`.
+pub mod evaluated_asset_type_detail {
+    /// Type of the evaluated asset.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum AssetType {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// Primary asset.
+        Primary = 1,
+        /// Secondary asset.
+        Secondary = 2,
+    }
+    impl AssetType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "ASSET_TYPE_UNSPECIFIED",
+                Self::Primary => "PRIMARY",
+                Self::Secondary => "SECONDARY",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "ASSET_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "PRIMARY" => Some(Self::Primary),
+                "SECONDARY" => Some(Self::Secondary),
+                _ => None,
+            }
+        }
+    }
+}
 /// Request message for
 /// \[CreateAuditSchedule\]\[google.cloud.auditmanager.v1.AuditManager.CreateAuditSchedule\].
 #[allow(clippy::all)]
@@ -1344,6 +1425,132 @@ pub mod schedule_config {
         }
     }
 }
+/// The request message for
+/// \[DownloadCertifications\]\[google.cloud.auditmanager.v1.AuditManager.DownloadCertifications\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DownloadCertificationsRequest {
+    /// Required. The name of the organization, folder, or project that you want to
+    /// download compliance documents for. Supported formats include:
+    /// `organizations/{organization}/locations/global`
+    /// `folders/{folder}/locations/global`
+    /// `projects/{project}/locations/global`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. The certification framework to download. Supported values:
+    ///
+    /// * `fedramp-20x-class-b`
+    /// * `fedramp-cr26-google-services-certification-data`
+    /// * `fedramp-cr26-workspace-certification-data`
+    /// * `fedramp-cr26-emergency-test-files`
+    ///
+    /// Values are case-insensitive. Unsupported values return an
+    /// `INVALID_ARGUMENT` error.
+    #[prost(string, tag = "3")]
+    pub certification_framework: ::prost::alloc::string::String,
+}
+/// The response message for
+/// \[DownloadCertifications\]\[google.cloud.auditmanager.v1.AuditManager.DownloadCertifications\].
+/// The message includes the signed URI for the Cloud Storage bucket that the
+/// compliance documents are stored in.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DownloadCertificationsResponse {
+    /// The URL for the ZIP file that includes the compliance documents of the
+    /// selected frameworks.
+    #[prost(string, tag = "1")]
+    pub signed_url: ::prost::alloc::string::String,
+}
+/// Evaluation state for the observation.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EvaluationState {
+    /// Default value. This value is unused.
+    Unspecified = 0,
+    /// The evaluation passed.
+    Compliant = 1,
+    /// The evaluation detected a violation.
+    Violation = 2,
+    /// An error was encountered during evaluation.
+    Error = 3,
+    /// The evaluation is inconclusive. This state occurs when Audit Manager can't
+    /// determine the compliance state of the control.
+    Inconclusive = 4,
+    /// The evaluation isn't supported.
+    NotSupported = 5,
+}
+impl EvaluationState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EVALUATION_STATE_UNSPECIFIED",
+            Self::Compliant => "EVALUATION_STATE_COMPLIANT",
+            Self::Violation => "EVALUATION_STATE_VIOLATION",
+            Self::Error => "EVALUATION_STATE_ERROR",
+            Self::Inconclusive => "EVALUATION_STATE_INCONCLUSIVE",
+            Self::NotSupported => "EVALUATION_STATE_NOT_SUPPORTED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EVALUATION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "EVALUATION_STATE_COMPLIANT" => Some(Self::Compliant),
+            "EVALUATION_STATE_VIOLATION" => Some(Self::Violation),
+            "EVALUATION_STATE_ERROR" => Some(Self::Error),
+            "EVALUATION_STATE_INCONCLUSIVE" => Some(Self::Inconclusive),
+            "EVALUATION_STATE_NOT_SUPPORTED" => Some(Self::NotSupported),
+            _ => None,
+        }
+    }
+}
+/// Review state of the observation.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ReviewState {
+    /// Default value. This value is unused.
+    Unspecified = 0,
+    /// Evaluation or evidence gathering was completed.
+    Reviewed = 1,
+    /// An error was encountered during evaluation or evidence gathering.
+    Error = 2,
+    /// Automated evaluation or evidence gathering isn't possible for this item,
+    /// and you must complete a manual review.
+    ManualReviewNeeded = 3,
+    /// A review isn't supported.
+    NotSupported = 4,
+}
+impl ReviewState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "REVIEW_STATE_UNSPECIFIED",
+            Self::Reviewed => "REVIEW_STATE_REVIEWED",
+            Self::Error => "REVIEW_STATE_ERROR",
+            Self::ManualReviewNeeded => "REVIEW_STATE_MANUAL_REVIEW_NEEDED",
+            Self::NotSupported => "REVIEW_STATE_NOT_SUPPORTED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "REVIEW_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "REVIEW_STATE_REVIEWED" => Some(Self::Reviewed),
+            "REVIEW_STATE_ERROR" => Some(Self::Error),
+            "REVIEW_STATE_MANUAL_REVIEW_NEEDED" => Some(Self::ManualReviewNeeded),
+            "REVIEW_STATE_NOT_SUPPORTED" => Some(Self::NotSupported),
+            _ => None,
+        }
+    }
+}
 /// Different execution states of the Audit Manager service.
 #[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -1550,6 +1757,7 @@ pub mod audit_manager_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -1999,5 +2207,429 @@ pub mod audit_manager_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// Download multiple compliance documents in a single zip file.
+        pub async fn download_certifications(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DownloadCertificationsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DownloadCertificationsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.auditmanager.v1.AuditManager/DownloadCertifications",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.auditmanager.v1.AuditManager",
+                        "DownloadCertifications",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
+}
+/// A list of observation details that's exported to your Cloud Storage bucket
+/// as part of an audit report.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AuditObservationDetailList {
+    /// Output only. The observation details.
+    #[prost(message, repeated, tag = "1")]
+    pub observation_details: ::prost::alloc::vec::Vec<AuditObservationDetail>,
+}
+/// The detailed information for a single observation that's exported to your
+/// Cloud Storage bucket as part of an audit report.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AuditObservationDetail {
+    /// Output only. The unique identifier of the observation.
+    #[prost(string, tag = "1")]
+    pub observation_id: ::prost::alloc::string::String,
+    /// Output only. The name of the audited resource.
+    #[prost(string, tag = "2")]
+    pub resource_name: ::prost::alloc::string::String,
+    /// Output only. The type of the audited resource.
+    #[prost(string, tag = "3")]
+    pub resource_type: ::prost::alloc::string::String,
+    /// Output only. The name of the Google Cloud service that the audited resource
+    /// belongs to.
+    #[prost(string, tag = "4")]
+    pub service_name: ::prost::alloc::string::String,
+    /// Output only. The resource name of the cloud control.
+    #[prost(string, tag = "5")]
+    pub cloud_control_resource_name: ::prost::alloc::string::String,
+    /// Output only. The display name of the cloud control.
+    #[prost(string, tag = "6")]
+    pub cloud_control_display_name: ::prost::alloc::string::String,
+    /// Output only. The evaluation state of the observation.
+    #[prost(enumeration = "EvaluationState", tag = "7")]
+    pub evaluation_state: i32,
+    /// Output only. The review state of the observation.
+    #[prost(enumeration = "ReviewState", tag = "8")]
+    pub review_state: i32,
+    /// Output only. The path to the evidence in your Cloud Storage bucket.
+    #[prost(string, tag = "9")]
+    pub evidence_path: ::prost::alloc::string::String,
+    /// Output only. The hierarchy of the attribute that's measured. For example,
+    /// `attribute1 -> attribute2 -> attribute3`.
+    #[prost(string, tag = "10")]
+    pub measured_field: ::prost::alloc::string::String,
+    /// Output only. The actual value of the measured field on the resource.
+    #[prost(string, tag = "11")]
+    pub actual_value: ::prost::alloc::string::String,
+    /// Output only. The expected value of the measured field.
+    #[prost(string, tag = "12")]
+    pub expected_value: ::prost::alloc::string::String,
+    /// Output only. A human-readable description of the expectation. This field is
+    /// set only for manual measurements and data extraction constraints.
+    #[prost(string, tag = "13")]
+    pub expectation_description: ::prost::alloc::string::String,
+    /// Output only. The unique identifier of the measurement.
+    #[prost(string, tag = "14")]
+    pub measurement_id: ::prost::alloc::string::String,
+    /// Output only. Instructions to resolve the observation.
+    #[prost(string, tag = "15")]
+    pub customer_remediation_instructions: ::prost::alloc::string::String,
+    /// Output only. The source type of the measurement.
+    #[prost(enumeration = "audit_observation_detail::MeasurementType", tag = "17")]
+    pub measurement_type: i32,
+    /// Output only. A human-readable description of the expression that was
+    /// evaluated for the observation.
+    #[prost(string, tag = "18")]
+    pub expression_description: ::prost::alloc::string::String,
+    /// Output only. The evaluated asset types and their instances.
+    #[prost(message, repeated, tag = "19")]
+    pub evaluated_asset_type_details: ::prost::alloc::vec::Vec<EvaluatedAssetTypeDetail>,
+}
+/// Nested message and enum types in `AuditObservationDetail`.
+pub mod audit_observation_detail {
+    /// The source type of a control measurement.
+    ///
+    /// This enum is not frozen. New values may be added in the future.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum MeasurementType {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// Sourced from REST API control evaluation.
+        RestApi = 1,
+        /// Sourced from Cloud Asset Inventory compliance checks.
+        Cai = 2,
+        /// Sourced from multi-asset control evaluation.
+        MultiAsset = 3,
+        /// Sourced from custom detector algorithm.
+        Custom = 4,
+        /// Sourced from manual audit guide.
+        Manual = 5,
+    }
+    impl MeasurementType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "MEASUREMENT_TYPE_UNSPECIFIED",
+                Self::RestApi => "REST_API",
+                Self::Cai => "CAI",
+                Self::MultiAsset => "MULTI_ASSET",
+                Self::Custom => "CUSTOM",
+                Self::Manual => "MANUAL",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "MEASUREMENT_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "REST_API" => Some(Self::RestApi),
+                "CAI" => Some(Self::Cai),
+                "MULTI_ASSET" => Some(Self::MultiAsset),
+                "CUSTOM" => Some(Self::Custom),
+                "MANUAL" => Some(Self::Manual),
+                _ => None,
+            }
+        }
+    }
+}
+/// The compliance framework that an audit report was generated for, exported to
+/// your Cloud Storage bucket as part of the audit report. Use it to map each
+/// observation to the cloud controls, cloud control groups, and controls of the
+/// framework.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AuditFrameworkDetail {
+    /// Output only. The name of the framework, in one of the following formats:
+    ///
+    /// * `organizations/{organization}/locations/{location}/frameworks/{framework}`
+    /// * `projects/{project}/locations/{location}/frameworks/{framework}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. The major version of the framework that was used for the audit
+    /// report.
+    #[prost(int64, tag = "2")]
+    pub major_revision_id: i64,
+    /// Output only. The friendly name of the framework.
+    #[prost(string, tag = "3")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Output only. The description of the framework.
+    #[prost(string, tag = "4")]
+    pub description: ::prost::alloc::string::String,
+    /// Output only. The type of framework.
+    #[prost(enumeration = "audit_framework_detail::FrameworkType", tag = "5")]
+    pub r#type: i32,
+    /// Output only. The cloud control groups that are included in the framework.
+    #[prost(message, repeated, tag = "6")]
+    pub cloud_control_groups: ::prost::alloc::vec::Vec<AuditCloudControlGroupDetail>,
+    /// Output only. The cloud controls that are directly included in the framework
+    /// without a cloud control group.
+    #[prost(message, repeated, tag = "7")]
+    pub cloud_controls: ::prost::alloc::vec::Vec<AuditCloudControlDetail>,
+}
+/// Nested message and enum types in `AuditFrameworkDetail`.
+pub mod audit_framework_detail {
+    /// The type of a framework.
+    ///
+    /// This enum is not frozen. New values may be added in the future.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum FrameworkType {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// A framework that's provided and managed by Google.
+        BuiltIn = 1,
+        /// A framework that's created and managed by you.
+        Custom = 2,
+    }
+    impl FrameworkType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "FRAMEWORK_TYPE_UNSPECIFIED",
+                Self::BuiltIn => "BUILT_IN",
+                Self::Custom => "CUSTOM",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "FRAMEWORK_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "BUILT_IN" => Some(Self::BuiltIn),
+                "CUSTOM" => Some(Self::Custom),
+                _ => None,
+            }
+        }
+    }
+}
+/// A cloud control group in a framework. A cloud control group associates a set
+/// of cloud controls with a control of the framework.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AuditCloudControlGroupDetail {
+    /// Output only. The name of the cloud control group, in one of the following
+    /// formats:
+    ///
+    /// * `organizations/{organization}/locations/{location}/cloudControlGroups/{cloud_control_group}`
+    /// * `projects/{project}/locations/{location}/cloudControlGroups/{cloud_control_group}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. The description of the cloud control group.
+    #[prost(string, tag = "2")]
+    pub description: ::prost::alloc::string::String,
+    /// Output only. The type of cloud control group.
+    #[prost(
+        enumeration = "audit_cloud_control_group_detail::CloudControlGroupType",
+        tag = "3"
+    )]
+    pub r#type: i32,
+    /// Output only. The identifier of the control that's associated with the cloud
+    /// control group. The identifier is the same as the control report name. It
+    /// isn't necessarily the same as the `{control}` segment of the `control`
+    /// resource name. Empty if the cloud control group isn't associated with a
+    /// control.
+    #[prost(string, tag = "4")]
+    pub control_id: ::prost::alloc::string::String,
+    /// Output only. The name of the industry-defined control that's associated
+    /// with the cloud controls in this group, in one of the following formats:
+    ///
+    /// * `organizations/{organization}/locations/{location}/controls/{control}`
+    /// * `projects/{project}/locations/{location}/controls/{control}`
+    ///
+    /// Empty if the cloud control group isn't associated with a control.
+    #[prost(string, tag = "5")]
+    pub control: ::prost::alloc::string::String,
+    /// Output only. The major version of the cloud control group.
+    #[prost(int64, tag = "6")]
+    pub major_revision_id: i64,
+    /// Output only. The cloud controls that are included in the cloud control
+    /// group.
+    #[prost(message, repeated, tag = "7")]
+    pub cloud_controls: ::prost::alloc::vec::Vec<AuditCloudControlDetail>,
+}
+/// Nested message and enum types in `AuditCloudControlGroupDetail`.
+pub mod audit_cloud_control_group_detail {
+    /// The type of a cloud control group.
+    ///
+    /// This enum is not frozen. New values may be added in the future.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum CloudControlGroupType {
+        /// Default value. This value is unused.
+        Unspecified = 0,
+        /// A cloud control group that's provided and managed by Google.
+        BuiltIn = 1,
+        /// A cloud control group that's created and managed by you.
+        Custom = 2,
+    }
+    impl CloudControlGroupType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "CLOUD_CONTROL_GROUP_TYPE_UNSPECIFIED",
+                Self::BuiltIn => "BUILT_IN",
+                Self::Custom => "CUSTOM",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "CLOUD_CONTROL_GROUP_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "BUILT_IN" => Some(Self::BuiltIn),
+                "CUSTOM" => Some(Self::Custom),
+                _ => None,
+            }
+        }
+    }
+}
+/// A cloud control in a framework.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AuditCloudControlDetail {
+    /// Output only. The name of the cloud control, in one of the following
+    /// formats:
+    ///
+    /// * `organizations/{organization}/locations/{location}/cloudControls/{cloud_control}`
+    /// * `projects/{project}/locations/{location}/cloudControls/{cloud_control}`
+    ///
+    /// When available, this value matches the `cloud_control_resource_name`
+    /// field of the `AuditObservationDetail` messages that were evaluated for
+    /// this cloud control.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. The major version of the cloud control.
+    #[prost(int64, tag = "2")]
+    pub major_revision_id: i64,
+    /// Output only. The friendly name of the cloud control.
+    #[prost(string, tag = "3")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Output only. The description of the cloud control.
+    #[prost(string, tag = "4")]
+    pub description: ::prost::alloc::string::String,
+    /// Output only. The effective parameter values, including your overrides and
+    /// default values, that were used to evaluate the cloud control.
+    #[prost(message, repeated, tag = "5")]
+    pub parameters: ::prost::alloc::vec::Vec<AuditParameter>,
+}
+/// A parameter of a cloud control, as a key-value pair. For example,
+/// `{"name": "location", "parameter_value": {"string_value": "us-west1"}}`.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AuditParameter {
+    /// Output only. The name or key of the parameter.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Output only. The value of the parameter.
+    #[prost(message, optional, boxed, tag = "2")]
+    pub parameter_value: ::core::option::Option<
+        ::prost::alloc::boxed::Box<AuditParameterValue>,
+    >,
+}
+/// The value of a cloud control parameter.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AuditParameterValue {
+    /// The value of the parameter.
+    #[prost(oneof = "audit_parameter_value::Kind", tags = "3, 4, 5, 6, 7")]
+    pub kind: ::core::option::Option<audit_parameter_value::Kind>,
+}
+/// Nested message and enum types in `AuditParameterValue`.
+pub mod audit_parameter_value {
+    /// The value of the parameter.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Kind {
+        /// Output only. A string value.
+        #[prost(string, tag = "3")]
+        StringValue(::prost::alloc::string::String),
+        /// Output only. A boolean value.
+        #[prost(bool, tag = "4")]
+        BoolValue(bool),
+        /// Output only. A list of string values.
+        #[prost(message, tag = "5")]
+        StringListValue(super::AuditStringList),
+        /// Output only. A numeric value.
+        #[prost(double, tag = "6")]
+        NumberValue(f64),
+        /// Output only. A nested parameter, used when the value is one of several
+        /// named options.
+        #[prost(message, tag = "7")]
+        OneofValue(::prost::alloc::boxed::Box<super::AuditParameter>),
+    }
+}
+/// A list of string values of a cloud control parameter.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AuditStringList {
+    /// Output only. The string values.
+    #[prost(string, repeated, tag = "1")]
+    pub values: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }

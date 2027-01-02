@@ -1736,6 +1736,7 @@ pub mod bigtable_instance_admin_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -3653,8 +3654,9 @@ pub mod table {
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct AutomatedBackupPolicy {
-        /// Required. How long the automated backups should be retained. Values must
-        /// be at least 3 days and at most 90 days.
+        /// Optional. How long the automated backups should be retained. Values must
+        /// be at least 3 days and at most 90 days. Required unless automated backups
+        /// are disabled.
         #[prost(message, optional, tag = "1")]
         pub retention_period: ::core::option::Option<::prost_types::Duration>,
         /// How frequently automated backups should occur. The only supported value
@@ -5637,6 +5639,7 @@ pub mod bigtable_table_admin_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

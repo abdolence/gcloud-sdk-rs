@@ -35,6 +35,11 @@ pub struct PrivateOffer {
     /// Output only. The time the offer transited to CANCELLED state.
     #[prost(message, optional, tag = "10")]
     pub cancel_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The time when the offer took effect (e.g. subscription booked
+    /// or discount started). Only populated for accepted offers that are currently
+    /// active or ended.
+    #[prost(message, optional, tag = "23")]
+    pub start_time: ::core::option::Option<::prost_types::Timestamp>,
     /// Output only. The time when the offer ended. This can only be set for offers
     /// with `ENDED` state.
     #[prost(message, optional, tag = "22")]
@@ -65,7 +70,7 @@ pub struct PrivateOffer {
     #[prost(string, tag = "2")]
     pub title: ::prost::alloc::string::String,
     /// Optional. Unstructured text content that is visible to the customer.
-    /// Maximum length: 120 characters.
+    /// Maximum length: 200 characters.
     #[prost(string, tag = "17")]
     pub customer_note: ::prost::alloc::string::String,
     /// Optional. Information about the partner contact.
@@ -136,11 +141,143 @@ pub struct PrivateOffer {
 pub mod private_offer {
     /// Information about the Google review process.
     #[allow(clippy::all)]
-    #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct PublishRequirementGoogleReview {
-        /// Output only. The approval time of the Google review process.
+        /// Output only. The time when the Google review process completed and the
+        /// offer was approved. Unset until the review is approved.
         #[prost(message, optional, tag = "2")]
         pub review_approve_time: ::core::option::Option<::prost_types::Timestamp>,
+        /// Output only. Unordered list. Individual Google reviews required before
+        /// this offer can be published. Duplicate review types will not appear in
+        /// this list.
+        #[prost(message, repeated, tag = "3")]
+        pub required_reviews: ::prost::alloc::vec::Vec<
+            publish_requirement_google_review::RequiredReview,
+        >,
+    }
+    /// Nested message and enum types in `PublishRequirementGoogleReview`.
+    pub mod publish_requirement_google_review {
+        /// Details for a single required Google review on the private offer.
+        #[allow(clippy::all)]
+        #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+        pub struct RequiredReview {
+            /// Output only. The type of review required.
+            #[prost(enumeration = "required_review::ReviewType", tag = "1")]
+            pub review_type: i32,
+            /// Output only. The current state of this review.
+            #[prost(enumeration = "required_review::ReviewState", tag = "2")]
+            pub review_state: i32,
+            /// Output only. Free-form, plain-text message from Google describing the
+            /// current review status or rejection reason. Intended for human display
+            /// rather than programmatic parsing, and omitted when no update is
+            /// available (for example, immediately after publishing or once the review
+            /// is approved).
+            #[prost(string, tag = "3")]
+            pub status_message: ::prost::alloc::string::String,
+        }
+        /// Nested message and enum types in `RequiredReview`.
+        pub mod required_review {
+            /// Type of Google review required for the private offer.
+            /// Additional values may be added over time. Clients should handle
+            /// unrecognized values.
+            #[allow(clippy::all)]
+            #[derive(
+                Clone,
+                Copy,
+                Debug,
+                PartialEq,
+                Eq,
+                Hash,
+                PartialOrd,
+                Ord,
+                ::prost::Enumeration
+            )]
+            #[repr(i32)]
+            pub enum ReviewType {
+                /// Default value. This value is unused.
+                Unspecified = 0,
+                /// Reseller consent review for a direct offer targeting a reseller
+                /// sub-billing account.
+                ResellerConsent = 1,
+                /// Review of non-standard commitment drawdown terms, such as multi-year
+                /// upfront payments or professional services.
+                CommitDrawdownTerms = 2,
+                /// Product-specific review required by the offering's configuration.
+                ProductSpecificReview = 3,
+            }
+            impl ReviewType {
+                /// String value of the enum field names used in the ProtoBuf definition.
+                ///
+                /// The values are not transformed in any way and thus are considered stable
+                /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+                pub fn as_str_name(&self) -> &'static str {
+                    match self {
+                        Self::Unspecified => "REVIEW_TYPE_UNSPECIFIED",
+                        Self::ResellerConsent => "RESELLER_CONSENT",
+                        Self::CommitDrawdownTerms => "COMMIT_DRAWDOWN_TERMS",
+                        Self::ProductSpecificReview => "PRODUCT_SPECIFIC_REVIEW",
+                    }
+                }
+                /// Creates an enum from field names used in the ProtoBuf definition.
+                pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+                    match value {
+                        "REVIEW_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                        "RESELLER_CONSENT" => Some(Self::ResellerConsent),
+                        "COMMIT_DRAWDOWN_TERMS" => Some(Self::CommitDrawdownTerms),
+                        "PRODUCT_SPECIFIC_REVIEW" => Some(Self::ProductSpecificReview),
+                        _ => None,
+                    }
+                }
+            }
+            /// State of an individual required Google review.
+            #[allow(clippy::all)]
+            #[derive(
+                Clone,
+                Copy,
+                Debug,
+                PartialEq,
+                Eq,
+                Hash,
+                PartialOrd,
+                Ord,
+                ::prost::Enumeration
+            )]
+            #[repr(i32)]
+            pub enum ReviewState {
+                /// Default value. This value is unused.
+                Unspecified = 0,
+                /// The review is pending action.
+                Pending = 1,
+                /// The review has been approved.
+                Approved = 2,
+                /// The review was rejected.
+                Rejected = 3,
+            }
+            impl ReviewState {
+                /// String value of the enum field names used in the ProtoBuf definition.
+                ///
+                /// The values are not transformed in any way and thus are considered stable
+                /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+                pub fn as_str_name(&self) -> &'static str {
+                    match self {
+                        Self::Unspecified => "REVIEW_STATE_UNSPECIFIED",
+                        Self::Pending => "PENDING",
+                        Self::Approved => "APPROVED",
+                        Self::Rejected => "REJECTED",
+                    }
+                }
+                /// Creates an enum from field names used in the ProtoBuf definition.
+                pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+                    match value {
+                        "REVIEW_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                        "PENDING" => Some(Self::Pending),
+                        "APPROVED" => Some(Self::Approved),
+                        "REJECTED" => Some(Self::Rejected),
+                        _ => None,
+                    }
+                }
+            }
+        }
     }
     /// Contact information for a reseller.
     #[allow(clippy::all)]
@@ -394,8 +531,6 @@ pub mod private_offer {
             ///   duration.
             /// * The amended private offer must not have a standard interval
             ///   of `MONTHLY_POSTPAY`.
-            ///
-            /// This is currently not supported.
             MatchAmendedOffer = 3,
         }
         impl EndPolicy {
@@ -487,6 +622,9 @@ pub mod private_offer {
         /// Must be in the same project as the private offer, and must be effective
         /// at the time of publishing. Must be present to publish the offer.
         ///
+        /// Private offers aren't supported for products that are included in a
+        /// bundle. Create a private offer for the bundle instead.
+        ///
         /// Format:
         /// projects/{project}/locations/{location}/services/{service}/standardOffers/{standard_offer}
         #[prost(string, tag = "1")]
@@ -512,8 +650,9 @@ pub mod private_offer {
         /// Not included for `PRIVATE_OFFER_VIEW_BASIC`.
         /// Included for `PRIVATE_OFFER_VIEW_FULL` if all necessary information is
         /// available to generate the timeline, and if the offer has
-        /// 'standard_interval_price' of 'MONTHLY_PRORATED', 'MONTHLY_NOT_PRORATED',
-        /// 'QUARTERLY_NOT_PRORATED', or 'YEARLY_NOT_PRORATED'.
+        /// `custom_interval_price`, or `standard_interval_price` of
+        /// 'MONTHLY_PRORATED', 'MONTHLY_NOT_PRORATED', 'QUARTERLY_NOT_PRORATED', or
+        /// 'YEARLY_NOT_PRORATED'.
         #[prost(message, repeated, tag = "7")]
         pub effective_installment_timeline: ::prost::alloc::vec::Vec<
             single_product_offer::Installment,
@@ -702,10 +841,10 @@ pub mod private_offer {
             #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
             pub struct FlatFee {
                 /// Optional. Flat fee overriding the default flat fee in the base
-                /// standard offer. Value cannot be negative. The currency must be "USD"
+                /// standard offer. Value cannot be negative. The currency must be `USD`
                 /// and precision is limited to cents. Must be present to publish the
                 /// offer, if the parent message is set. The maximum allowed value is
-                /// 1,000,000,000 USD.
+                /// 1,000,000,000 units.
                 #[prost(message, optional, tag = "1")]
                 pub flat_fee_override: ::core::option::Option<
                     super::super::super::super::super::super::r#type::Money,
@@ -717,7 +856,7 @@ pub mod private_offer {
             pub struct Commitment {
                 /// Optional. The commitment balance that the customer will receive.
                 /// Value cannot be negative.
-                /// The currency must be "USD" and precision is limited to cents.
+                /// The currency must be `USD` and precision is limited to cents.
                 /// Must be present to publish the offer, if the parent message is set.
                 /// The maximum allowed value is 1,000,000,000 USD.
                 ///
@@ -737,10 +876,20 @@ pub mod private_offer {
                 /// `commitment_amount` is $100 then the discounted amount will be $90.
                 /// The customer is charged $90 and receives $100 in credits.
                 ///
-                /// All reported usage will be charged at the standard price.
-                /// If this field is set, the `price_model.usage` must be unset. A
-                /// private offer can apply a discount to all usage or to a usage
-                /// commitment, but not both.
+                /// This discount is applied only to `commitment_amount` to determine the
+                /// customer payment for the commitment, which is received in the form
+                /// of usage credits. Unlike discounts specified in `price_model.usage`
+                /// this discount does not apply to usage fees, as discounting both the
+                /// commitment payment and the usage fees multiplicatively compounds the
+                /// effective discount. If this field is set, the `price_model.usage`
+                /// must be unset. A private offer can contain a discount to usage fees
+                /// or to the commitment payment, but not both.
+                ///
+                /// NOTE: While a single private offer cannot contain both usage fee
+                /// discounts and a commitment discount, a customer can still receive an
+                /// effective compounded discount if issued multiple private offers
+                /// separately containing a commitment discount and a usage fee discount
+                /// that apply to the same SKU.
                 ///
                 /// Must be between 0 and 100 inclusive, with precision up to 2 decimal
                 /// places. If this field is set, then the allowed pattern for 'value'
@@ -759,7 +908,7 @@ pub mod private_offer {
                 /// varying the `commitment_amount` and `discount_percent`.
                 ///
                 /// Value cannot be negative.
-                /// The currency must be "USD" and precision is limited to cents.
+                /// The currency must be `USD` and precision is limited to cents.
                 /// The maximum allowed value is 1,000,000 USD.
                 #[prost(message, optional, tag = "3")]
                 pub additional_credit: ::core::option::Option<
@@ -983,6 +1132,24 @@ pub mod private_offer {
             /// All installments must have the same form of price model.
             #[prost(message, optional, tag = "2")]
             pub price_model: ::core::option::Option<PriceModel>,
+            /// Output only. The reseller margin on this installment's subscription
+            /// charges, which is the percentage of the subscription charges
+            /// (`price_model.flat_fee` or `price_model.commitment`) that goes to the
+            /// reseller rather than the partner. The margin does not apply to usage
+            /// charges
+            /// (`price_model.usage`), including usage within or beyond a commitment.
+            /// When set, the value is greater than 0 and at most 100. For example,
+            /// 12.3 means 12.3% of the installment's subscription charges go to the
+            /// reseller.
+            ///
+            /// Only populated in `effective_installment_timeline`. Never populated in
+            /// `custom_interval_price.installments`. Unset when no reseller margin
+            /// applies to the installment's subscription charges, which is
+            /// equivalent to a margin of 0%.
+            #[prost(message, optional, tag = "3")]
+            pub subscription_reseller_margin_percent: ::core::option::Option<
+                super::super::super::super::super::r#type::Decimal,
+            >,
         }
         /// Price configurations for offers with custom intervals.
         #[allow(clippy::all)]
@@ -1197,6 +1364,10 @@ pub mod private_offer {
         }
     }
     /// State of an offer.
+    ///
+    /// Additional states may be added in the future. New states are announced in
+    /// release notes before they are returned. Clients should handle unrecognized
+    /// values.
     #[allow(clippy::all)]
     #[derive(
         Clone,
@@ -1221,7 +1392,9 @@ pub mod private_offer {
         Publishing = 2,
         /// The offer has been published and is available to the customer to accept.
         Published = 3,
-        /// The offer has been accepted by the customer.
+        /// The offer has been accepted by the customer. This state does not signal
+        /// the offer has been started. To check if the offer has started, see
+        /// `start_time`.
         Accepted = 4,
         /// The offer was cancelled by the provider before it was transacted.
         /// Cancelled offers can no longer be accepted by the customer.
@@ -1234,6 +1407,11 @@ pub mod private_offer {
         /// Ended offers were accepted and active in the past, but have now reached
         /// the end of their term or have been terminated.
         Ended = 7,
+        /// The offer was rejected during Google review.
+        ///
+        /// Rejected offers are terminal: they cannot be updated, republished, or
+        /// accepted by the customer, and a new offer must be created to resubmit.
+        Rejected = 8,
     }
     impl State {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -1250,6 +1428,7 @@ pub mod private_offer {
                 Self::Cancelled => "CANCELLED",
                 Self::Expired => "EXPIRED",
                 Self::Ended => "ENDED",
+                Self::Rejected => "REJECTED",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1263,6 +1442,7 @@ pub mod private_offer {
                 "CANCELLED" => Some(Self::Cancelled),
                 "EXPIRED" => Some(Self::Expired),
                 "ENDED" => Some(Self::Ended),
+                "REJECTED" => Some(Self::Rejected),
                 _ => None,
             }
         }
@@ -2699,7 +2879,7 @@ pub mod sku {
             ///
             /// Usage of the metric is aggregated by customer billing account on a
             /// monthly basis and billed in a graduated manner according to the price
-            /// tiers, with each marginal unit of usage priced accoring to the tier in
+            /// tiers, with each marginal unit of usage priced according to the tier in
             /// which it falls.
             #[prost(message, repeated, tag = "4")]
             pub price_tiers: ::prost::alloc::vec::Vec<tiered_price::PriceTier>,
@@ -3528,6 +3708,7 @@ pub mod commerce_transaction_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

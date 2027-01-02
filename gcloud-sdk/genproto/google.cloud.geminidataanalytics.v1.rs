@@ -1176,6 +1176,52 @@ pub struct DataAnalyticsAgent {
     #[prost(message, optional, tag = "7")]
     pub last_published_context: ::core::option::Option<Context>,
 }
+/// Configures where a resource is published.
+///
+/// This message is independent of `DataAnalyticsAgent.published_context`.
+/// Deleting the resource removes its external registrations, and undeleting it
+/// re-publishes according to this configuration.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PublishInfo {
+    /// Optional. The channels where the resource is published.
+    ///
+    /// Updating `publish_info` replaces the entire `publish_channels` list. To
+    /// unpublish the resource from all channels, set `publish_channels` to empty
+    /// and include `publish_info` in `update_mask`.
+    ///
+    /// Each entry in this list must represent a unique publish channel type.
+    /// For example, there must be at most one `AgentRegistry` entry.
+    #[prost(message, repeated, tag = "1")]
+    pub publish_channels: ::prost::alloc::vec::Vec<publish_info::PublishChannel>,
+}
+/// Nested message and enum types in `PublishInfo`.
+pub mod publish_info {
+    /// Contains configuration for a single publish channel.
+    #[allow(clippy::all)]
+    #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct PublishChannel {
+        /// The external channel where the resource is registered.
+        #[prost(oneof = "publish_channel::PublishedChannel", tags = "1")]
+        pub published_channel: ::core::option::Option<publish_channel::PublishedChannel>,
+    }
+    /// Nested message and enum types in `PublishChannel`.
+    pub mod publish_channel {
+        /// The external channel where the resource is registered.
+        #[allow(clippy::all)]
+        #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Oneof)]
+        pub enum PublishedChannel {
+            /// Optional. Registers the resource in Agent Registry when set.
+            #[prost(message, tag = "1")]
+            AgentRegistry(super::super::AgentRegistry),
+        }
+    }
+}
+/// Marker message that registers the resource in Agent Registry when present in
+/// `PublishInfo.publish_channels`.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AgentRegistry {}
 /// Message describing a DataAgent object.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -1235,6 +1281,22 @@ pub struct DataAgent {
     /// `projects/*/locations/*/keyRings/*/cryptoKeys/*`.
     #[prost(string, optional, tag = "14")]
     pub kms_key: ::core::option::Option<::prost::alloc::string::String>,
+    /// Optional. Configures external channels (such as Agent Registry) where the
+    /// data agent is published. This field is independent of
+    /// `DataAnalyticsAgent.published_context`.
+    ///
+    /// To unpublish from all channels, clear `publish_info.publish_channels` and
+    /// include `publish_info` in `update_mask`. Deleting the data agent removes
+    /// its registrations, and undeleting it re-publishes according to this field.
+    ///
+    /// Callers need the standard `DataAgent` create, update, or delete IAM
+    /// permission (`geminidataanalytics.dataAgents.create`,
+    /// `geminidataanalytics.dataAgents.update`, or
+    /// `geminidataanalytics.dataAgents.delete`) plus
+    /// `geminidataanalytics.dataAgents.get` when publishing. No separate Agent
+    /// Registry IAM permission is required.
+    #[prost(message, optional, tag = "15")]
+    pub publish_info: ::core::option::Option<PublishInfo>,
     /// Optional. Controls whether BigQuery Agent Analytics trace logging is
     /// enabled for the agent.
     ///
@@ -1273,11 +1335,27 @@ pub struct DataAgent {
     /// `UpdateDataAgent` as described below. A call to `UpdateDataAgent` writes a
     /// field if the field is in `update_mask` or, when `update_mask` is omitted,
     /// if the field is present in the request, even if its value is unchanged.
-    /// The following are rejected with `INVALID_ARGUMENT`:
+    /// Requests that violate any of the following requirements are rejected
+    /// with `INVALID_ARGUMENT`:
     ///
+    /// * `project_id`, `dataset_id`, and `table_id` must be valid BigQuery
+    ///   identifiers (at most 1,024 characters for `project_id` and `dataset_id`,
+    ///   and at most 1,024 UTF-8 bytes for `table_id`): `project_id` must follow the
+    ///   BigQuery project ID format; `dataset_id` may contain only ASCII letters,
+    ///   digits, and underscores (`_`); and `table_id` must be non-blank and may
+    ///   contain only Unicode letters, marks, numbers, connectors (including `_`),
+    ///   dashes, and spaces.
     /// * The table must belong to the same project as the agent.
-    /// * The agent's data source must be BigQuery. BigQuery Agent Analytics is not
-    ///   supported for Looker, Looker Studio or AlloyDB agents.
+    /// * The agent's data source must be BigQuery. Agents with any other data
+    ///   source aren't supported.
+    ///
+    /// Identifier format is checked on `CreateDataAgent`. On `UpdateDataAgent`,
+    /// each identifier written by the call (when new or changed; a subfield mask
+    /// such as `bigquery_agent_analytics_table.table_id` validates only the
+    /// written fields in the mask) is checked, along with any update that makes
+    /// trace logging take effect over a stored malformed table (such as turning
+    /// `bigquery_agent_analytics_enabled` on, publishing a draft that already has
+    /// it on, or switching from a non-BigQuery data source to BigQuery).
     ///
     /// On `UpdateDataAgent`, the table's project is checked whenever the call
     /// writes a table to this field, or turns `bigquery_agent_analytics_enabled`
@@ -1533,12 +1611,13 @@ pub struct CreateDataAgentRequest {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpdateDataAgentRequest {
     /// Optional. Field mask is used to specify the fields to be overwritten in the
-    /// DataAgent resource by the update.
-    /// The fields specified in the update_mask are relative to the resource, not
-    /// the full request. A field will be overwritten if it is in the mask. If the
-    /// user does not provide a mask then all fields with non-default values
-    /// present in the request will be overwritten. If a wildcard mask is provided,
-    /// all fields will be overwritten.
+    /// `DataAgent` resource by the update.
+    /// The fields specified in `update_mask` are relative to the resource, not
+    /// the full request (for example, `display_name`, `description`, or
+    /// `data_analytics_agent.staging_context`). A field is overwritten if it is
+    /// in the mask. Currently, `update_mask` must specify at least one valid
+    /// field path; omitting `update_mask`, passing an empty mask, or passing a
+    /// wildcard mask such as `*` returns `INVALID_ARGUMENT`.
     #[prost(message, optional, tag = "1")]
     pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
     /// Required. The resource being updated.
@@ -1617,46 +1696,42 @@ pub struct OperationMetadata {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SetAgentOpsObservabilityRequest {
-    /// Required. Parent value for SetAgentOpsObservabilityRequest.
-    /// Format: projects/{project}/locations/{location}
+    /// Required. The project and location for which to set agent observability
+    /// settings. Format: `projects/{project}/locations/{location}`
     #[prost(string, tag = "1")]
     pub parent: ::prost::alloc::string::String,
-    /// Optional. Whether to enable or disable AgentOps observability.
-    /// When update_mask is provided, this field is ignored unless specified in the
-    /// mask.
+    /// Optional. Whether to enable or disable agent observability. If you provide
+    /// `update_mask`, this field is ignored unless the mask includes
+    /// `telemetry_enabled`.
     #[prost(bool, tag = "2")]
     pub telemetry_enabled: bool,
     /// Required. The data source type for which to set observability settings.
-    /// Examples: "bigquery", "looker"
+    /// The only supported value is `bigquery`.
     #[prost(string, tag = "3")]
     pub data_source_type: ::prost::alloc::string::String,
-    /// Optional. Whether BigQuery Agent Analytics is enabled.
-    /// Note: An explicit `update_mask` containing "bqaa_enabled" is required to
-    /// modify this field. If `update_mask` is omitted, this field is ignored and
-    /// an existing enabled setting cannot be disabled.
+    /// Optional. Whether BigQuery Agent Analytics is enabled. To change this
+    /// field, include `bqaa_enabled` in `update_mask`. If you omit `update_mask`,
+    /// this field is ignored, and you can't disable a setting that is already
+    /// enabled.
     ///
-    /// This is a project-level setting and does not by itself enable trace
-    /// logging for any individual agent. Per-agent trace logging is controlled
-    /// by `DataAgent.bigquery_agent_analytics_enabled` together with
-    /// `DataAgent.bigquery_agent_analytics_table`; an agent does not inherit
-    /// this setting.
+    /// This project-level setting doesn't enable trace logging for individual
+    /// agents. Trace logging for each agent is controlled by the
+    /// `bigquery_agent_analytics_enabled` and `bigquery_agent_analytics_table`
+    /// fields of `DataAgent`. Agents don't inherit this setting.
     #[prost(bool, tag = "4")]
     pub bqaa_enabled: bool,
-    /// Optional. Field mask is used to specify the fields to be overwritten by the
-    /// update. The fields specified in the update_mask are relative to the
-    /// resource. A field will be overwritten if it is in the mask.
+    /// Optional. The fields of this request to update. A field is overwritten only
+    /// if it is in the mask.
     ///
-    /// If the user does not provide a mask, only `telemetry_enabled` will be
-    /// updated (for backward compatibility with legacy callers). Note that
-    /// disabling BigQuery Agent Analytics (`bqaa_enabled = false`) requires
-    /// providing an explicit `update_mask` containing "bqaa_enabled".
+    /// If you don't provide a mask, only `telemetry_enabled` is updated, for
+    /// backward compatibility. To disable BigQuery Agent Analytics (set
+    /// `bqaa_enabled` to `false`), include `bqaa_enabled` in `update_mask`.
     ///
-    /// Per AIP-161:
+    /// The mask follows [AIP-161](<https://google.aip.dev/161>):
     ///
-    /// * The special wildcard value '\*' is supported to update all fields.
-    /// * Field paths should use snake_case, though camelCase equivalents
-    ///   (`telemetryEnabled`, `bqaaEnabled`) are accepted for REST/JSON
-    ///   transcoding compatibility.
+    /// * To update all fields, use the wildcard value `*`.
+    /// * Use snake_case field paths. The camelCase equivalents (`telemetryEnabled`
+    ///   and `bqaaEnabled`) are also accepted for REST and JSON transcoding.
     #[prost(message, optional, tag = "5")]
     pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
 }
@@ -1672,12 +1747,12 @@ pub struct SetAgentOpsObservabilityMetadata {}
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RetrieveAgentOpsObservabilityRequest {
-    /// Required. Parent value for RetrieveAgentOpsObservabilityRequest.
-    /// Format: projects/{project}/locations/{location}
+    /// Required. The project and location for which to retrieve agent
+    /// observability settings. Format: `projects/{project}/locations/{location}`
     #[prost(string, tag = "1")]
     pub parent: ::prost::alloc::string::String,
     /// Required. The data source type for which to retrieve observability
-    /// settings. Examples: "bigquery", "looker"
+    /// settings. The only supported value is `bigquery`.
     #[prost(string, tag = "2")]
     pub data_source_type: ::prost::alloc::string::String,
 }
@@ -1685,19 +1760,19 @@ pub struct RetrieveAgentOpsObservabilityRequest {
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RetrieveAgentOpsObservabilityResponse {
-    /// Output only. Whether AgentOps observability telemetry is enabled.
+    /// Output only. Whether agent observability telemetry is enabled.
     #[prost(bool, tag = "1")]
     pub telemetry_enabled: bool,
-    /// Output only. Whether BigQuery API is enabled.
+    /// Output only. Whether the BigQuery API is enabled.
     #[prost(bool, tag = "3")]
     pub bigquery_enabled: bool,
-    /// Output only. Whether Cloud Trace API is enabled.
+    /// Output only. Whether the Cloud Trace API is enabled.
     #[prost(bool, tag = "4")]
     pub cloud_trace_enabled: bool,
-    /// Output only. Whether Cloud Monitoring API is enabled.
+    /// Output only. Whether the Cloud Monitoring API is enabled.
     #[prost(bool, tag = "5")]
     pub cloud_monitoring_enabled: bool,
-    /// Output only. Whether Cloud Logging API is enabled.
+    /// Output only. Whether the Cloud Logging API is enabled.
     #[prost(bool, tag = "6")]
     pub cloud_logging_enabled: bool,
     /// Output only. Whether BigQuery Agent Analytics is enabled.
@@ -1712,6 +1787,7 @@ pub mod data_agent_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -2119,7 +2195,7 @@ pub mod data_agent_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Enables/Disables required GCP services and configures AgentOps
+        /// Enables or disables required Google Cloud services and configures agent
         /// observability settings.
         pub async fn set_agent_ops_observability(
             &mut self,
@@ -2150,7 +2226,7 @@ pub mod data_agent_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Gets AgentOps observability settings and status of required services.
+        /// Gets agent observability settings and the status of required services.
         pub async fn retrieve_agent_ops_observability(
             &mut self,
             request: impl tonic::IntoRequest<super::RetrieveAgentOpsObservabilityRequest>,
@@ -3035,6 +3111,7 @@ pub mod data_chat_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

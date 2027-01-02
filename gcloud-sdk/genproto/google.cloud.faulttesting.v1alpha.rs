@@ -70,6 +70,9 @@ pub struct FaultTestingLog {
     /// Output only.
     #[prost(enumeration = "State", tag = "3")]
     pub state: i32,
+    /// Output only. The duration spent in the previous state.
+    #[prost(message, optional, tag = "6")]
+    pub previous_state_duration: ::core::option::Option<::prost_types::Duration>,
     /// Optional. Describes the reason for the state change.
     #[prost(string, tag = "4")]
     pub reason: ::prost::alloc::string::String,

@@ -611,12 +611,21 @@ pub struct VerifyConfidentialGkeRequest {
     pub options: ::core::option::Option<
         verify_confidential_gke_request::ConfidentialGkeOptions,
     >,
-    /// Optional. Optional platform security architecture hint for the verifier
-    /// engine. Defaults to `VIRTUALIZED_CVM` behavior if unspecified.
+    /// Optional. The platform type of the attester. It determines which
+    /// attestation evidence is required. Defaults to `VIRTUALIZED_CVM` behavior if
+    /// unspecified.
     #[prost(enumeration = "verify_confidential_gke_request::PlatformType", tag = "4")]
     pub platform_type: i32,
-    /// Required. A tee attestation report, used to populate hardware rooted
-    /// claims.
+    /// Optional. Evidence from an NVIDIA BareMetal Secure AI (BMSAI) host.
+    /// Required when `platform_type` is `BMSAI`, and must not be set otherwise.
+    #[prost(message, optional, tag = "5")]
+    pub bmsai_attestation: ::core::option::Option<BmsaiAttestation>,
+    /// Optional. The VM identity token of the host, from the Compute Engine
+    /// metadata server. Required when `platform_type` is `BMSAI`.
+    #[prost(string, tag = "6")]
+    pub vm_identity_token: ::prost::alloc::string::String,
+    /// Required, except when `platform_type` is `BMSAI`.
+    /// A tee attestation report, used to populate hardware rooted claims.
     #[prost(oneof = "verify_confidential_gke_request::TeeAttestation", tags = "2")]
     pub tee_attestation: ::core::option::Option<
         verify_confidential_gke_request::TeeAttestation,
@@ -664,6 +673,10 @@ pub mod verify_confidential_gke_request {
         VirtualizedCvm = 1,
         /// Bare Metal host using a vTPM.
         BareMetalVtpm = 2,
+        /// NVIDIA BareMetal Secure AI (BMSAI) host.
+        /// `bmsai_attestation` and `vm_identity_token` are required, and
+        /// `tpm_attestation` must not be set.
+        Bmsai = 3,
     }
     impl PlatformType {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -675,6 +688,7 @@ pub mod verify_confidential_gke_request {
                 Self::Unspecified => "PLATFORM_TYPE_UNSPECIFIED",
                 Self::VirtualizedCvm => "VIRTUALIZED_CVM",
                 Self::BareMetalVtpm => "BARE_METAL_VTPM",
+                Self::Bmsai => "BMSAI",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -683,12 +697,13 @@ pub mod verify_confidential_gke_request {
                 "PLATFORM_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
                 "VIRTUALIZED_CVM" => Some(Self::VirtualizedCvm),
                 "BARE_METAL_VTPM" => Some(Self::BareMetalVtpm),
+                "BMSAI" => Some(Self::Bmsai),
                 _ => None,
             }
         }
     }
-    /// Required. A tee attestation report, used to populate hardware rooted
-    /// claims.
+    /// Required, except when `platform_type` is `BMSAI`.
+    /// A tee attestation report, used to populate hardware rooted claims.
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum TeeAttestation {
@@ -697,6 +712,22 @@ pub mod verify_confidential_gke_request {
         #[prost(message, tag = "2")]
         TpmAttestation(super::TpmAttestation),
     }
+}
+/// Evidence from an NVIDIA BareMetal Secure AI (BMSAI) host.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BmsaiAttestation {
+    /// Required. CBOR-encoded Conceptual Message Wrapper (CMW, tag 907) bundle
+    /// with the BMSAI Platform token (lane 44234) and Tenant token (lane 44241).
+    #[prost(bytes = "vec", tag = "1")]
+    pub cmw_token: ::prost::alloc::vec::Vec<u8>,
+    /// Required. The Dynamic Root of Trust for Measurement (DRTM) event log of the
+    /// host boot.
+    #[prost(bytes = "vec", tag = "2")]
+    pub drtm_event_log: ::prost::alloc::vec::Vec<u8>,
+    /// Required. The Canonical Event Log of Confidential GKE events.
+    #[prost(bytes = "vec", tag = "3")]
+    pub canonical_event_log: ::prost::alloc::vec::Vec<u8>,
 }
 /// VerifyConfidentialGkeResponse response is returened once a Confidential GKE
 /// attestation has been successfully verified, containing a signed OIDC token.
@@ -866,6 +897,7 @@ pub mod confidential_computing_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

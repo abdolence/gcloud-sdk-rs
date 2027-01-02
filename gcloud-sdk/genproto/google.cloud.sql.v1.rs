@@ -7,6 +7,7 @@ pub mod sql_available_database_versions_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -1048,10 +1049,10 @@ pub struct IpConfiguration {
     /// Whether the instance is assigned a public IP address or not.
     #[prost(message, optional, tag = "1")]
     pub ipv4_enabled: ::core::option::Option<bool>,
-    /// The resource link for the VPC network from which the Cloud SQL instance is
-    /// accessible for private IP. For example,
-    /// `/projects/myProject/global/networks/default`. This setting can
-    /// be updated, but it cannot be removed after it is set.
+    /// The resource name for the VPC network that your Cloud SQL instance uses
+    /// for private IP connectivity. For example:
+    /// `projects/myProject/global/networks/default`. After you set this field,
+    /// you can update it, but you can't remove it.
     #[prost(string, tag = "2")]
     pub private_network: ::prost::alloc::string::String,
     /// Use `ssl_mode` instead.
@@ -1582,6 +1583,66 @@ pub struct DiskEncryptionConfiguration {
     /// not enforced, then CMEK logs are encrypted by the Cloud Storage service.
     #[prost(bool, optional, tag = "4")]
     pub cmek_source_log_encryption_enforced: ::core::option::Option<bool>,
+    /// Optional. Automatic CMEK re-encryption configuration. If not set on
+    /// create, the server applies the default (`\[INSTANCE\]` for CMEK instances).
+    /// If not set on update, the current value is kept. Set it with an empty
+    /// `resources` list to opt out.
+    #[prost(message, optional, tag = "5")]
+    pub auto_reencrypt_config: ::core::option::Option<AutoReencryptConfig>,
+}
+/// Configuration for automatic CMEK re-encryption when the primary version of
+/// the instance's Cloud KMS key rotates.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AutoReencryptConfig {
+    /// Optional. The resources to re-encrypt automatically when the key rotates.
+    /// An empty list disables automatic re-encryption. Duplicates are rejected.
+    /// Order is not significant.
+    #[prost(enumeration = "auto_reencrypt_config::Resource", repeated, tag = "1")]
+    pub resources: ::prost::alloc::vec::Vec<i32>,
+}
+/// Nested message and enum types in `AutoReencryptConfig`.
+pub mod auto_reencrypt_config {
+    /// A resource type that can be automatically re-encrypted.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum Resource {
+        /// Must not be used. Requests that include this value are rejected.
+        Unspecified = 0,
+        /// The instance's disks and replication-log storage.
+        Instance = 1,
+    }
+    impl Resource {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "RESOURCE_UNSPECIFIED",
+                Self::Instance => "INSTANCE",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "RESOURCE_UNSPECIFIED" => Some(Self::Unspecified),
+                "INSTANCE" => Some(Self::Instance),
+                _ => None,
+            }
+        }
+    }
 }
 /// Disk encryption status for an instance.
 #[allow(clippy::all)]
@@ -2216,6 +2277,60 @@ pub mod password_validation_policy {
         }
     }
 }
+/// Represents instance-level password validation policy configurations for SQL
+/// Server local logins.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SqlServerPasswordValidationPolicy {
+    /// Optional. Enables password policy enforcement for SQL Server logins created
+    /// via Cloud SQL APIs.
+    ///
+    /// When set to `true`, Cloud SQL enforces default password policy rules when
+    /// creating or altering logins via the Control Plane:
+    ///
+    /// * Minimum length of 8 characters (can be overridden by
+    ///   `password_minimum_length`).
+    /// * Character complexity (password must contain characters from at least 3 of
+    ///   4 categories:
+    ///   uppercase, lowercase, numbers, and special characters).
+    /// * Password must not contain the SQL Server login name.
+    ///
+    /// Setting this flag to `true` also allows configuring custom password policy
+    /// rules on the instance (such as history length, minimum age, and maximum
+    /// age).
+    ///
+    /// Note: Password policies are already enforced by default for logins created
+    /// directly within SQL Server T-SQL. Setting this flag to `true` will also
+    /// enable password policy enforcement for logins created via Cloud SQL APIs.
+    #[prost(message, optional, tag = "1")]
+    pub enable_password_policy: ::core::option::Option<bool>,
+    /// Optional. Specifies the minimum number of characters required for passwords
+    /// on local logins. Allowed values range from 8 to 14 for SQL Server 2022, and
+    /// 8 to 128 for SQL Server 2025. If unspecified, defaults to 8. Requires
+    /// `enable_password_policy` to be `true`.
+    #[prost(message, optional, tag = "2")]
+    pub password_minimum_length: ::core::option::Option<i32>,
+    /// Optional. Specifies the number of previously used passwords that cannot be
+    /// reused when creating or updating a password for a local login. Allowed
+    /// values range from 1 to 24. If set to `null`, password history validation is
+    /// disabled for the instance. Requires `enable_password_policy` to be `true`.
+    #[prost(message, optional, tag = "3")]
+    pub password_history_length: ::core::option::Option<i32>,
+    /// Optional. Specifies the minimum duration that must pass before a password
+    /// can be changed for a local login. Allowed values range from 1 to 999 days
+    /// (must be a whole number of days; sub-day values are not supported). If set
+    /// to `null`, minimum age validation is disabled for the instance. Requires
+    /// `enable_password_policy` to be `true`.
+    #[prost(message, optional, tag = "4")]
+    pub password_minimum_age: ::core::option::Option<::prost_types::Duration>,
+    /// Optional. Specifies the maximum duration that a password remains valid
+    /// before it expires for a local login. Allowed values range from 1 to 999
+    /// days (must be a whole number of days; sub-day values are not supported). If
+    /// set to `null`, password expiration validation is disabled for the instance.
+    /// Requires `enable_password_policy` to be `true`.
+    #[prost(message, optional, tag = "5")]
+    pub password_maximum_age: ::core::option::Option<::prost_types::Duration>,
+}
 /// Data cache configurations.
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
@@ -2357,16 +2472,18 @@ pub struct Settings {
     /// Insights configuration, for now relevant only for Postgres.
     #[prost(message, optional, tag = "25")]
     pub insights_config: ::core::option::Option<InsightsConfig>,
-    /// Optional. Enables Microsoft Distributed Transaction Coordinator (MSDTC) for
-    /// SQL Server.
+    /// Optional. Whether Microsoft Distributed Transaction Coordinator (MSDTC) is
+    /// enabled for the instance. MSDTC is supported only for Cloud SQL for SQL
+    /// Server instances that use private services access, with public IP and
+    /// Private Service Connect disabled.
     #[prost(bool, optional, tag = "58")]
     pub msdtc_enabled: ::core::option::Option<bool>,
-    /// Optional. RPC authentication mode for Microsoft Distributed Transaction
-    /// Coordinator (MSDTC).
+    /// Optional. The RPC authentication mode for Microsoft Distributed Transaction
+    /// Coordinator (MSDTC). Takes effect only when `msdtc_enabled` is `true`.
     #[prost(enumeration = "settings::MsdtcRpcAuthMode", optional, tag = "60")]
     pub msdtc_rpc_auth_mode: ::core::option::Option<i32>,
     /// The local user password validation policy of the instance for PostgreSQL
-    /// and MySQL.
+    /// and MySQL. For SQL Server, see `sql_server_password_validation_policy`.
     #[prost(message, optional, tag = "27")]
     pub password_validation_policy: ::core::option::Option<PasswordValidationPolicy>,
     /// SQL Server specific audit configuration.
@@ -2462,6 +2579,18 @@ pub struct Settings {
     /// creation.
     #[prost(message, optional, tag = "55")]
     pub initial_users_config: ::core::option::Option<InitialUsersConfig>,
+    /// Optional. Instance-level password validation policy configuration for SQL
+    /// Server local logins.
+    #[prost(message, optional, tag = "61")]
+    pub sql_server_password_validation_policy: ::core::option::Option<
+        SqlServerPasswordValidationPolicy,
+    >,
+    /// Optional. Controls whether to allow connecting to the instance using the
+    /// managed connect tunnel. When `ENABLED`, authorized users can connect to the
+    /// instance through the managed connect tunnel. When `DISABLED` (the default),
+    /// connections through the managed connect tunnel are rejected.
+    #[prost(enumeration = "settings::ConnectTunnelAccess", optional, tag = "63")]
+    pub connect_tunnel_access: ::core::option::Option<i32>,
 }
 /// Nested message and enum types in `Settings`.
 pub mod settings {
@@ -2533,19 +2662,22 @@ pub mod settings {
     pub enum MsdtcRpcAuthMode {
         /// Unspecified RPC authentication mode.
         Unspecified = 0,
-        /// Allow only secure RPC calls. Both servers (caller and receiver) must
-        /// successfully verify each other's identities, typically using Active
-        /// Directory machine accounts and Kerberos Service Principal Names (SPNs).
-        /// This is equivalent to Mutual Authentication in Microsoft SQL Server on
+        /// Allows only mutually authenticated RPC calls. The caller and the receiver
+        /// each verify the other's identity, typically with Active Directory
+        /// machine accounts and Kerberos service principal names (SPNs). This is
+        /// equivalent to the Mutual Authentication Required setting for MSDTC on
         /// Windows.
         AllowOnlySecureRpcCalls = 1,
-        /// Similar to Incoming authentication mode in Microsoft SQL Server on
-        /// Windows, the caller authenticates to the receiver.
-        /// The receiver verifies the caller's identity, but the Receiver does not
-        /// authenticate itself back to the caller.
+        /// Authenticates the caller to the receiver, but the receiver doesn't
+        /// authenticate itself back to the caller. This is equivalent to the
+        /// Incoming Caller Authentication Required setting for MSDTC on Windows.
         FallbackToUnsecureRpcIfNecessary = 2,
-        /// No authentication. Highly insecure and thus should only be used on
-        /// already secure networks and never over public IP.
+        /// Turns off RPC authentication. MSDTC accepts RPC calls without verifying
+        /// the identity of the caller, so any client that can reach the instance
+        /// can send MSDTC RPC calls to it. Use this mode only on a trusted network,
+        /// and use VPC firewall rules to limit which clients can reach TCP ports 135
+        /// and 51999 on the instance. This is equivalent to the No Authentication
+        /// Required setting for MSDTC on Windows.
         TurnOffRpcSecurity = 3,
     }
     impl MsdtcRpcAuthMode {
@@ -2712,6 +2844,53 @@ pub mod settings {
                 "DATA_API_ACCESS_UNSPECIFIED" => Some(Self::Unspecified),
                 "DISALLOW_DATA_API" => Some(Self::DisallowDataApi),
                 "ALLOW_DATA_API" => Some(Self::AllowDataApi),
+                _ => None,
+            }
+        }
+    }
+    /// Managed connect tunnel's access to the instance.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum ConnectTunnelAccess {
+        /// Unspecified, effectively the same as `DISABLED`.
+        Unspecified = 0,
+        /// Disallow connecting to the instance using the managed connect tunnel.
+        Disabled = 1,
+        /// Allow connecting to the instance using the managed connect tunnel. This
+        /// allows authorized users to connect to the instance through the
+        /// managed connect tunnel without configuring network peering or authorized
+        /// networks.
+        Enabled = 2,
+    }
+    impl ConnectTunnelAccess {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "CONNECT_TUNNEL_ACCESS_UNSPECIFIED",
+                Self::Disabled => "DISABLED",
+                Self::Enabled => "ENABLED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "CONNECT_TUNNEL_ACCESS_UNSPECIFIED" => Some(Self::Unspecified),
+                "DISABLED" => Some(Self::Disabled),
+                "ENABLED" => Some(Self::Enabled),
                 _ => None,
             }
         }
@@ -4580,6 +4759,7 @@ pub mod sql_backup_runs_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -6097,9 +6277,9 @@ pub struct PointInTimeRestoreContext {
     /// Target instance name.
     #[prost(string, optional, tag = "3")]
     pub target_instance: ::core::option::Option<::prost::alloc::string::String>,
-    /// Optional. The resource link for the VPC network from which the Cloud SQL
-    /// instance is accessible for private IP. For example,
-    /// `/projects/myProject/global/networks/default`.
+    /// Optional. The resource name for the VPC network that your Cloud SQL
+    /// instance uses for private IP connectivity. For example:
+    /// `projects/myProject/global/networks/default`.
     #[prost(string, optional, tag = "4")]
     pub private_network: ::core::option::Option<::prost::alloc::string::String>,
     /// Optional. The name of the allocated IP range for the internal IP Cloud SQL
@@ -8456,6 +8636,7 @@ pub mod sql_instances_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -10205,6 +10386,7 @@ pub mod sql_backups_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -10991,6 +11173,7 @@ pub mod blue_green_deployments_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -11452,7 +11635,8 @@ pub struct GenerateEphemeralCertRequest {
     /// performance.
     #[prost(message, optional, tag = "7")]
     pub read_time: ::core::option::Option<::prost_types::Timestamp>,
-    /// Optional. If set, it will contain the cert valid duration.
+    /// Optional. The valid duration of the certificate. The maximum duration is 25
+    /// hours.
     #[prost(message, optional, tag = "12")]
     pub valid_duration: ::core::option::Option<::prost_types::Duration>,
 }
@@ -11472,6 +11656,7 @@ pub mod sql_connect_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -11754,6 +11939,7 @@ pub mod sql_databases_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -12001,6 +12187,7 @@ pub mod sql_events_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -12096,6 +12283,7 @@ pub mod sql_feature_eligibility_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -12373,6 +12561,7 @@ pub mod sql_flags_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -12492,6 +12681,7 @@ pub mod sql_iam_policies_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -12586,6 +12776,7 @@ pub mod sql_instance_names_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -12746,6 +12937,7 @@ pub mod sql_operations_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -12916,6 +13108,7 @@ pub mod sql_regions_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -13167,6 +13360,7 @@ pub mod sql_ssl_certs_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -13501,6 +13695,7 @@ pub mod sql_tiers_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -14004,6 +14199,32 @@ pub struct SqlServerUserDetails {
     /// Indicates the server roles for this user.
     #[prost(string, repeated, tag = "2")]
     pub server_roles: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Optional. Lists the password policy boolean flags for this user. This
+    /// includes flags to enable or disable password policy and password expiration
+    /// rules configured on the Cloud SQL for SQL Server instance.
+    #[prost(message, optional, tag = "3")]
+    pub password_policy: ::core::option::Option<SqlServerUserPasswordPolicy>,
+}
+/// Represents password policy boolean flags for a SQL Server login that control
+/// whether instance-level password policy and expiration rules apply to this
+/// user.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SqlServerUserPasswordPolicy {
+    /// Optional. Indicates whether the SQL Server `CHECK_POLICY` policy is
+    /// enforced for this login. If set to `true`, the login follows the custom
+    /// password policy configured on the instance (or the default policy if no
+    /// custom policy is configured). If set to `false`, password policy rules are
+    /// ignored for this login.
+    #[prost(bool, optional, tag = "1")]
+    pub check_policy: ::core::option::Option<bool>,
+    /// Optional. Indicates whether the SQL Server `CHECK_EXPIRATION` policy is
+    /// enforced for this login. If set to `true`, the login follows the password
+    /// expiration rules configured on the instance, and the password periodically
+    /// expires, requiring the user to change it to maintain access. If set to
+    /// `false`, expiration rules are ignored for this login.
+    #[prost(bool, optional, tag = "2")]
+    pub check_expiry: ::core::option::Option<bool>,
 }
 /// User list response.
 #[allow(clippy::all)]
@@ -14028,6 +14249,7 @@ pub mod sql_users_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -14354,6 +14576,9 @@ pub struct WorkloadCapture {
     /// Output only. The base backup ID associated with the workload capture.
     #[prost(string, optional, tag = "8")]
     pub backup_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Output only. The maximum duration for this workload capture.
+    #[prost(message, optional, tag = "12")]
+    pub max_capture_duration: ::core::option::Option<::prost_types::Duration>,
     /// Output only. The capture mode of the workload capture.
     #[prost(enumeration = "workload_capture::WorkloadCaptureMode", tag = "13")]
     pub capture_mode: i32,
@@ -14469,6 +14694,7 @@ pub mod sql_workload_captures_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

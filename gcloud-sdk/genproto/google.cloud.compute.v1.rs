@@ -364,14 +364,13 @@ pub struct AccessConfig {
     /// external IPv4 address using BYOIP.
     ///
     /// ```text
-    /// -
-    /// Full resource URL, as in<https://www.googleapis.com/compute/v1/projects/projectId/regions/region/publicDelegatedPrefixes/pdp-name>
-    /// -
-    /// Partial URL, as in
+    /// - Full resource URL, as in
+    /// `<https://www.googleapis.com/compute/v1/projects/{projectId}/regions/{region}/publicDelegatedPrefixes/{pdp-name}`>
+    /// - Partial URL, as in
     ///
     ///
-    ///        - projects/projectId/regions/region/publicDelegatedPrefixes/pdp-name
-    ///        - regions/region/publicDelegatedPrefixes/pdp-name
+    ///        - `projects/{projectId}/regions/{region}/publicDelegatedPrefixes/{pdp-name}`
+    ///        - `regions/{region}/publicDelegatedPrefixes/{pdp-name}`
     /// ```
     #[prost(string, optional, tag = "176818358")]
     pub ip_collection: ::core::option::Option<::prost::alloc::string::String>,
@@ -1403,7 +1402,7 @@ pub struct Address {
     pub network: ::core::option::Option<::prost::alloc::string::String>,
     /// Optional. The URL of the network attachment that this address comes from in the
     /// following format:
-    /// projects/{project}/regions/{region_name}/networkAttachments/{network_attachment_name}.
+    /// `projects/{project}/regions/{region_name}/networkAttachments/{network_attachment_name}`.
     #[prost(string, optional, tag = "224644052")]
     pub network_attachment: ::core::option::Option<::prost::alloc::string::String>,
     /// This signifies the networking tier used for configuring this address and
@@ -1464,8 +1463,8 @@ pub struct Address {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Optional. Producer Service's Service class ID for the region of this address. Can
-    /// only be used with network_attachment. It is not possible to use on its own;
-    /// however, network_attachment can be used without service_class_id.
+    /// only be used with `network_attachment`. It is not possible to use on its
+    /// own; however, `network_attachment` can be used without `service_class_id`.
     #[prost(string, optional, tag = "422763404")]
     pub service_class_id: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] The status of the address, which can be one ofRESERVING, RESERVED, or IN_USE.
@@ -2138,6 +2137,9 @@ pub struct AggregatedListAcceleratorTypesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -2165,8 +2167,14 @@ pub struct AggregatedListAcceleratorTypesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -2248,6 +2256,9 @@ pub struct AggregatedListAddressesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -2275,8 +2286,14 @@ pub struct AggregatedListAddressesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -2358,6 +2375,9 @@ pub struct AggregatedListAutoscalersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -2385,8 +2405,14 @@ pub struct AggregatedListAutoscalersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -2468,6 +2494,9 @@ pub struct AggregatedListBackendBucketsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -2495,8 +2524,14 @@ pub struct AggregatedListBackendBucketsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -2578,6 +2613,9 @@ pub struct AggregatedListBackendServicesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -2605,8 +2643,14 @@ pub struct AggregatedListBackendServicesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -2688,6 +2732,9 @@ pub struct AggregatedListDiskTypesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -2715,8 +2762,14 @@ pub struct AggregatedListDiskTypesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -2798,6 +2851,9 @@ pub struct AggregatedListDisksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -2825,8 +2881,14 @@ pub struct AggregatedListDisksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -2908,6 +2970,9 @@ pub struct AggregatedListForwardingRulesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -2935,8 +3000,14 @@ pub struct AggregatedListForwardingRulesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -3018,6 +3089,9 @@ pub struct AggregatedListFutureReservationsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -3045,8 +3119,14 @@ pub struct AggregatedListFutureReservationsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -3128,6 +3208,9 @@ pub struct AggregatedListGlobalOperationsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -3155,8 +3238,14 @@ pub struct AggregatedListGlobalOperationsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -3238,6 +3327,9 @@ pub struct AggregatedListGlobalVmExtensionPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -3265,8 +3357,14 @@ pub struct AggregatedListGlobalVmExtensionPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -3348,6 +3446,9 @@ pub struct AggregatedListHealthChecksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -3375,8 +3476,14 @@ pub struct AggregatedListHealthChecksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -3458,6 +3565,9 @@ pub struct AggregatedListInstanceGroupManagersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -3485,8 +3595,14 @@ pub struct AggregatedListInstanceGroupManagersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -3568,6 +3684,9 @@ pub struct AggregatedListInstanceGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -3595,8 +3714,14 @@ pub struct AggregatedListInstanceGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -3678,6 +3803,9 @@ pub struct AggregatedListInstanceTemplatesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -3705,8 +3833,14 @@ pub struct AggregatedListInstanceTemplatesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -3788,6 +3922,9 @@ pub struct AggregatedListInstancesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -3815,8 +3952,14 @@ pub struct AggregatedListInstancesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -3898,6 +4041,9 @@ pub struct AggregatedListInstantSnapshotsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -3925,8 +4071,14 @@ pub struct AggregatedListInstantSnapshotsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -4008,6 +4160,9 @@ pub struct AggregatedListInterconnectAttachmentsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -4035,8 +4190,14 @@ pub struct AggregatedListInterconnectAttachmentsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -4118,6 +4279,9 @@ pub struct AggregatedListMachineTypesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -4145,8 +4309,14 @@ pub struct AggregatedListMachineTypesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -4228,6 +4398,9 @@ pub struct AggregatedListNetworkAttachmentsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -4255,8 +4428,14 @@ pub struct AggregatedListNetworkAttachmentsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -4338,6 +4517,9 @@ pub struct AggregatedListNetworkEdgeSecurityServicesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -4365,8 +4547,14 @@ pub struct AggregatedListNetworkEdgeSecurityServicesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -4448,6 +4636,9 @@ pub struct AggregatedListNetworkEndpointGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -4475,8 +4666,14 @@ pub struct AggregatedListNetworkEndpointGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -4558,6 +4755,9 @@ pub struct AggregatedListNetworkFirewallPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -4585,8 +4785,14 @@ pub struct AggregatedListNetworkFirewallPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -4668,6 +4874,9 @@ pub struct AggregatedListNodeGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -4695,8 +4904,14 @@ pub struct AggregatedListNodeGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -4778,6 +4993,9 @@ pub struct AggregatedListNodeTemplatesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -4805,8 +5023,14 @@ pub struct AggregatedListNodeTemplatesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -4888,6 +5112,9 @@ pub struct AggregatedListNodeTypesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -4915,8 +5142,14 @@ pub struct AggregatedListNodeTypesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -4998,6 +5231,9 @@ pub struct AggregatedListPacketMirroringsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -5025,8 +5261,14 @@ pub struct AggregatedListPacketMirroringsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -5108,6 +5350,9 @@ pub struct AggregatedListPublicDelegatedPrefixesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -5135,8 +5380,14 @@ pub struct AggregatedListPublicDelegatedPrefixesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -5218,6 +5469,9 @@ pub struct AggregatedListRegionCommitmentsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -5245,8 +5499,14 @@ pub struct AggregatedListRegionCommitmentsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -5328,6 +5588,9 @@ pub struct AggregatedListRegionCompositeHealthChecksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -5355,8 +5618,14 @@ pub struct AggregatedListRegionCompositeHealthChecksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -5438,6 +5707,9 @@ pub struct AggregatedListRegionHealthAggregationPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -5465,8 +5737,14 @@ pub struct AggregatedListRegionHealthAggregationPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -5548,6 +5826,9 @@ pub struct AggregatedListRegionHealthCheckServicesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -5575,8 +5856,14 @@ pub struct AggregatedListRegionHealthCheckServicesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -5658,6 +5945,9 @@ pub struct AggregatedListRegionHealthSourcesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -5685,8 +5975,14 @@ pub struct AggregatedListRegionHealthSourcesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -5768,6 +6064,9 @@ pub struct AggregatedListRegionNotificationEndpointsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -5795,8 +6094,14 @@ pub struct AggregatedListRegionNotificationEndpointsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -5878,6 +6183,9 @@ pub struct AggregatedListReservationsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -5905,8 +6213,14 @@ pub struct AggregatedListReservationsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -5988,6 +6302,9 @@ pub struct AggregatedListResourcePoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -6015,8 +6332,14 @@ pub struct AggregatedListResourcePoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -6098,6 +6421,9 @@ pub struct AggregatedListRoutersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -6125,8 +6451,14 @@ pub struct AggregatedListRoutersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -6208,6 +6540,9 @@ pub struct AggregatedListSecurityPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -6235,8 +6570,14 @@ pub struct AggregatedListSecurityPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -6318,6 +6659,9 @@ pub struct AggregatedListServiceAttachmentsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -6345,8 +6689,14 @@ pub struct AggregatedListServiceAttachmentsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -6428,6 +6778,9 @@ pub struct AggregatedListSslCertificatesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -6455,8 +6808,14 @@ pub struct AggregatedListSslCertificatesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -6538,6 +6897,9 @@ pub struct AggregatedListSslPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -6565,8 +6927,14 @@ pub struct AggregatedListSslPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -6648,6 +7016,9 @@ pub struct AggregatedListStoragePoolTypesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -6675,8 +7046,14 @@ pub struct AggregatedListStoragePoolTypesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -6758,6 +7135,9 @@ pub struct AggregatedListStoragePoolsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -6785,8 +7165,14 @@ pub struct AggregatedListStoragePoolsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -6868,6 +7254,9 @@ pub struct AggregatedListSubnetworksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -6895,8 +7284,14 @@ pub struct AggregatedListSubnetworksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -7041,6 +7436,9 @@ pub struct AggregatedListTargetHttpProxiesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -7068,8 +7466,14 @@ pub struct AggregatedListTargetHttpProxiesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -7151,6 +7555,9 @@ pub struct AggregatedListTargetHttpsProxiesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -7178,8 +7585,14 @@ pub struct AggregatedListTargetHttpsProxiesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -7261,6 +7674,9 @@ pub struct AggregatedListTargetInstancesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -7288,8 +7704,14 @@ pub struct AggregatedListTargetInstancesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -7371,6 +7793,9 @@ pub struct AggregatedListTargetPoolsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -7398,8 +7823,14 @@ pub struct AggregatedListTargetPoolsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -7481,6 +7912,9 @@ pub struct AggregatedListTargetTcpProxiesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -7508,8 +7942,14 @@ pub struct AggregatedListTargetTcpProxiesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -7591,6 +8031,9 @@ pub struct AggregatedListTargetVpnGatewaysRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -7618,8 +8061,14 @@ pub struct AggregatedListTargetVpnGatewaysRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -7701,6 +8150,9 @@ pub struct AggregatedListUrlMapsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -7728,8 +8180,14 @@ pub struct AggregatedListUrlMapsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -7811,6 +8269,9 @@ pub struct AggregatedListVpnGatewaysRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -7838,8 +8299,14 @@ pub struct AggregatedListVpnGatewaysRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -7921,6 +8388,9 @@ pub struct AggregatedListVpnTunnelsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Indicates whether every visible scope for each scope type (zone, region,
@@ -7948,8 +8418,14 @@ pub struct AggregatedListVpnTunnelsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -9707,7 +10183,6 @@ pub struct AutoscalerAggregatedList {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Unreachable resources.
-    /// end_interface: MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// \[Output Only\] Informational warning message.
@@ -16764,7 +17239,7 @@ pub struct Commitment {
     /// resource types.
     ///
     /// The type must be one of the following:ACCELERATOR_OPTIMIZED, ACCELERATOR_OPTIMIZED_A3,ACCELERATOR_OPTIMIZED_A3_MEGA,COMPUTE_OPTIMIZED, COMPUTE_OPTIMIZED_C2D,
-    /// COMPUTE_OPTIMIZED_C3, COMPUTE_OPTIMIZED_C3D,COMPUTE_OPTIMIZED_H3, GENERAL_PURPOSE,GENERAL_PURPOSE_C4, GENERAL_PURPOSE_E2,GENERAL_PURPOSE_N2, GENERAL_PURPOSE_N2D,GENERAL_PURPOSE_N4, GENERAL_PURPOSE_T2D,GRAPHICS_OPTIMIZED, GRAPHICS_OPTIMIZED_G4,GRAPHICS_OPTIMIZED_G4_VGPU,MEMORY_OPTIMIZED, MEMORY_OPTIMIZED_M3,MEMORY_OPTIMIZED_X4, STORAGE_OPTIMIZED_Z3,STORAGE_OPTIMIZED_Z4DS, STORAGE_OPTIMIZED_Z4DH,STORAGE_OPTIMIZED_Z4D4T,STORAGE_OPTIMIZED_Z4M. For
+    /// COMPUTE_OPTIMIZED_C3, COMPUTE_OPTIMIZED_C3D,COMPUTE_OPTIMIZED_H3, GENERAL_PURPOSE,GENERAL_PURPOSE_C4, GENERAL_PURPOSE_E2,GENERAL_PURPOSE_E4A, GENERAL_PURPOSE_N2,GENERAL_PURPOSE_N2D, GENERAL_PURPOSE_N4,GENERAL_PURPOSE_T2D, GRAPHICS_OPTIMIZED,GRAPHICS_OPTIMIZED_G4,GRAPHICS_OPTIMIZED_G4_VGPU,MEMORY_OPTIMIZED, MEMORY_OPTIMIZED_M3,MEMORY_OPTIMIZED_X4, STORAGE_OPTIMIZED_Z3,STORAGE_OPTIMIZED_Z4DS, STORAGE_OPTIMIZED_Z4DH,STORAGE_OPTIMIZED_Z4D4T,STORAGE_OPTIMIZED_Z4M. For
     /// example, type MEMORY_OPTIMIZED specifies a commitment that
     /// applies only to eligible resources of memory optimized M1 and M2 machine
     /// series. Type GENERAL_PURPOSE specifies a commitment that
@@ -16938,7 +17413,7 @@ pub mod commitment {
     /// resource types.
     ///
     /// The type must be one of the following:ACCELERATOR_OPTIMIZED, ACCELERATOR_OPTIMIZED_A3,ACCELERATOR_OPTIMIZED_A3_MEGA,COMPUTE_OPTIMIZED, COMPUTE_OPTIMIZED_C2D,
-    /// COMPUTE_OPTIMIZED_C3, COMPUTE_OPTIMIZED_C3D,COMPUTE_OPTIMIZED_H3, GENERAL_PURPOSE,GENERAL_PURPOSE_C4, GENERAL_PURPOSE_E2,GENERAL_PURPOSE_N2, GENERAL_PURPOSE_N2D,GENERAL_PURPOSE_N4, GENERAL_PURPOSE_T2D,GRAPHICS_OPTIMIZED, GRAPHICS_OPTIMIZED_G4,GRAPHICS_OPTIMIZED_G4_VGPU,MEMORY_OPTIMIZED, MEMORY_OPTIMIZED_M3,MEMORY_OPTIMIZED_X4, STORAGE_OPTIMIZED_Z3,STORAGE_OPTIMIZED_Z4DS, STORAGE_OPTIMIZED_Z4DH,STORAGE_OPTIMIZED_Z4D4T,STORAGE_OPTIMIZED_Z4M. For
+    /// COMPUTE_OPTIMIZED_C3, COMPUTE_OPTIMIZED_C3D,COMPUTE_OPTIMIZED_H3, GENERAL_PURPOSE,GENERAL_PURPOSE_C4, GENERAL_PURPOSE_E2,GENERAL_PURPOSE_E4A, GENERAL_PURPOSE_N2,GENERAL_PURPOSE_N2D, GENERAL_PURPOSE_N4,GENERAL_PURPOSE_T2D, GRAPHICS_OPTIMIZED,GRAPHICS_OPTIMIZED_G4,GRAPHICS_OPTIMIZED_G4_VGPU,MEMORY_OPTIMIZED, MEMORY_OPTIMIZED_M3,MEMORY_OPTIMIZED_X4, STORAGE_OPTIMIZED_Z3,STORAGE_OPTIMIZED_Z4DS, STORAGE_OPTIMIZED_Z4DH,STORAGE_OPTIMIZED_Z4D4T,STORAGE_OPTIMIZED_Z4M. For
     /// example, type MEMORY_OPTIMIZED specifies a commitment that
     /// applies only to eligible resources of memory optimized M1 and M2 machine
     /// series. Type GENERAL_PURPOSE specifies a commitment that
@@ -16977,6 +17452,8 @@ pub mod commitment {
         GeneralPurposeC4a = 232460888,
         GeneralPurposeC4d = 232460891,
         GeneralPurposeE2 = 301911877,
+        /// CUD bucket for General Purpose E4A machines.
+        GeneralPurposeE4a = 232462810,
         GeneralPurposeN2 = 301912156,
         GeneralPurposeN2d = 232471400,
         GeneralPurposeN4 = 301912158,
@@ -17066,6 +17543,7 @@ pub mod commitment {
                 Self::GeneralPurposeC4a => "GENERAL_PURPOSE_C4A",
                 Self::GeneralPurposeC4d => "GENERAL_PURPOSE_C4D",
                 Self::GeneralPurposeE2 => "GENERAL_PURPOSE_E2",
+                Self::GeneralPurposeE4a => "GENERAL_PURPOSE_E4A",
                 Self::GeneralPurposeN2 => "GENERAL_PURPOSE_N2",
                 Self::GeneralPurposeN2d => "GENERAL_PURPOSE_N2D",
                 Self::GeneralPurposeN4 => "GENERAL_PURPOSE_N4",
@@ -17130,6 +17608,7 @@ pub mod commitment {
                 "GENERAL_PURPOSE_C4A" => Some(Self::GeneralPurposeC4a),
                 "GENERAL_PURPOSE_C4D" => Some(Self::GeneralPurposeC4d),
                 "GENERAL_PURPOSE_E2" => Some(Self::GeneralPurposeE2),
+                "GENERAL_PURPOSE_E4A" => Some(Self::GeneralPurposeE4a),
                 "GENERAL_PURPOSE_N2" => Some(Self::GeneralPurposeN2),
                 "GENERAL_PURPOSE_N2D" => Some(Self::GeneralPurposeN2d),
                 "GENERAL_PURPOSE_N4" => Some(Self::GeneralPurposeN4),
@@ -18082,7 +18561,6 @@ pub struct CrossSiteNetworkList {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Unreachable resources.
-    /// end_interface: MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// \[Output Only\] Informational warning message.
@@ -18534,7 +19012,6 @@ pub struct DeleteCrossSiteNetworkRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -19235,7 +19712,6 @@ pub struct DeleteInterconnectAttachmentGroupRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -19291,7 +19767,6 @@ pub struct DeleteInterconnectGroupRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -19431,7 +19906,6 @@ pub struct DeleteNetworkAttachmentRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -19876,7 +20350,6 @@ pub struct DeleteRegionBackendBucketRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -20561,7 +21034,6 @@ pub struct DeleteRegionUrlMapRequest {
     /// Name of the region scoping this request.
     #[prost(string, tag = "138946292")]
     pub region: ::prost::alloc::string::String,
-    /// begin_interface: MixerMutationRequestBuilder
     /// Request ID to support idempotency.
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
@@ -21341,7 +21813,6 @@ pub struct DeleteWireGroupRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
     /// Name of the wire group resource to delete.
@@ -21667,7 +22138,6 @@ pub struct DetachNetworkEndpointsRegionNetworkEndpointGroupRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -22034,9 +22504,9 @@ pub struct Disk {
     /// values:
     ///
     /// ```text
-    ///   - <https://www.googleapis.com/compute/v1/projects/project/global/machineImages/machineImage>
-    /// - projects/project/global/machineImages/machineImage
-    ///   - global/machineImages/machineImage
+    ///   - `<https://www.googleapis.com/compute/v1/projects/{project}/global/machineImages/{machineImage}`>
+    ///   - `projects/{project}/global/machineImages/{machineImage}`
+    ///   - `global/machineImages/{machineImage}`
     /// ```
     #[prost(string, optional, tag = "21769791")]
     pub source_machine_image: ::core::option::Option<::prost::alloc::string::String>,
@@ -29795,6 +30265,9 @@ pub struct GetNatMappingInfoRoutersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -29818,8 +30291,14 @@ pub struct GetNatMappingInfoRoutersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -31484,6 +31963,9 @@ pub struct GetXpnResourcesProjectsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -31502,8 +31984,14 @@ pub struct GetXpnResourcesProjectsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -34633,7 +35121,6 @@ pub struct HostsListResponse {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Unreachable resources.
-    /// end_interface: MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// An informational warning message.
@@ -35105,7 +35592,7 @@ pub struct HttpRouteAction {
     /// Image optimization policy for this URL Map's route. Available only for
     /// Global EXTERNAL_MANAGED load balancer schemes.
     /// Either Cloud CDN must be enabled on the backend service or backend bucket
-    /// serving the route, or cache policy must be configured on the same route
+    /// serving the route, or cache policy must be configured on the same route.
     #[prost(message, optional, tag = "86640480")]
     pub image_optimization_policy: ::core::option::Option<ImageOptimizationPolicy>,
     /// Specifies the maximum duration (timeout) for streams on the selected route.
@@ -36074,7 +36561,6 @@ pub struct InsertCrossSiteNetworkRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
     /// \[Input Only\] Validate the new configuration, but don't create it.
@@ -36640,7 +37126,6 @@ pub struct InsertInstantSnapshotGroupRequest {
     /// (00000000-0000-0000-0000-000000000000).
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
-    /// begin_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "531359348")]
     pub source_consistency_group: ::core::option::Option<::prost::alloc::string::String>,
     /// Name of the zone for this request.
@@ -36701,7 +37186,6 @@ pub struct InsertInterconnectAttachmentGroupRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -36760,7 +37244,6 @@ pub struct InsertInterconnectGroupRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -36871,7 +37354,6 @@ pub struct InsertNetworkAttachmentRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -37584,7 +38066,6 @@ pub struct InsertRegionInstantSnapshotGroupRequest {
     /// (00000000-0000-0000-0000-000000000000).
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
-    /// begin_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "531359348")]
     pub source_consistency_group: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -37922,7 +38403,6 @@ pub struct InsertRegionUrlMapRequest {
     /// Name of the region scoping this request.
     #[prost(string, tag = "138946292")]
     pub region: ::prost::alloc::string::String,
-    /// begin_interface: MixerMutationRequestBuilder
     /// Request ID to support idempotency.
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
@@ -38586,7 +39066,6 @@ pub struct InsertWireGroupRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
     /// \[Input Only\] Validate the new configuration, but don't create it.
@@ -45550,8 +46029,6 @@ pub struct InterconnectAttachmentGroupsListResponse {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Unreachable resources.
-    /// end_interface:
-    /// MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// \[Output Only\] Informational warning message.
@@ -47148,7 +47625,6 @@ pub struct InterconnectGroupsListResponse {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Unreachable resources.
-    /// end_interface: MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// \[Output Only\] Informational warning message.
@@ -48681,7 +49157,6 @@ pub struct InterconnectsGetDiagnosticsResponse {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct InterconnectsGetMacsecConfigResponse {
-    /// end_interface: MixerGetResponseWithEtagBuilder
     #[prost(string, optional, tag = "3123477")]
     pub etag: ::core::option::Option<::prost::alloc::string::String>,
     #[prost(message, optional, tag = "139315229")]
@@ -49158,6 +49633,9 @@ pub struct ListAcceleratorTypesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -49176,8 +49654,14 @@ pub struct ListAcceleratorTypesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -49258,6 +49742,9 @@ pub struct ListAddressesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -49276,8 +49763,14 @@ pub struct ListAddressesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -49381,6 +49874,9 @@ pub struct ListAutoscalersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -49399,8 +49895,14 @@ pub struct ListAutoscalersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -49481,6 +49983,9 @@ pub struct ListAvailableFeaturesRegionSslPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -49499,8 +50004,14 @@ pub struct ListAvailableFeaturesRegionSslPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -49581,6 +50092,9 @@ pub struct ListAvailableFeaturesSslPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -49599,8 +50113,14 @@ pub struct ListAvailableFeaturesSslPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -49678,6 +50198,9 @@ pub struct ListBackendBucketsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -49696,8 +50219,14 @@ pub struct ListBackendBucketsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -49775,6 +50304,9 @@ pub struct ListBackendServicesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -49793,8 +50325,14 @@ pub struct ListBackendServicesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -49879,6 +50417,9 @@ pub struct ListBgpRoutesRoutersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -49897,8 +50438,14 @@ pub struct ListBgpRoutesRoutersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -50090,6 +50637,9 @@ pub struct ListCrossSiteNetworksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -50108,8 +50658,14 @@ pub struct ListCrossSiteNetworksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -50187,6 +50743,9 @@ pub struct ListDiskTypesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -50205,8 +50764,14 @@ pub struct ListDiskTypesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -50287,6 +50852,9 @@ pub struct ListDisksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -50305,8 +50873,14 @@ pub struct ListDisksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -50387,6 +50961,9 @@ pub struct ListDisksStoragePoolsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -50405,8 +50982,14 @@ pub struct ListDisksStoragePoolsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -50490,6 +51073,9 @@ pub struct ListErrorsInstanceGroupManagersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The name of the managed instance group.
@@ -50514,8 +51100,14 @@ pub struct ListErrorsInstanceGroupManagersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -50598,6 +51190,9 @@ pub struct ListErrorsRegionInstanceGroupManagersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The name of the managed instance group.
@@ -50622,8 +51217,14 @@ pub struct ListErrorsRegionInstanceGroupManagersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -50705,6 +51306,9 @@ pub struct ListExternalVpnGatewaysRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -50723,8 +51327,14 @@ pub struct ListExternalVpnGatewaysRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -50802,6 +51412,9 @@ pub struct ListFirewallPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -50820,8 +51433,14 @@ pub struct ListFirewallPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -50901,6 +51520,9 @@ pub struct ListFirewallsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -50919,8 +51541,14 @@ pub struct ListFirewallsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -50998,6 +51626,9 @@ pub struct ListForwardingRulesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -51016,8 +51647,14 @@ pub struct ListForwardingRulesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -51098,6 +51735,9 @@ pub struct ListFutureReservationsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -51116,8 +51756,14 @@ pub struct ListFutureReservationsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -51198,6 +51844,9 @@ pub struct ListGlobalAddressesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -51216,8 +51865,14 @@ pub struct ListGlobalAddressesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -51295,6 +51950,9 @@ pub struct ListGlobalForwardingRulesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -51313,8 +51971,14 @@ pub struct ListGlobalForwardingRulesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -51392,6 +52056,9 @@ pub struct ListGlobalNetworkEndpointGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -51410,8 +52077,14 @@ pub struct ListGlobalNetworkEndpointGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -51489,6 +52162,9 @@ pub struct ListGlobalOperationsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -51507,8 +52183,14 @@ pub struct ListGlobalOperationsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -51586,6 +52268,9 @@ pub struct ListGlobalOrganizationOperationsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -51604,8 +52289,14 @@ pub struct ListGlobalOrganizationOperationsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -51683,6 +52374,9 @@ pub struct ListGlobalPublicDelegatedPrefixesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -51701,8 +52395,14 @@ pub struct ListGlobalPublicDelegatedPrefixesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -51780,6 +52480,9 @@ pub struct ListGlobalVmExtensionPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -51798,8 +52501,14 @@ pub struct ListGlobalVmExtensionPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -51877,6 +52586,9 @@ pub struct ListHealthChecksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -51895,8 +52607,14 @@ pub struct ListHealthChecksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -51981,6 +52699,9 @@ pub struct ListHostsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -51999,8 +52720,14 @@ pub struct ListHostsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -52081,6 +52808,9 @@ pub struct ListImageViewsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -52099,8 +52829,14 @@ pub struct ListImageViewsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -52181,6 +52917,9 @@ pub struct ListImagesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -52199,8 +52938,14 @@ pub struct ListImagesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -52278,6 +53023,9 @@ pub struct ListInstanceGroupManagerResizeRequestsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The name of the managed instance group. The name should conform to RFC1035.
@@ -52299,8 +53047,14 @@ pub struct ListInstanceGroupManagerResizeRequestsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -52382,6 +53136,9 @@ pub struct ListInstanceGroupManagersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -52400,8 +53157,14 @@ pub struct ListInstanceGroupManagersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -52483,6 +53246,9 @@ pub struct ListInstanceGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -52501,8 +53267,14 @@ pub struct ListInstanceGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -52584,6 +53356,9 @@ pub struct ListInstanceTemplatesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -52602,8 +53377,14 @@ pub struct ListInstanceTemplatesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -52681,6 +53462,9 @@ pub struct ListInstancesInstanceGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The name of the instance group from which you want to generate a list
@@ -52708,8 +53492,14 @@ pub struct ListInstancesInstanceGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -52791,6 +53581,9 @@ pub struct ListInstancesRegionInstanceGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Name of the regional instance group for which we want to list the
@@ -52813,8 +53606,14 @@ pub struct ListInstancesRegionInstanceGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -52900,6 +53699,9 @@ pub struct ListInstancesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -52918,8 +53720,14 @@ pub struct ListInstancesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -52960,7 +53768,6 @@ pub struct ListInstantSnapshotGroups {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Unreachable resources.
-    /// end_interface: MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// \[Output Only\] Informational warning message.
@@ -53033,6 +53840,9 @@ pub struct ListInstantSnapshotGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -53051,8 +53861,14 @@ pub struct ListInstantSnapshotGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -53133,6 +53949,9 @@ pub struct ListInstantSnapshotsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -53151,8 +53970,14 @@ pub struct ListInstantSnapshotsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -53233,6 +54058,9 @@ pub struct ListInterconnectAttachmentGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -53251,8 +54079,14 @@ pub struct ListInterconnectAttachmentGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -53330,6 +54164,9 @@ pub struct ListInterconnectAttachmentsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -53348,8 +54185,14 @@ pub struct ListInterconnectAttachmentsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -53430,6 +54273,9 @@ pub struct ListInterconnectGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -53448,8 +54294,14 @@ pub struct ListInterconnectGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -53527,6 +54379,9 @@ pub struct ListInterconnectLocationsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -53545,8 +54400,14 @@ pub struct ListInterconnectLocationsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -53624,6 +54485,9 @@ pub struct ListInterconnectRemoteLocationsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -53642,8 +54506,14 @@ pub struct ListInterconnectRemoteLocationsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -53721,6 +54591,9 @@ pub struct ListInterconnectsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -53739,8 +54612,14 @@ pub struct ListInterconnectsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -53818,6 +54697,9 @@ pub struct ListLicensesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -53836,8 +54718,14 @@ pub struct ListLicensesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -53915,6 +54803,9 @@ pub struct ListMachineImagesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -53933,8 +54824,14 @@ pub struct ListMachineImagesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -54012,6 +54909,9 @@ pub struct ListMachineTypesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -54030,8 +54930,14 @@ pub struct ListMachineTypesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -54112,6 +55018,9 @@ pub struct ListManagedInstancesInstanceGroupManagersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The name of the managed instance group.
@@ -54133,8 +55042,14 @@ pub struct ListManagedInstancesInstanceGroupManagersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -54216,6 +55131,9 @@ pub struct ListManagedInstancesRegionInstanceGroupManagersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The name of the managed instance group.
@@ -54237,8 +55155,14 @@ pub struct ListManagedInstancesRegionInstanceGroupManagersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -54319,6 +55243,9 @@ pub struct ListManagedRulesetsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -54337,8 +55264,14 @@ pub struct ListManagedRulesetsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -54416,6 +55349,9 @@ pub struct ListNamedSetsRoutersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -54434,8 +55370,14 @@ pub struct ListNamedSetsRoutersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -54520,6 +55462,9 @@ pub struct ListNetworkAttachmentsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -54538,8 +55483,14 @@ pub struct ListNetworkAttachmentsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -54620,6 +55571,9 @@ pub struct ListNetworkEndpointGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -54638,8 +55592,14 @@ pub struct ListNetworkEndpointGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -54721,6 +55681,9 @@ pub struct ListNetworkEndpointsGlobalNetworkEndpointGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -54743,8 +55706,14 @@ pub struct ListNetworkEndpointsGlobalNetworkEndpointGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -54822,6 +55791,9 @@ pub struct ListNetworkEndpointsNetworkEndpointGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -54849,8 +55821,14 @@ pub struct ListNetworkEndpointsNetworkEndpointGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -54932,6 +55910,9 @@ pub struct ListNetworkEndpointsRegionNetworkEndpointGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -54954,8 +55935,14 @@ pub struct ListNetworkEndpointsRegionNetworkEndpointGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -55037,6 +56024,9 @@ pub struct ListNetworkFirewallPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -55055,8 +56045,14 @@ pub struct ListNetworkFirewallPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -55134,6 +56130,9 @@ pub struct ListNetworkProfilesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -55152,8 +56151,14 @@ pub struct ListNetworkProfilesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -55231,6 +56236,9 @@ pub struct ListNetworksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -55249,8 +56257,14 @@ pub struct ListNetworksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -55328,6 +56342,9 @@ pub struct ListNodeGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -55346,8 +56363,14 @@ pub struct ListNodeGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -55428,6 +56451,9 @@ pub struct ListNodeTemplatesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -55446,8 +56472,14 @@ pub struct ListNodeTemplatesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -55528,6 +56560,9 @@ pub struct ListNodeTypesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -55546,8 +56581,14 @@ pub struct ListNodeTypesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -55628,6 +56669,9 @@ pub struct ListNodesNodeGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -55649,8 +56693,14 @@ pub struct ListNodesNodeGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -55731,6 +56781,9 @@ pub struct ListOrganizationSecurityPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -55749,8 +56802,14 @@ pub struct ListOrganizationSecurityPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -55828,6 +56887,9 @@ pub struct ListPacketMirroringsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -55846,8 +56908,14 @@ pub struct ListPacketMirroringsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -55932,6 +57000,9 @@ pub struct ListPeeringRoutesNetworksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -55953,8 +57024,14 @@ pub struct ListPeeringRoutesNetworksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -56086,6 +57163,9 @@ pub struct ListPerInstanceConfigsInstanceGroupManagersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The name of the managed instance group. It should conform to RFC1035.
@@ -56107,8 +57187,14 @@ pub struct ListPerInstanceConfigsInstanceGroupManagersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -56191,6 +57277,9 @@ pub struct ListPerInstanceConfigsRegionInstanceGroupManagersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The name of the managed instance group. It should conform to RFC1035.
@@ -56212,8 +57301,14 @@ pub struct ListPerInstanceConfigsRegionInstanceGroupManagersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -56294,6 +57389,9 @@ pub struct ListPreconfiguredExpressionSetsOrganizationSecurityPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -56312,8 +57410,14 @@ pub struct ListPreconfiguredExpressionSetsOrganizationSecurityPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -56391,6 +57495,9 @@ pub struct ListPreconfiguredExpressionSetsSecurityPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -56409,8 +57516,14 @@ pub struct ListPreconfiguredExpressionSetsSecurityPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -56488,6 +57601,9 @@ pub struct ListPreviewFeaturesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -56506,8 +57622,14 @@ pub struct ListPreviewFeaturesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -56585,6 +57707,9 @@ pub struct ListPublicAdvertisedPrefixesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -56603,8 +57728,14 @@ pub struct ListPublicAdvertisedPrefixesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -56682,6 +57813,9 @@ pub struct ListPublicDelegatedPrefixesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -56700,8 +57834,14 @@ pub struct ListPublicDelegatedPrefixesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -56782,6 +57922,9 @@ pub struct ListReferrersInstancesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// Name of the target instance scoping this request, or '-' if the
@@ -56804,8 +57947,14 @@ pub struct ListReferrersInstancesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -56886,6 +58035,9 @@ pub struct ListRegionAutoscalersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -56904,8 +58056,14 @@ pub struct ListRegionAutoscalersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -56986,6 +58144,9 @@ pub struct ListRegionBackendBucketsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -57004,8 +58165,14 @@ pub struct ListRegionBackendBucketsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -57086,6 +58253,9 @@ pub struct ListRegionBackendServicesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -57104,8 +58274,14 @@ pub struct ListRegionBackendServicesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -57186,6 +58362,9 @@ pub struct ListRegionCommitmentsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -57204,8 +58383,14 @@ pub struct ListRegionCommitmentsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -57286,6 +58471,9 @@ pub struct ListRegionCompositeHealthChecksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -57304,8 +58492,14 @@ pub struct ListRegionCompositeHealthChecksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -57386,6 +58580,9 @@ pub struct ListRegionDiskTypesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -57404,8 +58601,14 @@ pub struct ListRegionDiskTypesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -57486,6 +58689,9 @@ pub struct ListRegionDisksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -57504,8 +58710,14 @@ pub struct ListRegionDisksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -57586,6 +58798,9 @@ pub struct ListRegionHealthAggregationPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -57604,8 +58819,14 @@ pub struct ListRegionHealthAggregationPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -57686,6 +58907,9 @@ pub struct ListRegionHealthCheckServicesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -57704,8 +58928,14 @@ pub struct ListRegionHealthCheckServicesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -57786,6 +59016,9 @@ pub struct ListRegionHealthChecksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -57804,8 +59037,14 @@ pub struct ListRegionHealthChecksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -57886,6 +59125,9 @@ pub struct ListRegionHealthSourcesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -57904,8 +59146,14 @@ pub struct ListRegionHealthSourcesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -57986,6 +59234,9 @@ pub struct ListRegionInstanceGroupManagerResizeRequestsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The name of the managed instance group. The name should conform to RFC1035.
@@ -58007,8 +59258,14 @@ pub struct ListRegionInstanceGroupManagerResizeRequestsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -58090,6 +59347,9 @@ pub struct ListRegionInstanceGroupManagersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -58108,8 +59368,14 @@ pub struct ListRegionInstanceGroupManagersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -58190,6 +59456,9 @@ pub struct ListRegionInstanceGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -58208,8 +59477,14 @@ pub struct ListRegionInstanceGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -58290,6 +59565,9 @@ pub struct ListRegionInstanceTemplatesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -58308,8 +59586,14 @@ pub struct ListRegionInstanceTemplatesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -58390,6 +59674,9 @@ pub struct ListRegionInstantSnapshotGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -58408,8 +59695,14 @@ pub struct ListRegionInstantSnapshotGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -58490,6 +59783,9 @@ pub struct ListRegionInstantSnapshotsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -58508,8 +59804,14 @@ pub struct ListRegionInstantSnapshotsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -58590,6 +59892,9 @@ pub struct ListRegionNetworkEndpointGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -58608,8 +59913,14 @@ pub struct ListRegionNetworkEndpointGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -58691,6 +60002,9 @@ pub struct ListRegionNetworkFirewallPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -58709,8 +60023,14 @@ pub struct ListRegionNetworkFirewallPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -58791,6 +60111,9 @@ pub struct ListRegionNotificationEndpointsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -58809,8 +60132,14 @@ pub struct ListRegionNotificationEndpointsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -58891,6 +60220,9 @@ pub struct ListRegionOperationsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -58909,8 +60241,14 @@ pub struct ListRegionOperationsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -58991,6 +60329,9 @@ pub struct ListRegionSecurityPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -59009,8 +60350,14 @@ pub struct ListRegionSecurityPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -59091,6 +60438,9 @@ pub struct ListRegionSnapshotsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -59109,8 +60459,14 @@ pub struct ListRegionSnapshotsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -59191,6 +60547,9 @@ pub struct ListRegionSslCertificatesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -59209,8 +60568,14 @@ pub struct ListRegionSslCertificatesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -59291,6 +60656,9 @@ pub struct ListRegionSslPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -59309,8 +60677,14 @@ pub struct ListRegionSslPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -59391,6 +60765,9 @@ pub struct ListRegionTargetHttpProxiesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -59409,8 +60786,14 @@ pub struct ListRegionTargetHttpProxiesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -59491,6 +60874,9 @@ pub struct ListRegionTargetHttpsProxiesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -59509,8 +60895,14 @@ pub struct ListRegionTargetHttpsProxiesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -59591,6 +60983,9 @@ pub struct ListRegionTargetTcpProxiesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -59609,8 +61004,14 @@ pub struct ListRegionTargetTcpProxiesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -59691,6 +61092,9 @@ pub struct ListRegionUrlMapsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -59709,8 +61113,14 @@ pub struct ListRegionUrlMapsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -59791,6 +61201,9 @@ pub struct ListRegionZonesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -59809,8 +61222,14 @@ pub struct ListRegionZonesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -59891,6 +61310,9 @@ pub struct ListRegionsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -59909,8 +61331,14 @@ pub struct ListRegionsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -59988,6 +61416,9 @@ pub struct ListReliabilityRisksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -60006,8 +61437,14 @@ pub struct ListReliabilityRisksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -60085,6 +61522,9 @@ pub struct ListReservationBlocksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -60103,8 +61543,14 @@ pub struct ListReservationBlocksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -60189,6 +61635,9 @@ pub struct ListReservationSlotsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -60207,8 +61656,14 @@ pub struct ListReservationSlotsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -60293,6 +61748,9 @@ pub struct ListReservationSubBlocksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -60311,8 +61769,14 @@ pub struct ListReservationSubBlocksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -60397,6 +61861,9 @@ pub struct ListReservationsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -60415,8 +61882,14 @@ pub struct ListReservationsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -60497,6 +61970,9 @@ pub struct ListResourcePoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -60515,8 +61991,14 @@ pub struct ListResourcePoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -60597,6 +62079,9 @@ pub struct ListRolloutPlansRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -60615,8 +62100,14 @@ pub struct ListRolloutPlansRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -60694,6 +62185,9 @@ pub struct ListRolloutsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -60712,8 +62206,14 @@ pub struct ListRolloutsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -60791,6 +62291,9 @@ pub struct ListRoutePoliciesRoutersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -60809,8 +62312,14 @@ pub struct ListRoutePoliciesRoutersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -60895,6 +62404,9 @@ pub struct ListRoutersRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -60913,8 +62425,14 @@ pub struct ListRoutersRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -60995,6 +62513,9 @@ pub struct ListRoutesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -61013,8 +62534,14 @@ pub struct ListRoutesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -61092,6 +62619,9 @@ pub struct ListSecurityPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -61110,8 +62640,14 @@ pub struct ListSecurityPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -61189,6 +62725,9 @@ pub struct ListServiceAttachmentsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -61207,8 +62746,14 @@ pub struct ListServiceAttachmentsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -61289,6 +62834,9 @@ pub struct ListSnapshotsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -61307,8 +62855,14 @@ pub struct ListSnapshotsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -61386,6 +62940,9 @@ pub struct ListSslCertificatesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -61404,8 +62961,14 @@ pub struct ListSslCertificatesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -61483,6 +63046,9 @@ pub struct ListSslPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -61501,8 +63067,14 @@ pub struct ListSslPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -61580,6 +63152,9 @@ pub struct ListStoragePoolTypesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -61598,8 +63173,14 @@ pub struct ListStoragePoolTypesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -61680,6 +63261,9 @@ pub struct ListStoragePoolsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -61698,8 +63282,14 @@ pub struct ListStoragePoolsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -61780,6 +63370,9 @@ pub struct ListSubnetworksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -61798,8 +63391,14 @@ pub struct ListSubnetworksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -61943,6 +63542,9 @@ pub struct ListTargetGrpcProxiesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -61961,8 +63563,14 @@ pub struct ListTargetGrpcProxiesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -62040,6 +63648,9 @@ pub struct ListTargetHttpProxiesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -62058,8 +63669,14 @@ pub struct ListTargetHttpProxiesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -62137,6 +63754,9 @@ pub struct ListTargetHttpsProxiesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -62155,8 +63775,14 @@ pub struct ListTargetHttpsProxiesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -62234,6 +63860,9 @@ pub struct ListTargetInstancesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -62252,8 +63881,14 @@ pub struct ListTargetInstancesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -62334,6 +63969,9 @@ pub struct ListTargetPoolsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -62352,8 +63990,14 @@ pub struct ListTargetPoolsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -62434,6 +64078,9 @@ pub struct ListTargetSslProxiesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -62452,8 +64099,14 @@ pub struct ListTargetSslProxiesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -62531,6 +64184,9 @@ pub struct ListTargetTcpProxiesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -62549,8 +64205,14 @@ pub struct ListTargetTcpProxiesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -62628,6 +64290,9 @@ pub struct ListTargetVpnGatewaysRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -62646,8 +64311,14 @@ pub struct ListTargetVpnGatewaysRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -62728,6 +64399,9 @@ pub struct ListUrlMapsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -62746,8 +64420,14 @@ pub struct ListUrlMapsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -62825,6 +64505,9 @@ pub struct ListUsableBackendBucketsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -62843,8 +64526,14 @@ pub struct ListUsableBackendBucketsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -62922,6 +64611,9 @@ pub struct ListUsableBackendServicesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -62940,8 +64632,14 @@ pub struct ListUsableBackendServicesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -63019,6 +64717,9 @@ pub struct ListUsableRegionBackendBucketsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -63037,8 +64738,14 @@ pub struct ListUsableRegionBackendBucketsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -63120,6 +64827,9 @@ pub struct ListUsableRegionBackendServicesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -63138,8 +64848,14 @@ pub struct ListUsableRegionBackendServicesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -63221,6 +64937,9 @@ pub struct ListUsableSubnetworksRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -63239,8 +64958,14 @@ pub struct ListUsableSubnetworksRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -63323,6 +65048,9 @@ pub struct ListVpnGatewaysRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -63341,8 +65069,14 @@ pub struct ListVpnGatewaysRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -63423,6 +65157,9 @@ pub struct ListVpnTunnelsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -63441,8 +65178,14 @@ pub struct ListVpnTunnelsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -63525,6 +65268,9 @@ pub struct ListWireGroupsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -63543,8 +65289,14 @@ pub struct ListWireGroupsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -63622,6 +65374,9 @@ pub struct ListXpnHostsProjectsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -63640,8 +65395,14 @@ pub struct ListXpnHostsProjectsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -63724,6 +65485,9 @@ pub struct ListZoneOperationsRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -63742,8 +65506,14 @@ pub struct ListZoneOperationsRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -63824,6 +65594,9 @@ pub struct ListZoneVmExtensionPoliciesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -63842,8 +65615,14 @@ pub struct ListZoneVmExtensionPoliciesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -63924,6 +65703,9 @@ pub struct ListZonesRequest {
     ///
     /// You cannot combine constraints on multiple fields using regular
     /// expressions.
+    ///
+    /// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+    /// combined in the same request.
     #[prost(string, optional, tag = "336120696")]
     pub filter: ::core::option::Option<::prost::alloc::string::String>,
     /// The maximum number of results per page that should be returned.
@@ -63942,8 +65724,14 @@ pub struct ListZonesRequest {
     /// reverse chronological order (newest result first). Use this to sort
     /// resources like operations so that the newest operation is returned first.
     ///
-    /// Currently, only sorting by `name` or
-    /// `creationTimestamp desc` is supported.
+    /// Currently, only sorting by `name` (or `name asc`) and
+    /// `creationTimestamp desc` is supported. Sorting by `name desc` or
+    /// `creationTimestamp` (which defaults to ascending order) is not supported.
+    ///
+    /// For `aggregatedList` requests, `orderBy` sorts resources within each
+    /// individual location (`zones/*`, `regions/*`, or `global`) rather than
+    /// across all locations. For non-aggregated `list` requests, `orderBy` cannot
+    /// be combined with `filter` in the same request.
     #[prost(string, optional, tag = "160562920")]
     pub order_by: ::core::option::Option<::prost::alloc::string::String>,
     /// Specifies a page token to use. Set `pageToken` to the
@@ -70117,7 +71905,6 @@ pub struct NetworkProfilesListResponse {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Unreachable resources.
-    /// end_interface: MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// \[Output Only\] Informational warning message.
@@ -71188,7 +72975,7 @@ pub struct NodeTemplate {
     /// - *\[Default\]* RESTART_NODE_ON_ANY_SERVER:
     /// Restarts VMs on any available
     /// physical server
-    /// - RESTART_NODE_ON_MINIMAL_SERVER: Restarts VMs on the same
+    /// - RESTART_NODE_ON_MINIMAL_SERVERS: Restarts VMs on the same
     /// physical server whenever possible
     /// ```
     ///
@@ -72665,7 +74452,6 @@ pub struct PatchCrossSiteNetworkRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
     /// update_mask indicates fields to be updated as part of this request.
@@ -72990,7 +74776,6 @@ pub struct PatchInterconnectAttachmentGroupRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
     /// The list of fields to update.
@@ -73055,7 +74840,6 @@ pub struct PatchInterconnectGroupRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
     /// The list of fields to update.
@@ -73152,7 +74936,6 @@ pub struct PatchNetworkAttachmentRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -73571,7 +75354,6 @@ pub struct PatchRegionBackendBucketRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
 }
@@ -73979,7 +75761,6 @@ pub struct PatchRegionUrlMapRequest {
     /// Name of the region scoping this request.
     #[prost(string, tag = "138946292")]
     pub region: ::prost::alloc::string::String,
-    /// begin_interface: MixerMutationRequestBuilder
     /// Request ID to support idempotency.
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
@@ -74569,7 +76350,6 @@ pub struct PatchWireGroupRequest {
     /// The request ID must be
     /// a valid UUID with the exception that zero UUID is not supported
     /// (00000000-0000-0000-0000-000000000000).
-    /// end_interface: MixerMutationRequestBuilder
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
     /// update_mask indicates fields to be updated as part of this request.
@@ -75704,7 +77484,6 @@ pub struct PreviewFeatureList {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Unreachable resources.
-    /// end_interface: MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// \[Output Only\] Informational warning message.
@@ -79106,7 +80885,6 @@ pub struct RegionInstanceGroupManagerResizeRequestsListResponse {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. Unreachable resources.
-    /// end_interface: MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Output only. Informational warning message.
@@ -79812,7 +81590,6 @@ pub struct ReliabilityRisksListResponse {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Unreachable resources.
-    /// end_interface: MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// \[Output Only\] Informational warning message.
@@ -84601,7 +86378,6 @@ pub struct RolloutPlansListResponse {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Unreachable resources.
-    /// end_interface: MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// \[Output Only\] Informational warning message.
@@ -84796,7 +86572,6 @@ pub struct RolloutsListResponse {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Unreachable resources.
-    /// end_interface: MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// \[Output Only\] Informational warning message.
@@ -87400,7 +89175,6 @@ pub struct RouterStatusResponse {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RoutersGetNamedSetResponse {
-    /// end_interface: MixerGetResponseWithEtagBuilder
     #[prost(string, optional, tag = "3123477")]
     pub etag: ::core::option::Option<::prost::alloc::string::String>,
     #[prost(message, optional, tag = "195806222")]
@@ -90650,17 +92424,16 @@ pub struct ServiceAttachment {
     /// serving the endpoint identified by this service attachment.
     #[prost(string, optional, tag = "247927889")]
     pub producer_forwarding_rule: ::core::option::Option<::prost::alloc::string::String>,
-    /// The number of consumer spokes that connected Private Service Connect
-    /// endpoints can be propagated to through Network Connectivity Center. This
-    /// limit lets the service producer limit how many propagated Private Service
-    /// Connect connections can be established to this service attachment from a
-    /// single consumer.
+    /// The maximum number of propagated Private Service Connect connections that
+    /// can be established to this service attachment from the following resources:
     ///
-    /// If the connection preference of the service attachment is ACCEPT_MANUAL,
-    /// the limit applies to each project or network that is listed in the consumer
-    /// accept list. If the connection preference of the service attachment is
-    /// ACCEPT_AUTOMATIC, the limit applies to each project that contains a
-    /// connected endpoint.
+    /// ```text
+    /// - If the connection preference is ACCEPT_MANUAL, the limit
+    /// applies to each project, network, or endpoint that is listed in the
+    /// consumer accept list.
+    /// - If the connection preference is ACCEPT_AUTOMATIC, the
+    /// limit applies to each project that contains a connected endpoint.
+    /// ```
     ///
     /// If unspecified, the default propagated connection limit is 250.
     #[prost(uint32, optional, tag = "332719230")]
@@ -96725,7 +98498,6 @@ pub struct StoragePoolList {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Unreachable resources.
-    /// end_interface: MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// \[Output Only\] Informational warning message.
@@ -96758,7 +98530,6 @@ pub struct StoragePoolListDisks {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Unreachable resources.
-    /// end_interface: MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Informational warning message.
@@ -98065,7 +99836,9 @@ pub struct SubnetworksExpandIpCidrRangeRequest {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SubnetworksScopedList {
-    /// A list of subnetworks contained in this scope.
+    /// A list of subnetworks contained in this scope. If there are no subnetworks
+    /// created within the specified scope, then this field is not included in
+    /// the results.
     #[prost(message, repeated, tag = "415853125")]
     pub subnetworks: ::prost::alloc::vec::Vec<Subnetwork>,
     /// An informational warning that appears when the list of addresses
@@ -98982,8 +100755,8 @@ pub struct TargetHttpsProxy {
     /// Certificate Manager Certificates accepted formats are:
     ///
     /// ```text
-    /// - //certificatemanager.googleapis.com/projects/{project}/locations/{location}/certificates/{resourceName}.
-    /// - <https://certificatemanager.{universeDomain}/v1alpha1/projects/{project}/locations/{location}/certificates/{resourceName}.>
+    /// - `//certificatemanager.googleapis.com/projects/{project}/locations/{location}/certificates/{resourceName}`.
+    /// - `<https://certificatemanager.{universeDomain}/v1alpha1/projects/{project}/locations/{location}/certificates/{resourceName}`.>
     /// ```
     #[prost(string, repeated, tag = "366006543")]
     pub ssl_certificates: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
@@ -102906,7 +104679,6 @@ pub struct UpdateRegionUrlMapRequest {
     /// Name of the region scoping this request.
     #[prost(string, tag = "138946292")]
     pub region: ::prost::alloc::string::String,
-    /// begin_interface: MixerMutationRequestBuilder
     /// Request ID to support idempotency.
     #[prost(string, optional, tag = "37109963")]
     pub request_id: ::core::option::Option<::prost::alloc::string::String>,
@@ -106066,7 +107838,6 @@ pub struct WireGroupList {
     #[prost(string, optional, tag = "456214797")]
     pub self_link: ::core::option::Option<::prost::alloc::string::String>,
     /// Output only. \[Output Only\] Unreachable resources.
-    /// end_interface: MixerListResponseWithEtagBuilder
     #[prost(string, repeated, tag = "243372063")]
     pub unreachables: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// \[Output Only\] Informational warning message.
@@ -106356,12 +108127,28 @@ pub struct WorkloadIdentityConfig {
     pub identity: ::core::option::Option<::prost::alloc::string::String>,
     #[prost(bool, optional, tag = "342892440")]
     pub identity_certificate_enabled: ::core::option::Option<bool>,
-    /// Check the IdentityType enum for the list of possible values.
+    /// The type of identity used by the instance. Supported values:
+    ///
+    /// * `IDENTITY_TYPE_UNSPECIFIED`: Default value. Equivalent to
+    ///   `SERVICE_ACCOUNT`.
+    /// * `SERVICE_ACCOUNT`: The instance uses a service account as its default
+    ///   identity.
+    /// * `AGENT_IDENTITY`: The instance uses an agent identity as its default
+    ///   identity.
+    ///   Check the IdentityType enum for the list of possible values.
     #[prost(string, optional, tag = "25665051")]
     pub identity_type: ::core::option::Option<::prost::alloc::string::String>,
 }
 /// Nested message and enum types in `WorkloadIdentityConfig`.
 pub mod workload_identity_config {
+    /// The type of identity used by the instance. Supported values:
+    ///
+    /// * `IDENTITY_TYPE_UNSPECIFIED`: Default value. Equivalent to
+    ///   `SERVICE_ACCOUNT`.
+    /// * `SERVICE_ACCOUNT`: The instance uses a service account as its default
+    ///   identity.
+    /// * `AGENT_IDENTITY`: The instance uses an agent identity as its default
+    ///   identity.
     #[allow(clippy::all)]
     #[derive(
         Clone,
@@ -106378,8 +108165,11 @@ pub mod workload_identity_config {
     pub enum IdentityType {
         /// A value indicating that the enum field is not set.
         UndefinedIdentityType = 0,
+        /// The instance uses an agent identity as its default identity.
         AgentIdentity = 71547096,
+        /// Default value. Equivalent to `SERVICE_ACCOUNT`.
         Unspecified = 157537011,
+        /// The instance uses a service account as its default identity.
         ServiceAccount = 178301539,
     }
     impl IdentityType {
@@ -106684,6 +108474,7 @@ pub mod accelerator_types_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -106870,6 +108661,7 @@ pub mod addresses_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -107164,6 +108956,7 @@ pub mod advice_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -107342,6 +109135,7 @@ pub mod autoscalers_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -107643,6 +109437,7 @@ pub mod backend_buckets_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -108129,6 +109924,7 @@ pub mod backend_services_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -108721,6 +110517,7 @@ pub mod cross_site_networks_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -108951,6 +110748,7 @@ pub mod disk_types_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -109123,6 +110921,7 @@ pub mod disks_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -109733,6 +111532,7 @@ pub mod external_vpn_gateways_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -110002,6 +111802,7 @@ pub mod firewall_policies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -110589,6 +112390,7 @@ pub mod firewalls_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -110853,6 +112655,7 @@ pub mod forwarding_rules_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -111166,6 +112969,7 @@ pub mod future_reservations_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -111458,6 +113262,7 @@ pub mod global_addresses_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -111733,6 +113538,7 @@ pub mod global_forwarding_rules_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -112029,6 +113835,7 @@ pub mod global_frontend_settings_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -112185,6 +113992,7 @@ pub mod global_network_endpoint_groups_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -112510,6 +114318,7 @@ pub mod global_operations_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -112755,6 +114564,7 @@ pub mod global_organization_operations_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -112943,6 +114753,7 @@ pub mod global_public_delegated_prefixes_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -113194,6 +115005,7 @@ pub mod global_vm_extension_policies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -113472,6 +115284,7 @@ pub mod health_checks_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -113779,6 +115592,7 @@ pub mod hosts_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -113942,6 +115756,7 @@ pub mod image_family_views_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -114064,6 +115879,7 @@ pub mod image_views_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -114207,6 +116023,7 @@ pub mod images_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -114462,8 +116279,8 @@ pub mod images_client {
             self.inner.unary(req, path, codec).await
         }
         /// Patches the specified image with the data included in the request.
-        /// Only the following fields can be modified: family, description,
-        /// deprecation status.
+        /// Only the following fields can be modified: family, description, and
+        /// architecture.
         pub async fn patch(
             &mut self,
             request: impl tonic::IntoRequest<super::PatchImageRequest>,
@@ -114573,6 +116390,7 @@ pub mod instance_group_manager_resize_requests_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -114827,6 +116645,7 @@ pub mod instance_group_managers_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -115821,6 +117640,7 @@ pub mod instance_groups_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -116216,6 +118036,7 @@ pub mod instance_settings_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -116369,6 +118190,7 @@ pub mod instance_templates_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -116702,6 +118524,7 @@ pub mod instances_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -117043,7 +118866,9 @@ pub mod instances_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Detaches a disk from an instance.
+        /// Detaches a disk from an instance. To prevent issues on subsequent reboots
+        /// of the instance, you must remove or comment out the disk's entry from
+        /// the `/etc/fstab` file, if one exists, after detaching the disk.
         pub async fn detach_disk(
             &mut self,
             request: impl tonic::IntoRequest<super::DetachDiskInstanceRequest>,
@@ -118209,6 +120034,7 @@ pub mod instant_snapshot_groups_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -118510,6 +120336,7 @@ pub mod instant_snapshots_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -118866,6 +120693,7 @@ pub mod interconnect_attachment_groups_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -119245,6 +121073,7 @@ pub mod interconnect_attachments_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -119553,6 +121382,7 @@ pub mod interconnect_groups_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -119937,6 +121767,7 @@ pub mod interconnect_locations_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -120093,6 +121924,7 @@ pub mod interconnect_remote_locations_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -120253,6 +122085,7 @@ pub mod interconnects_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -120593,6 +122426,7 @@ pub mod license_codes_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -120808,6 +122642,7 @@ pub mod licenses_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -121124,6 +122959,7 @@ pub mod machine_images_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -121434,6 +123270,7 @@ pub mod machine_types_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -121609,6 +123446,7 @@ pub mod managed_rulesets_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -121754,6 +123592,7 @@ pub mod network_attachments_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -122111,6 +123950,7 @@ pub mod network_edge_security_services_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -122361,6 +124201,7 @@ pub mod network_endpoint_groups_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -122748,6 +124589,7 @@ pub mod network_firewall_policies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -123465,6 +125307,7 @@ pub mod network_profiles_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -123611,6 +125454,7 @@ pub mod networks_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -124037,6 +125881,7 @@ pub mod node_groups_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -124518,6 +126363,7 @@ pub mod node_templates_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -124832,6 +126678,7 @@ pub mod node_types_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -125004,6 +126851,7 @@ pub mod organization_security_policies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -125653,6 +127501,7 @@ pub mod packet_mirrorings_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -125945,6 +127794,7 @@ pub mod preview_features_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -126115,6 +127965,7 @@ pub mod project_views_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -126238,6 +128089,7 @@ pub mod projects_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -126730,6 +128582,7 @@ pub mod public_advertised_prefixes_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -127029,6 +128882,7 @@ pub mod public_delegated_prefixes_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -127364,6 +129218,7 @@ pub mod region_autoscalers_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -127652,6 +129507,7 @@ pub mod region_backend_buckets_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -128014,6 +129870,7 @@ pub mod region_backend_services_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -128472,6 +130329,7 @@ pub mod region_commitments_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -128707,6 +130565,7 @@ pub mod region_composite_health_checks_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -129057,6 +130916,7 @@ pub mod region_disk_types_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -129202,6 +131062,7 @@ pub mod region_disks_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -129783,6 +131644,7 @@ pub mod region_health_aggregation_policies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -130102,6 +131964,7 @@ pub mod region_health_check_services_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -130416,6 +132279,7 @@ pub mod region_health_checks_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -130707,6 +132571,7 @@ pub mod region_health_sources_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -131039,6 +132904,7 @@ pub mod region_instance_group_manager_resize_requests_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -131293,6 +133159,7 @@ pub mod region_instance_group_managers_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -132242,6 +134109,7 @@ pub mod region_instance_groups_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -132490,6 +134358,7 @@ pub mod region_instance_templates_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -132703,6 +134572,7 @@ pub mod region_instances_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -132825,6 +134695,7 @@ pub mod region_instant_snapshot_groups_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -133135,6 +135006,7 @@ pub mod region_instant_snapshots_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -133476,6 +135348,7 @@ pub mod region_network_endpoint_groups_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -133801,6 +135674,7 @@ pub mod region_network_firewall_policies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -134439,6 +136313,7 @@ pub mod region_notification_endpoints_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -134721,6 +136596,7 @@ pub mod region_operations_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -134931,6 +136807,7 @@ pub mod region_security_policies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -135314,6 +137191,7 @@ pub mod region_snapshot_settings_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -135467,6 +137345,7 @@ pub mod region_snapshots_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -135811,6 +137690,7 @@ pub mod region_ssl_certificates_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -136020,6 +137900,7 @@ pub mod region_ssl_policies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -136368,6 +138249,7 @@ pub mod region_target_http_proxies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -136609,6 +138491,7 @@ pub mod region_target_https_proxies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -136909,6 +138792,7 @@ pub mod region_target_tcp_proxies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -137118,6 +139002,7 @@ pub mod region_url_maps_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -137389,6 +139274,7 @@ pub mod region_zones_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -137506,6 +139392,7 @@ pub mod regions_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -137679,6 +139566,7 @@ pub mod reliability_risks_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -137827,6 +139715,7 @@ pub mod reservation_blocks_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -138092,6 +139981,7 @@ pub mod reservation_slots_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -138318,6 +140208,7 @@ pub mod reservation_sub_blocks_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -138649,6 +140540,7 @@ pub mod reservations_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -139036,6 +140928,7 @@ pub mod resource_policies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -139377,6 +141270,7 @@ pub mod rollout_plans_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -139566,6 +141460,7 @@ pub mod rollouts_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -139817,6 +141712,7 @@ pub mod routers_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -140483,6 +142379,7 @@ pub mod routes_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -140696,6 +142593,7 @@ pub mod security_policies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -141130,6 +143028,7 @@ pub mod service_attachments_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -141487,6 +143386,7 @@ pub mod snapshot_settings_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -141640,6 +143540,7 @@ pub mod snapshots_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -141964,6 +143865,7 @@ pub mod ssl_certificates_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -142193,6 +144095,7 @@ pub mod ssl_policies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -142560,6 +144463,7 @@ pub mod storage_pool_types_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -142744,6 +144648,7 @@ pub mod storage_pools_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -143114,6 +145019,7 @@ pub mod subnetworks_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -143531,6 +145437,7 @@ pub mod target_grpc_proxies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -143761,6 +145668,7 @@ pub mod target_http_proxies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -144055,6 +145963,7 @@ pub mod target_https_proxies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -144469,6 +146378,7 @@ pub mod target_instances_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -144760,6 +146670,7 @@ pub mod target_pools_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -145197,6 +147108,7 @@ pub mod target_ssl_proxies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -145568,6 +147480,7 @@ pub mod target_tcp_proxies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -145887,6 +147800,7 @@ pub mod target_vpn_gateways_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -146154,6 +148068,7 @@ pub mod url_maps_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -146502,6 +148417,7 @@ pub mod vpn_gateways_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -146805,6 +148721,7 @@ pub mod vpn_tunnels_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -147047,6 +148964,7 @@ pub mod wire_groups_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -147255,6 +149173,7 @@ pub mod zone_operations_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -147464,6 +149383,7 @@ pub mod zone_vm_extension_policies_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -147701,6 +149621,7 @@ pub mod zones_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
