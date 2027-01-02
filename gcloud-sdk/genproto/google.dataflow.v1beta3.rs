@@ -1016,6 +1016,7 @@ pub mod snapshots_v1_beta3_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -2450,6 +2451,7 @@ pub mod jobs_v1_beta3_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -3021,6 +3023,7 @@ pub mod messages_v1_beta3_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -3653,6 +3656,7 @@ pub mod metrics_v1_beta3_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -5041,6 +5045,7 @@ pub mod templates_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -5241,6 +5246,7 @@ pub mod flex_templates_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

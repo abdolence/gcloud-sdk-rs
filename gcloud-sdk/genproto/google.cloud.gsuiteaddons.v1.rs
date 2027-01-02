@@ -469,6 +469,9 @@ pub struct InteractiveFeatureConfig {
     pub allowlisted_testing_principals: ::prost::alloc::vec::Vec<
         ::prost::alloc::string::String,
     >,
+    /// Optional. Configuration for agentic features of the Chat app.
+    #[prost(message, optional, tag = "6")]
+    pub agentic_config: ::core::option::Option<AgenticConfig>,
 }
 /// How the app receives events.
 #[allow(clippy::all)]
@@ -760,6 +763,15 @@ pub struct UrlPattern {
     #[prost(string, tag = "2")]
     pub path_prefix: ::prost::alloc::string::String,
 }
+/// Configuration for agentic features of the Chat app.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AgenticConfig {
+    /// Optional. Whether the app is declared as an agentic app. Defaults to
+    /// `false` if not specified.
+    #[prost(bool, tag = "1")]
+    pub is_agentic: bool,
+}
 /// Generated client implementations.
 pub mod g_suite_add_ons_client {
     #![allow(
@@ -768,6 +780,7 @@ pub mod g_suite_add_ons_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

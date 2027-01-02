@@ -1795,6 +1795,7 @@ pub mod alert_policy_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -2338,6 +2339,7 @@ pub mod group_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -3296,6 +3298,7 @@ pub mod metric_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -4123,6 +4126,7 @@ pub mod notification_channel_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -4570,6 +4574,7 @@ pub mod query_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -5594,6 +5599,7 @@ pub mod service_monitoring_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -6180,6 +6186,7 @@ pub mod snooze_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -7565,6 +7572,7 @@ pub mod uptime_check_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

@@ -99,6 +99,14 @@ pub mod google {
             }
         }
     }
+    pub mod android {
+        pub mod devicemanagement {
+            pub mod v1 {
+                #[cfg(any(feature = "google-android-devicemanagement-v1"))]
+                include_proto!("google.android.devicemanagement.v1");
+            }
+        }
+    }
     pub mod api {
         #[cfg(
             any(
@@ -112,6 +120,7 @@ pub mod google {
                 feature = "google-analytics-admin-v1beta",
                 feature = "google-analytics-data-v1alpha",
                 feature = "google-analytics-data-v1beta",
+                feature = "google-android-devicemanagement-v1",
                 feature = "google-api",
                 feature = "google-api-apikeys-v2",
                 feature = "google-api-cloudquotas-v1",
@@ -182,7 +191,6 @@ pub mod google {
                 feature = "google-cloud-billing-budgets-v1",
                 feature = "google-cloud-billing-v1",
                 feature = "google-cloud-binaryauthorization-v1",
-                feature = "google-cloud-blockchainnodeengine-v1",
                 feature = "google-cloud-capacityplanner-v1beta",
                 feature = "google-cloud-certificatemanager-v1",
                 feature = "google-cloud-ces-v1",
@@ -291,7 +299,6 @@ pub mod google {
                 feature = "google-cloud-osconfig-v1",
                 feature = "google-cloud-oslogin-common",
                 feature = "google-cloud-oslogin-v1",
-                feature = "google-cloud-parallelstore-v1",
                 feature = "google-cloud-parametermanager-v1",
                 feature = "google-cloud-phishingprotection-v1beta1",
                 feature = "google-cloud-policysimulator-v1",
@@ -1087,12 +1094,6 @@ pub mod google {
                 include_proto!("google.cloud.binaryauthorization.v1");
             }
         }
-        pub mod blockchainnodeengine {
-            pub mod v1 {
-                #[cfg(any(feature = "google-cloud-blockchainnodeengine-v1"))]
-                include_proto!("google.cloud.blockchainnodeengine.v1");
-            }
-        }
         pub mod capacityplanner {
             pub mod v1beta {
                 #[cfg(any(feature = "google-cloud-capacityplanner-v1beta"))]
@@ -1864,12 +1865,6 @@ pub mod google {
             pub mod v1 {
                 #[cfg(any(feature = "google-cloud-oslogin-v1"))]
                 include_proto!("google.cloud.oslogin.v1");
-            }
-        }
-        pub mod parallelstore {
-            pub mod v1 {
-                #[cfg(any(feature = "google-cloud-parallelstore-v1"))]
-                include_proto!("google.cloud.parallelstore.v1");
             }
         }
         pub mod parametermanager {
@@ -2749,7 +2744,6 @@ pub mod google {
                 feature = "google-cloud-baremetalsolution-v2",
                 feature = "google-cloud-batch-v1",
                 feature = "google-cloud-bigquery-analyticshub-v1",
-                feature = "google-cloud-blockchainnodeengine-v1",
                 feature = "google-cloud-capacityplanner-v1beta",
                 feature = "google-cloud-certificatemanager-v1",
                 feature = "google-cloud-ces-v1",
@@ -2817,7 +2811,6 @@ pub mod google {
                 feature = "google-cloud-optimization-v1",
                 feature = "google-cloud-orchestration-airflow-service-v1",
                 feature = "google-cloud-osconfig-v1",
-                feature = "google-cloud-parallelstore-v1",
                 feature = "google-cloud-policysimulator-v1",
                 feature = "google-cloud-policytroubleshooter-iam-v3",
                 feature = "google-cloud-privatecatalog-v1beta1",
@@ -3084,6 +3077,7 @@ pub mod google {
                 feature = "google-actions-type",
                 feature = "google-ai-generativelanguage-v1beta",
                 feature = "google-analytics-admin-v1alpha",
+                feature = "google-android-devicemanagement-v1",
                 feature = "google-apps-card-v1",
                 feature = "google-apps-drive-labels-v2",
                 feature = "google-assistant-embedded-v1alpha2",
@@ -3283,7 +3277,6 @@ pub mod google {
                 feature = "google-cloud-bigquery-reservation-v1",
                 feature = "google-cloud-bigquery-storage-v1",
                 feature = "google-cloud-binaryauthorization-v1",
-                feature = "google-cloud-blockchainnodeengine-v1",
                 feature = "google-cloud-capacityplanner-v1beta",
                 feature = "google-cloud-certificatemanager-v1",
                 feature = "google-cloud-ces-v1",
@@ -3302,6 +3295,7 @@ pub mod google {
                 feature = "google-cloud-contentwarehouse-v1",
                 feature = "google-cloud-datacatalog-lineage-v1",
                 feature = "google-cloud-datacatalog-v1",
+                feature = "google-cloud-dataform-logging-v1",
                 feature = "google-cloud-dataform-v1",
                 feature = "google-cloud-datafusion-v1",
                 feature = "google-cloud-datalabeling-v1beta1",
@@ -3367,7 +3361,6 @@ pub mod google {
                 feature = "google-cloud-optimization-v1",
                 feature = "google-cloud-orchestration-airflow-service-v1",
                 feature = "google-cloud-osconfig-v1",
-                feature = "google-cloud-parallelstore-v1",
                 feature = "google-cloud-policysimulator-v1",
                 feature = "google-cloud-policytroubleshooter-iam-v3",
                 feature = "google-cloud-policytroubleshooter-v1",

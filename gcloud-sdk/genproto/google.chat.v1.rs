@@ -2668,6 +2668,31 @@ pub struct Citation {
     #[prost(message, repeated, tag = "3")]
     pub cited_sources: ::prost::alloc::vec::Vec<CitedSource>,
 }
+/// An individual step entry performed by a Chat app while generating a message.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Step {
+    /// Required. Plain-text title of the step.
+    #[prost(string, tag = "1")]
+    pub title: ::prost::alloc::string::String,
+    /// Optional. Plain-text description of the step.
+    #[prost(string, tag = "2")]
+    pub description: ::prost::alloc::string::String,
+}
+/// The set of items associated with a Chat message that identify how the message
+/// was generated. A Chat app can use steps to display reasoning, tool calls, or
+/// progress associated with generating a message.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Steps {
+    /// Required. The list of steps. A message can contain up to 1,000 steps.
+    ///
+    /// The combined length of the `title` and `description` of all steps can't
+    /// exceed 16,000 characters. If the steps exceed this limit, Chat keeps only
+    /// the most recent steps that fit within the limit and drops the older steps.
+    #[prost(message, repeated, tag = "2")]
+    pub steps: ::prost::alloc::vec::Vec<Step>,
+}
 /// Elements are additional message components,
 /// including inline `citations` (where each citation is associated with a
 /// specific portion of the message text) and `cited_sources` (which are general
@@ -2688,6 +2713,43 @@ pub struct Elements {
     /// `<chat-citation>` tags) that render as interactive hover cards.
     #[prost(message, repeated, tag = "2")]
     pub citations: ::prost::alloc::vec::Vec<Citation>,
+    /// Optional. A component that displays the steps taken by a Chat app to
+    /// generate the message.
+    #[prost(message, optional, tag = "5")]
+    pub steps: ::core::option::Option<Steps>,
+}
+/// An icon displayed in a prompt or thread.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Icon {
+    /// Optional. The alternative text of this icon that's used for accessibility.
+    #[prost(string, tag = "1")]
+    pub alt_text: ::prost::alloc::string::String,
+    /// An icon displayed in a prompt.
+    #[prost(oneof = "icon::Icons", tags = "2")]
+    pub icons: ::core::option::Option<icon::Icons>,
+}
+/// Nested message and enum types in `Icon`.
+pub mod icon {
+    /// An icon displayed in a prompt.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Icons {
+        /// Displays one of the [Google Material
+        /// Icons](<https://fonts.google.com/icons>).
+        ///
+        /// For example, to display a [checkbox
+        /// icon](<https://fonts.google.com/icons?selected=Material%20Symbols%20Outlined%3Acheck_box%3AFILL%400%3Bwght%40400%3BGRAD%400%3Bopsz%4048>),
+        /// use
+        ///
+        /// ```text,
+        /// "material_icon": {
+        ///   "name": "check_box"
+        /// }
+        /// ```
+        #[prost(message, tag = "2")]
+        MaterialIcon(super::super::super::apps::card::v1::MaterialIcon),
+    }
 }
 /// Specifies the markup syntax used to format the Chat message text.
 /// Applies to the `text` field of the `Message` resource.
@@ -2914,6 +2976,13 @@ pub struct Space {
     /// Output only. The URI for a user to access the space.
     #[prost(string, tag = "25")]
     pub space_uri: ::prost::alloc::string::String,
+    /// Output only. Session state of the space.
+    #[prost(enumeration = "space::SpaceSessionState", tag = "29")]
+    pub session_state: i32,
+    /// Output only. Timestamp at which the space's session support status becomes
+    /// supported. Unset if the space does not have session support enabled.
+    #[prost(message, optional, tag = "30")]
+    pub session_enable_time: ::core::option::Option<::prost_types::Timestamp>,
     /// Output only. The time when the space will be automatically deleted by the
     /// system if it remains in import mode.
     ///
@@ -3377,6 +3446,50 @@ pub mod space {
                 "PREDEFINED_PERMISSION_SETTINGS_UNSPECIFIED" => Some(Self::Unspecified),
                 "COLLABORATION_SPACE" => Some(Self::CollaborationSpace),
                 "ANNOUNCEMENT_SPACE" => Some(Self::AnnouncementSpace),
+                _ => None,
+            }
+        }
+    }
+    /// Session state of the space.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum SpaceSessionState {
+        /// Unspecified. Don't use.
+        Unspecified = 0,
+        /// Space does not have session support.
+        NotSupported = 1,
+        /// Space supports session based on threads.
+        Thread = 2,
+    }
+    impl SpaceSessionState {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "SPACE_SESSION_STATE_UNSPECIFIED",
+                Self::NotSupported => "NOT_SUPPORTED",
+                Self::Thread => "THREAD",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "SPACE_SESSION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "NOT_SUPPORTED" => Some(Self::NotSupported),
+                "THREAD" => Some(Self::Thread),
                 _ => None,
             }
         }
@@ -4591,6 +4704,31 @@ pub struct Thread {
     /// field instead.
     #[prost(string, tag = "3")]
     pub thread_key: ::prost::alloc::string::String,
+    /// Optional. Thread metadata for rendering and managing this thread as a
+    /// session. For details, see [Organize conversations into
+    /// sessions](<https://developers.google.com/workspace/chat/sessions>).
+    #[prost(message, optional, tag = "5")]
+    pub thread_metadata: ::core::option::Option<ThreadMetadata>,
+}
+/// Thread metadata used to render and manage a session in Google Chat.
+/// Only applicable to agentic features enabled apps.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ThreadMetadata {
+    /// Optional. Title of the thread. A title describing the session's topic.
+    ///
+    /// The maximum length is 1024 characters.
+    ///
+    /// If not specified, it defaults to the first message in the session.
+    #[prost(string, tag = "1")]
+    pub title: ::prost::alloc::string::String,
+    /// Optional. Icon of the thread. An icon displayed next to the session title.
+    ///
+    /// Only material icons are supported. If not specified, it defaults to the
+    /// [Notes](<https://fonts.google.com/icons?selected=Material+Symbols+Outlined:notes>)
+    /// Material Icon.
+    #[prost(message, optional, tag = "2")]
+    pub icon: ::core::option::Option<Icon>,
 }
 /// Parameters that a Chat app can use to configure how its response is posted.
 #[allow(clippy::all)]
@@ -6547,6 +6685,255 @@ pub struct SetUpSpaceRequest {
     #[prost(message, repeated, tag = "4")]
     pub memberships: ::prost::alloc::vec::Vec<Membership>,
 }
+/// A streaming message in a Google Chat space. Stream messages let Chat apps
+/// display incremental progress updates, steps, citations, and text chunks
+/// before committing a finalized message.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StreamMessage {
+    /// Identifier. Resource name of the stream message.
+    /// Format: `spaces/{space}/streamMessages/{stream_message}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Plain-text progress status displayed for the active stream
+    /// message. Maximum length is 250 characters. Must be non-empty when creating
+    /// a stream message or when included in `update_mask` during an update.
+    #[prost(string, tag = "4")]
+    pub progress_text: ::prost::alloc::string::String,
+    /// Optional. Input only. A list of chunks that define the content of the
+    /// stream message.
+    #[prost(message, repeated, tag = "5")]
+    pub stream_content_chunks: ::prost::alloc::vec::Vec<StreamContentChunk>,
+    /// Optional. Specifies how the server interprets the stream content chunks.
+    #[prost(enumeration = "MarkupSyntax", tag = "6")]
+    pub markup_syntax: i32,
+    /// Optional. Token returned by the server for sequencing subsequent stream
+    /// requests. Pass this token as `chunk_token` when appending or committing
+    /// content, or populate `next_chunk_token` when updating the stream message.
+    #[prost(string, tag = "7")]
+    pub next_chunk_token: ::prost::alloc::string::String,
+    /// Required. The reference that the stream message is anchored to. One of the
+    /// following is required:
+    #[prost(oneof = "stream_message::Reference", tags = "2")]
+    pub reference: ::core::option::Option<stream_message::Reference>,
+}
+/// Nested message and enum types in `StreamMessage`.
+pub mod stream_message {
+    /// Required. The reference that the stream message is anchored to. One of the
+    /// following is required:
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Reference {
+        /// Resource name of the message that the stream message is referencing, such
+        /// as the user message that invoked the Chat app. Must belong to the same
+        /// space and be accessible to the Chat app. The space must have threading
+        /// enabled.
+        ///
+        /// Format: `spaces/{space}/messages/{message}`
+        #[prost(string, tag = "2")]
+        ReferencedMessage(::prost::alloc::string::String),
+    }
+}
+/// A chunk of content within a stream message.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StreamContentChunk {
+    /// The content of the chunk.
+    #[prost(oneof = "stream_content_chunk::Chunk", tags = "1, 2, 3, 4, 5, 6")]
+    pub chunk: ::core::option::Option<stream_content_chunk::Chunk>,
+}
+/// Nested message and enum types in `StreamContentChunk`.
+pub mod stream_content_chunk {
+    /// The content of the chunk.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Chunk {
+        /// Optional. Text content of the stream message. Concatenated across append
+        /// requests and replaced when `stream_content_chunks` is included in an
+        /// update request. Supports Markdown formatting when `markup_syntax` is set
+        /// to `MARKUP_SYNTAX_MARKDOWN`.
+        #[prost(string, tag = "1")]
+        Text(::prost::alloc::string::String),
+        /// Optional. A step that the Chat app performed while generating the
+        /// response, such as a reasoning step or tool call.
+        #[prost(message, tag = "2")]
+        Step(super::Step),
+        /// Optional. A
+        /// [card](<https://developers.google.com/workspace/chat/api/reference/rest/v1/cards>).
+        /// Only supported when committing a stream message.
+        ///
+        /// To learn how to create a message that contains cards, see [Send a
+        /// message](<https://developers.google.com/workspace/chat/create-messages>).
+        ///
+        /// [Card builder](<https://addons.gsuite.google.com/uikit/builder>)
+        #[prost(message, tag = "3")]
+        Card(super::CardWithId),
+        /// Optional. An interactive widget that appears at the bottom of a message.
+        /// Only supported when committing a stream message.
+        ///
+        /// For details, see [Add interactive widgets at the bottom of a
+        /// message](<https://developers.google.com/workspace/chat/create-messages#add-accessory-widgets>).
+        #[prost(message, tag = "4")]
+        AccessoryWidget(super::AccessoryWidget),
+        /// Optional. An inline citation referenced within the message text (via
+        /// `<chat-citation>` tags) that renders as an interactive hover card. Only
+        /// supported when the stream message's `markup_syntax` is set to
+        /// `MARKUP_SYNTAX_MARKDOWN`. If a citation with a duplicate `id` is
+        /// provided, it overwrites the existing citation with the same `id`.
+        #[prost(message, tag = "5")]
+        Citation(super::Citation),
+        /// Optional. A source to be displayed under the message as a footer link.
+        /// Only supported when committing a stream message.
+        #[prost(message, tag = "6")]
+        CitedSource(super::CitedSource),
+    }
+}
+/// Request message for creating a stream message.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateStreamMessageRequest {
+    /// Required. The resource name of the space where the stream message will be
+    /// created.
+    /// Format: `spaces/{space}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. The stream message to create.
+    #[prost(message, optional, tag = "2")]
+    pub stream_message: ::core::option::Option<StreamMessage>,
+}
+/// Request message for appending content to a stream message.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AppendStreamMessageContentRequest {
+    /// Required. The resource name of the stream message to append content to.
+    /// Format: `spaces/{space}/streamMessages/{stream_message}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Token for appending the next chunk of content, obtained from the
+    /// `next_chunk_token` field of the previous stream response.
+    #[prost(string, tag = "2")]
+    pub chunk_token: ::prost::alloc::string::String,
+    /// Optional. Updated plain-text progress status for the stream message.
+    /// Maximum length is 250 characters. If omitted or empty, the existing
+    /// `progress_text` is preserved.
+    #[prost(string, tag = "3")]
+    pub progress_text: ::prost::alloc::string::String,
+    /// Required. A list of chunks to append to the message.
+    #[prost(message, repeated, tag = "4")]
+    pub stream_content_chunks: ::prost::alloc::vec::Vec<StreamContentChunk>,
+}
+/// Request message for updating a stream message.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateStreamMessageRequest {
+    /// Required. The stream message with fields to update, including the latest
+    /// `next_chunk_token`.
+    #[prost(message, optional, tag = "1")]
+    pub stream_message: ::core::option::Option<StreamMessage>,
+    /// Required. The field paths to update. Separate multiple values with commas.
+    ///
+    /// Currently supported field paths:
+    ///
+    /// * `progress_text`
+    ///
+    /// * `stream_content_chunks`
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// Request message for committing a stream message.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CommitStreamMessageRequest {
+    /// Required. The resource name of the stream message to commit.
+    /// Format: `spaces/{space}/streamMessages/{stream_message}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Token for committing the stream message, obtained from the
+    /// `next_chunk_token` field of the previous stream response.
+    #[prost(string, tag = "3")]
+    pub chunk_token: ::prost::alloc::string::String,
+    /// Optional. Any final chunks to append before finalizing the message.
+    #[prost(message, repeated, tag = "2")]
+    pub stream_content_chunks: ::prost::alloc::vec::Vec<StreamContentChunk>,
+}
+/// Response message for committing a stream message.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CommitStreamMessageResponse {
+    /// The finalized message.
+    #[prost(message, optional, tag = "1")]
+    pub message: ::core::option::Option<Message>,
+}
+/// Request message for deleting a stream message.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteStreamMessageRequest {
+    /// Required. The resource name of the stream message to delete.
+    /// Format: `spaces/{space}/streamMessages/{stream_message}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Request message for GetThread.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetThreadRequest {
+    /// Required. Resource name of the thread to retrieve.
+    ///
+    /// Format: `spaces/{space}/threads/{thread}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Request message for UpdateThread.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateThreadRequest {
+    /// Required. The thread with updated fields.
+    #[prost(message, optional, tag = "1")]
+    pub thread: ::core::option::Option<Thread>,
+    /// Required. The list of fields to update. Specifying `*` or `thread_metadata`
+    /// replaces all `thread_metadata` fields, so the request must include both
+    /// `title` and `icon`. To update a single field, specify
+    /// `thread_metadata.title` or `thread_metadata.icon`.
+    ///
+    /// Currently supported field paths:
+    ///
+    /// * `thread_metadata`
+    /// * `thread_metadata.title`
+    /// * `thread_metadata.icon`
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// Request message for ListThreads.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListThreadsRequest {
+    /// Required. The resource name of the space to list threads from.
+    /// Format: `spaces/{space}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The maximum number of threads to return. The service may return
+    /// fewer than this value. If unspecified, at most 50 threads will be returned.
+    /// The maximum value is 1000; values above 1000 will be coerced to 1000.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A page token received from a previous `ListThreads` call. Provide
+    /// this to retrieve the subsequent page.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// Response message for ListThreads.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListThreadsResponse {
+    /// List of threads. Ordered in reverse chronological order based on the thread
+    /// creation timestamp.
+    #[prost(message, repeated, tag = "1")]
+    pub threads: ::prost::alloc::vec::Vec<Thread>,
+    /// A token that can be sent as `pageToken` to retrieve the next page of
+    /// results. If empty, there are no subsequent pages.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
 /// A user's read state within a thread, used to identify read and unread
 /// messages.
 #[allow(clippy::all)]
@@ -6629,6 +7016,7 @@ pub mod chat_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -7129,6 +7517,164 @@ pub mod chat_service_client {
                 .insert(GrpcMethod::new("google.chat.v1.ChatService", "SearchMessages"));
             self.inner.unary(req, path, codec).await
         }
+        /// Initiates a new stream message in a Google Chat space.
+        ///
+        /// Requires [app
+        /// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+        /// with the authorization scope:
+        ///
+        /// * `https://www.googleapis.com/auth/chat.bot`
+        pub async fn create_stream_message(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateStreamMessageRequest>,
+        ) -> std::result::Result<tonic::Response<super::StreamMessage>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.chat.v1.ChatService/CreateStreamMessage",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.chat.v1.ChatService", "CreateStreamMessage"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Appends content chunks to an existing stream message in a Google Chat
+        /// space.
+        ///
+        /// Requires [app
+        /// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+        /// with the authorization scope:
+        ///
+        /// * `https://www.googleapis.com/auth/chat.bot`
+        pub async fn append_stream_message_content(
+            &mut self,
+            request: impl tonic::IntoRequest<super::AppendStreamMessageContentRequest>,
+        ) -> std::result::Result<tonic::Response<super::StreamMessage>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.chat.v1.ChatService/AppendStreamMessageContent",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.chat.v1.ChatService",
+                        "AppendStreamMessageContent",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Updates fields in an active stream message in a Google Chat space.
+        ///
+        /// Requires [app
+        /// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+        /// with the authorization scope:
+        ///
+        /// * `https://www.googleapis.com/auth/chat.bot`
+        pub async fn update_stream_message(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateStreamMessageRequest>,
+        ) -> std::result::Result<tonic::Response<super::StreamMessage>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.chat.v1.ChatService/UpdateStreamMessage",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.chat.v1.ChatService", "UpdateStreamMessage"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Commits an active stream message into a finalized message in a Google Chat
+        /// space.
+        ///
+        /// Requires [app
+        /// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+        /// with the authorization scope:
+        ///
+        /// * `https://www.googleapis.com/auth/chat.bot`
+        pub async fn commit_stream_message(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CommitStreamMessageRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CommitStreamMessageResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.chat.v1.ChatService/CommitStreamMessage",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.chat.v1.ChatService", "CommitStreamMessage"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Deletes an active stream message in a Google Chat space.
+        ///
+        /// Requires [app
+        /// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+        /// with the authorization scope:
+        ///
+        /// * `https://www.googleapis.com/auth/chat.bot`
+        pub async fn delete_stream_message(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteStreamMessageRequest>,
+        ) -> std::result::Result<tonic::Response<()>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.chat.v1.ChatService/DeleteStreamMessage",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("google.chat.v1.ChatService", "DeleteStreamMessage"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         /// Gets the metadata of a message attachment. The attachment data is fetched
         /// using the [media
         /// API](https://developers.google.com/workspace/chat/api/reference/rest/v1/media/download).
@@ -7167,14 +7713,26 @@ pub mod chat_service_client {
         /// [Upload media as a file
         /// attachment](https://developers.google.com/workspace/chat/upload-media-attachments).
         ///
-        /// Requires user
-        /// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
-        /// with one of the following [authorization
-        /// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+        /// Supports the following types of
+        /// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
         ///
-        /// * `https://www.googleapis.com/auth/chat.messages.create`
-        /// * `https://www.googleapis.com/auth/chat.messages`
-        /// * `https://www.googleapis.com/auth/chat.import` (import mode spaces only)
+        /// * [App
+        ///  authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+        ///  with the authorization scope:
+        ///  * `https://www.googleapis.com/auth/chat.bot`
+        /// * [User
+        ///  authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+        ///  with one of the following authorization scopes:
+        ///  * `https://www.googleapis.com/auth/chat.messages.create`
+        ///  * `https://www.googleapis.com/auth/chat.messages`
+        ///  * `https://www.googleapis.com/auth/chat.import` (import mode spaces
+        ///    only)
+        ///
+        /// App authentication is only supported for private apps, which are Chat apps
+        /// that aren't published publicly to the Google Workspace Marketplace and are
+        /// only available to a single Google Workspace organization. Private apps can
+        /// only upload attachments to spaces and direct messages that belong to that
+        /// organization and don't allow external users.
         ///
         /// You can upload attachments up to 200 MB. Certain file types aren't
         /// supported. For details, see [File types blocked by Google
@@ -8424,6 +8982,108 @@ pub mod chat_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// Gets details about a thread in a 1:1 App DM space.
+        ///
+        /// Supports the following types of
+        /// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+        ///
+        /// * [App
+        ///  authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+        ///  with the authorization scope:
+        ///  * `https://www.googleapis.com/auth/chat.bot`
+        ///
+        /// Only supported in 1:1 App DM spaces. Calls in other space types or using
+        /// user authentication will return an error.
+        pub async fn get_thread(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetThreadRequest>,
+        ) -> std::result::Result<tonic::Response<super::Thread>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.chat.v1.ChatService/GetThread",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("google.chat.v1.ChatService", "GetThread"));
+            self.inner.unary(req, path, codec).await
+        }
+        /// Updates a thread in a 1:1 App DM space.
+        ///
+        /// Supports the following types of
+        /// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+        ///
+        /// * [App
+        ///  authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+        ///  with the authorization scope:
+        ///  * `https://www.googleapis.com/auth/chat.bot`
+        ///
+        /// Only supported in 1:1 App DM spaces. Calls in other space types or using
+        /// user authentication will return an error.
+        pub async fn update_thread(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateThreadRequest>,
+        ) -> std::result::Result<tonic::Response<super::Thread>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.chat.v1.ChatService/UpdateThread",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("google.chat.v1.ChatService", "UpdateThread"));
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists threads in a 1:1 App DM space.
+        ///
+        /// Supports the following types of
+        /// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+        ///
+        /// * [App
+        ///  authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+        ///  with the authorization scope:
+        ///  * `https://www.googleapis.com/auth/chat.bot`
+        ///
+        /// Only supported in 1:1 App DM spaces. Calls in other space types or using
+        /// user authentication will return an error.
+        pub async fn list_threads(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListThreadsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListThreadsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.chat.v1.ChatService/ListThreads",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("google.chat.v1.ChatService", "ListThreads"));
+            self.inner.unary(req, path, codec).await
+        }
         /// Returns availability information for a human user in Google Chat. For
         /// example, this can be used to check if a user is online or away, or to
         /// retrieve their custom status message.
@@ -9102,5 +9762,35 @@ pub mod chat_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+    }
+}
+/// Metadata about a system command that is triggered by the user.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SystemCommandMetadata {
+    /// The system command invoked.
+    #[prost(oneof = "system_command_metadata::Command", tags = "2")]
+    pub command: ::core::option::Option<system_command_metadata::Command>,
+}
+/// Nested message and enum types in `SystemCommandMetadata`.
+pub mod system_command_metadata {
+    /// Command for cancelling an active stream message.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct CancelStream {
+        /// Required. The resource name of the stream message on which the cancel
+        /// command was performed.
+        ///
+        /// Format: `spaces/{space}/streamMessages/{stream_message}`
+        #[prost(string, tag = "1")]
+        pub stream_message: ::prost::alloc::string::String,
+    }
+    /// The system command invoked.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Command {
+        /// Command for cancelling an active stream message.
+        #[prost(message, tag = "2")]
+        CancelStream(CancelStream),
     }
 }

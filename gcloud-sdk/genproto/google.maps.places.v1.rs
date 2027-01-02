@@ -1137,6 +1137,9 @@ pub struct Place {
     /// Background color for icon_mask in hex format, e.g. #909CE1.
     #[prost(string, tag = "30")]
     pub icon_background_color: ::prost::alloc::string::String,
+    /// Background color for icon_mask in dark mode in hex format, e.g. #F0B178.
+    #[prost(string, tag = "102")]
+    pub dark_icon_background_color: ::prost::alloc::string::String,
     /// Specifies if the business supports takeout.
     #[prost(bool, optional, tag = "33")]
     pub takeout: ::core::option::Option<bool>,
@@ -3049,6 +3052,7 @@ pub mod places_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

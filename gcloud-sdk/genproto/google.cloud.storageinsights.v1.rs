@@ -4,28 +4,29 @@
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListReportConfigsRequest {
-    /// Required. Parent value for ListReportConfigsRequest
+    /// Required. Parent value for `ListReportConfigsRequest`
     #[prost(string, tag = "1")]
     pub parent: ::prost::alloc::string::String,
-    /// Requested page size. Server may return fewer items than requested.
-    /// If unspecified, server will pick an appropriate default.
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, the server picks the default value.
     #[prost(int32, tag = "2")]
     pub page_size: i32,
-    /// A token identifying a page of results the server should return.
+    /// Optional. A token identifying a page of results the server should return.
     #[prost(string, tag = "3")]
     pub page_token: ::prost::alloc::string::String,
-    /// Filtering results
+    /// Optional. Filtering results
     #[prost(string, tag = "4")]
     pub filter: ::prost::alloc::string::String,
-    /// Hint for how to order the results
+    /// Optional. Hint for how to order the results
     #[prost(string, tag = "5")]
     pub order_by: ::prost::alloc::string::String,
 }
-/// Message for response to listing ReportConfigs
+/// Response message for
+/// \[`ListReportConfigs`\]\[google.cloud.storageinsights.v1.StorageInsights.ListReportConfigs\]
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListReportConfigsResponse {
-    /// The list of ReportConfig
+    /// The list of `ReportConfig`
     #[prost(message, repeated, tag = "1")]
     pub report_configs: ::prost::alloc::vec::Vec<ReportConfig>,
     /// A token identifying a page of results the server should return.
@@ -35,7 +36,8 @@ pub struct ListReportConfigsResponse {
     #[prost(string, repeated, tag = "3")]
     pub unreachable: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
-/// Message for getting a ReportConfig
+/// Request message for
+/// \[`GetReportConfig`\]\[google.cloud.storageinsights.v1.StorageInsights.GetReportConfig\]
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetReportConfigRequest {
@@ -43,7 +45,8 @@ pub struct GetReportConfigRequest {
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
 }
-/// Message for creating a ReportConfig
+/// Request message for
+/// \[`CreateReportConfig`\]\[google.cloud.storageinsights.v1.StorageInsights.CreateReportConfig\]
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateReportConfigRequest {
@@ -53,158 +56,159 @@ pub struct CreateReportConfigRequest {
     /// Required. The resource being created
     #[prost(message, optional, tag = "3")]
     pub report_config: ::core::option::Option<ReportConfig>,
-    /// Optional. An optional request ID to identify requests. Specify a unique
-    /// request ID so that if you must retry your request, the server will know to
-    /// ignore the request if it has already been completed. The server will
-    /// guarantee that for at least 60 minutes since the first request.
+    /// Optional. A unique identifier for your request.
+    /// Specify the request ID if you need to retry the request.
+    /// If you retry the request with the same ID within 60 minutes, the server
+    /// ignores the request if it has already completed the original request.
     ///
-    /// For example, consider a situation where you make an initial request and
-    /// the request times out. If you make the request again with the same request
-    /// ID, the server can check if original operation with the same request ID
-    /// was received, and if so, will ignore the second request. This prevents
-    /// clients from accidentally creating duplicate commitments.
+    /// For example, if your initial request times out and you retry the request
+    /// using the same request ID, the server recognizes the original request and
+    /// does not process the new request.
     ///
-    /// The request ID must be a valid UUID with the exception that zero UUID is
-    /// not supported (00000000-0000-0000-0000-000000000000).
+    /// The request ID must be a valid UUID and cannot be a zero UUID
+    /// (00000000-0000-0000-0000-000000000000).
     #[prost(string, tag = "4")]
     pub request_id: ::prost::alloc::string::String,
 }
-/// Message for updating a ReportConfig
+/// Request message for
+/// \[`UpdateReportConfig`\]\[google.cloud.storageinsights.v1.StorageInsights.UpdateReportConfig\]
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpdateReportConfigRequest {
-    /// Required. Field mask is used to specify the fields to be overwritten in the
-    /// ReportConfig resource by the update.
-    /// The fields specified in the update_mask are relative to the resource, not
-    /// the full request. A field will be overwritten if it is in the mask. If the
-    /// user does not provide a mask then all fields will be overwritten.
+    /// Required. A mask specifying a list of fields to be updated in the
+    /// \[`ReportConfig`\]\[StorageInsights.UpdateReportConfigRequest.ReportConfig\]
+    /// resource.
+    /// The fields specified in the `update_mask` are relative to the resource, not
+    /// the full request. A field is overwritten if it is in the mask. The
+    /// `update_mask` is required.
     #[prost(message, optional, tag = "1")]
     pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
     /// Required. The resource being updated
     #[prost(message, optional, tag = "2")]
     pub report_config: ::core::option::Option<ReportConfig>,
-    /// Optional. An optional request ID to identify requests. Specify a unique
-    /// request ID so that if you must retry your request, the server will know to
-    /// ignore the request if it has already been completed. The server will
-    /// guarantee that for at least 60 minutes since the first request.
+    /// Optional. A unique identifier for your request.
+    /// Specify the request ID if you need to retry the request.
+    /// If you retry the request with the same ID within 60 minutes, the server
+    /// ignores the request if it has already completed the original request.
     ///
-    /// For example, consider a situation where you make an initial request and
-    /// the request times out. If you make the request again with the same request
-    /// ID, the server can check if original operation with the same request ID
-    /// was received, and if so, will ignore the second request. This prevents
-    /// clients from accidentally creating duplicate commitments.
+    /// For example, if your initial request times out and you retry the request
+    /// using the same request ID, the server recognizes the original request and
+    /// does not process the new request.
     ///
-    /// The request ID must be a valid UUID with the exception that zero UUID is
-    /// not supported (00000000-0000-0000-0000-000000000000).
+    /// The request ID must be a valid UUID and cannot be a zero UUID
+    /// (00000000-0000-0000-0000-000000000000).
     #[prost(string, tag = "3")]
     pub request_id: ::prost::alloc::string::String,
 }
-/// Message for deleting a ReportConfig
+/// Request message for
+/// \[`DeleteReportConfig`\]\[google.cloud.storageinsights.v1.StorageInsights.DeleteReportConfig\]
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteReportConfigRequest {
     /// Required. Name of the resource
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
-    /// Optional. If set, all ReportDetails for this ReportConfig will be deleted.
+    /// Optional. If set, all the inventory report details associated with this
+    /// report configuration are deleted.
     #[prost(bool, tag = "2")]
     pub force: bool,
-    /// Optional. An optional request ID to identify requests. Specify a unique
-    /// request ID so that if you must retry your request, the server will know to
-    /// ignore the request if it has already been completed. The server will
-    /// guarantee that for at least 60 minutes after the first request.
+    /// Optional. A unique identifier for your request.
+    /// Specify the request ID if you need to retry the request.
+    /// If you retry the request with the same ID within 60 minutes, the server
+    /// ignores the request if it has already completed the original request.
     ///
-    /// For example, consider a situation where you make an initial request and
-    /// the request times out. If you make the request again with the same request
-    /// ID, the server can check if original operation with the same request ID
-    /// was received, and if so, will ignore the second request. This prevents
-    /// clients from accidentally creating duplicate commitments.
+    /// For example, if your initial request times out and you retry the request
+    /// using the same request ID, the server recognizes the original request and
+    /// does not process the new request.
     ///
-    /// The request ID must be a valid UUID with the exception that zero UUID is
-    /// not supported (00000000-0000-0000-0000-000000000000).
+    /// The request ID must be a valid UUID and cannot be a zero UUID
+    /// (00000000-0000-0000-0000-000000000000).
     #[prost(string, tag = "3")]
     pub request_id: ::prost::alloc::string::String,
 }
-/// Message describing ReportDetail object. ReportDetail represents metadata of
-/// generated reports for a ReportConfig.
-/// Next ID: 10
+/// Message describing the `ReportDetail` object. `ReportDetail` represents the
+/// metadata of the generated inventory report for a report configuration.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReportDetail {
-    /// Name of resource. It will be of form
-    /// projects/<project>/locations/<location>/reportConfigs/<report-config-id>/reportDetails/<report-detail-id>.
+    /// Identifier. Name of resource.
+    /// Format:
+    /// `projects/{project_number}/locations/{location}/reportConfigs/{report-config-id}/reportDetails/{report-detail-id}`.
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
-    /// The snapshot time.
-    /// All the report data is referenced at this point of time.
+    /// Output only. The snapshot time.
+    /// All the inventory report data is referenced at this point of time.
     #[prost(message, optional, tag = "2")]
     pub snapshot_time: ::core::option::Option<::prost_types::Timestamp>,
-    /// Prefix of the object name of each report's shard. This will have full
-    /// prefix except the "extension" and "shard_id".
-    /// For example, if the `destination_path` is
-    /// `{{report-config-id}}/dt={{datetime}}`, the shard object name would be
+    /// Output only. Prefix of the object name of each report's shard. This has the
+    /// full prefix except the `extension` and `shard_id`. For example, if the
+    /// `destination_path` is
+    /// `{report-config-id}/dt={datetime}`, then the shard object name is
     /// `gs://my-insights/1A34-F2E456-12B456-1C3D/dt=2022-05-20T06:35/1A34-F2E456-12B456-1C3D_2022-05-20T06:35_5.csv`
-    /// and the value of `report_path_prefix` field would be
+    /// and the value of `reportPathPrefix` field is
     /// `gs://my-insights/1A34-F2E456-12B456-1C3D/dt=2022-05-20T06:35/1A34-F2E456-12B456-1C3D_2022-05-20T06:35_`.
     #[prost(string, tag = "8")]
     pub report_path_prefix: ::prost::alloc::string::String,
-    /// Total shards generated for the report.
+    /// Output only. Total shards generated for the inventory report.
     #[prost(int64, tag = "9")]
     pub shards_count: i64,
-    /// Status of the ReportDetail.
+    /// Output only. Status of the inventory report.
     #[prost(message, optional, tag = "4")]
     pub status: ::core::option::Option<super::super::super::rpc::Status>,
-    /// Labels as key value pairs
+    /// Output only. Labels as key value pairs
     #[prost(map = "string, string", tag = "5")]
     pub labels: ::std::collections::HashMap<
         ::prost::alloc::string::String,
         ::prost::alloc::string::String,
     >,
-    /// The date for which report is generated. The time part of target_datetime
-    /// will be zero till we support multiple reports per day.
+    /// Output only. The date and time of the inventory report generation. This
+    /// field is auto-populated. The time part of `target_datetime` is always `0`.
     #[prost(message, optional, tag = "6")]
     pub target_datetime: ::core::option::Option<super::super::super::r#type::DateTime>,
-    /// Metrics of the report.
+    /// Output only. Metrics of the inventory report.
     #[prost(message, optional, tag = "7")]
     pub report_metrics: ::core::option::Option<report_detail::Metrics>,
 }
 /// Nested message and enum types in `ReportDetail`.
 pub mod report_detail {
-    /// Different metrics associated with the generated report.
+    /// Metrics associated with the generated report.
     #[allow(clippy::all)]
     #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct Metrics {
-        /// Count of Cloud Storage objects which are part of the report.
+        /// Output only. Count of Cloud Storage objects that are part of the
+        /// inventory report.
         #[prost(int64, tag = "1")]
         pub processed_records_count: i64,
     }
 }
-/// Message for requesting list of ReportDetails
+/// Request message for
+/// \[`ListReportDetails`\]\[google.cloud.storageinsights.v1.StorageInsights.ListReportDetails\].
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListReportDetailsRequest {
-    /// Required. Parent value for ListReportDetailsRequest
+    /// Required. Parent value for `ListReportDetailsRequest`
     #[prost(string, tag = "1")]
     pub parent: ::prost::alloc::string::String,
-    /// Requested page size. Server may return fewer items than requested.
-    /// If unspecified, server will pick an appropriate default.
+    /// Optional. Requested page size. The server might return fewer items than
+    /// requested. If unspecified, the server picks the default value.
     #[prost(int32, tag = "2")]
     pub page_size: i32,
-    /// A token identifying a page of results the server should return.
+    /// Optional. A token identifying a page of results the server should return.
     #[prost(string, tag = "3")]
     pub page_token: ::prost::alloc::string::String,
-    /// Filtering results
+    /// Optional. Filtering results
     #[prost(string, tag = "4")]
     pub filter: ::prost::alloc::string::String,
-    /// Hint for how to order the results
+    /// Optional. Hint for how to order the results
     #[prost(string, tag = "5")]
     pub order_by: ::prost::alloc::string::String,
 }
-/// Message for response to listing ReportDetails
+/// Response message for
+/// \[`ListReportDetails`\]\[google.cloud.storageinsights.v1.StorageInsights.ListReportDetails\].
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListReportDetailsResponse {
-    /// The list of ReportDetail
+    /// The list of `ReportDetail`
     #[prost(message, repeated, tag = "1")]
     pub report_details: ::prost::alloc::vec::Vec<ReportDetail>,
     /// A token identifying a page of results the server should return.
@@ -214,7 +218,8 @@ pub struct ListReportDetailsResponse {
     #[prost(string, repeated, tag = "3")]
     pub unreachable: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
-/// Message for getting a ReportDetail
+/// Request message for
+/// \[`GetReportDetail`\]\[google.cloud.storageinsights.v1.StorageInsights.GetReportDetail\].
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetReportDetailRequest {
@@ -226,10 +231,10 @@ pub struct GetReportDetailRequest {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct OperationMetadata {
-    /// Output only. The time the operation was created.
+    /// Output only. Operation create time.
     #[prost(message, optional, tag = "1")]
     pub create_time: ::core::option::Option<::prost_types::Timestamp>,
-    /// Output only. The time the operation finished running.
+    /// Output only. Operation end time.
     #[prost(message, optional, tag = "2")]
     pub end_time: ::core::option::Option<::prost_types::Timestamp>,
     /// Output only. Server-defined resource path for the target of the operation.
@@ -243,7 +248,7 @@ pub struct OperationMetadata {
     pub status_message: ::prost::alloc::string::String,
     /// Output only. Identifies whether the user has requested cancellation
     /// of the operation. Operations that have been cancelled successfully
-    /// have \[Operation.error\]\[\] value with a
+    /// have an \[Operation.error\]\[\] value with a
     /// \[google.rpc.Status.code\]\[google.rpc.Status.code\] of 1, corresponding to
     /// `Code.CANCELLED`.
     #[prost(bool, tag = "6")]
@@ -252,27 +257,28 @@ pub struct OperationMetadata {
     #[prost(string, tag = "7")]
     pub api_version: ::prost::alloc::string::String,
 }
-/// ReportConfig Resource:
+/// `FrequencyOptions` resource
 ///
-/// Options to setup frequency of report generation.
+/// Frequency configuration for inventory report generation.
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct FrequencyOptions {
-    /// Frequency of report generation.
+    /// Optional. Frequency of inventory report generation.
     #[prost(enumeration = "frequency_options::Frequency", tag = "1")]
     pub frequency: i32,
-    /// The date from which report generation should start.
-    /// UTC time zone.
+    /// Optional. The UTC date to start generating inventory reports. For
+    /// example,`{"day": 15, "month": 8, "year": 2022}`.
     #[prost(message, optional, tag = "2")]
     pub start_date: ::core::option::Option<super::super::super::r#type::Date>,
-    /// The date on which report generation should stop (Inclusive).
-    /// UTC time zone.
+    /// Optional. The UTC date to stop generating inventory reports. For
+    /// example,`{"day": 15, "month": 8, "year": 2022}`.
     #[prost(message, optional, tag = "3")]
     pub end_date: ::core::option::Option<super::super::super::r#type::Date>,
 }
 /// Nested message and enum types in `FrequencyOptions`.
 pub mod frequency_options {
-    /// This ENUM specifies possible frequencies of report generation.
+    /// The frequency at which the inventory reports are generated. Values are
+    /// `FREQUENCY_UNSPECIFIED`, `DAILY` or `WEEKLY`.
     #[allow(clippy::all)]
     #[derive(
         Clone,
@@ -289,9 +295,9 @@ pub mod frequency_options {
     pub enum Frequency {
         /// Unspecified.
         Unspecified = 0,
-        /// Report will be generated daily.
+        /// Inventory report is generated daily.
         Daily = 1,
-        /// Report will be generated weekly.
+        /// Inventory report is generated weekly.
         Weekly = 2,
     }
     impl Frequency {
@@ -317,58 +323,55 @@ pub mod frequency_options {
         }
     }
 }
-/// Options to configure CSV formatted reports.
+/// Options to configure inventory reports in CSV format.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CsvOptions {
-    /// Record separator characters in CSV.
+    /// Optional. Record separator characters in CSV.
     #[prost(string, tag = "1")]
     pub record_separator: ::prost::alloc::string::String,
-    /// Delimiter characters in CSV.
+    /// Optional. Delimiter characters in CSV.
     #[prost(string, tag = "2")]
     pub delimiter: ::prost::alloc::string::String,
-    /// If set, will include a header row in the CSV report.
+    /// Optional. If set, includes a header row in the CSV report.
     #[prost(bool, tag = "3")]
     pub header_required: bool,
 }
-/// Options to configure Parquet formatted reports.
+/// Options to configure inventory reports in Parquet format.
 #[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ParquetOptions {}
-/// Options to filter data on storage systems.
-/// Next ID: 2
+/// Filters buckets to generate inventory reports for Cloud Storage.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CloudStorageFilters {
-    /// Bucket for which the report will be generated.
+    /// Optional. Bucket for which the inventory report is generated.
     #[prost(string, tag = "1")]
     pub bucket: ::prost::alloc::string::String,
 }
-/// Options to store reports in storage systems.
-/// Next ID: 3
+/// Options to store inventory reports in Cloud Storage.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CloudStorageDestinationOptions {
-    /// Destination bucket.
+    /// Optional. The destination bucket for the inventory reports.
     #[prost(string, tag = "1")]
     pub bucket: ::prost::alloc::string::String,
-    /// Destination path is the path in the bucket where the report should be
-    /// generated.
+    /// Optional. The destination path within the bucket where the inventory
+    /// reports are stored.
     #[prost(string, tag = "2")]
     pub destination_path: ::prost::alloc::string::String,
 }
-/// Report specification for exporting object metadata.
-/// Next ID: 4
+/// Options for including metadata in an inventory report.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ObjectMetadataReportOptions {
-    /// Metadata fields to be included in the report.
+    /// Optional. The metadata fields included in an inventory report.
     #[prost(string, repeated, tag = "1")]
     pub metadata_fields: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Filter options for storage systems.
+    /// Filters buckets to generate inventory reports for Cloud Storage.
     #[prost(oneof = "object_metadata_report_options::Filter", tags = "2")]
     pub filter: ::core::option::Option<object_metadata_report_options::Filter>,
-    /// Options on destination for storage systems.
+    /// Options to store reports in Cloud Storage.
     #[prost(oneof = "object_metadata_report_options::DestinationOptions", tags = "3")]
     pub destination_options: ::core::option::Option<
         object_metadata_report_options::DestinationOptions,
@@ -376,65 +379,67 @@ pub struct ObjectMetadataReportOptions {
 }
 /// Nested message and enum types in `ObjectMetadataReportOptions`.
 pub mod object_metadata_report_options {
-    /// Filter options for storage systems.
+    /// Filters buckets to generate inventory reports for Cloud Storage.
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum Filter {
-        /// Cloud Storage as the storage system.
+        /// Filters buckets to generate inventory reports for Cloud Storage.
         #[prost(message, tag = "2")]
         StorageFilters(super::CloudStorageFilters),
     }
-    /// Options on destination for storage systems.
+    /// Options to store reports in Cloud Storage.
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum DestinationOptions {
-        /// Cloud Storage as the storage system.
+        /// Options to store reports in Cloud Storage.
         #[prost(message, tag = "3")]
         StorageDestinationOptions(super::CloudStorageDestinationOptions),
     }
 }
-/// Message describing ReportConfig object. ReportConfig is the configuration to
-/// generate reports.
-/// See
-/// <https://cloud.google.com/storage/docs/insights/using-inventory-reports#create-config-rest>
-/// for more details on how to set various fields.
-/// Next ID: 12
+/// Message describing the `ReportConfig` object. `ReportConfig` is the
+/// configuration used to generate inventory reports. For information about
+/// how to set various fields, see [Create an inventory report
+/// configuration](<https://cloud.google.com/storage/docs/insights/using-inventory-reports#create-report-config>).
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReportConfig {
-    /// name of resource. It will be of form
-    /// projects/<project>/locations/<location>/reportConfigs/<report-config-id>.
+    /// Identifier. Name of resource.
+    ///
+    /// Format:
+    /// `projects/{project_id}/locations/{location}/reportConfigs/{report-config-id}`.
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
-    /// Output only. \[Output only\] Create time stamp
+    /// Output only. The UTC time at which the inventory report configuration was
+    /// created. This is auto-populated.
     #[prost(message, optional, tag = "2")]
     pub create_time: ::core::option::Option<::prost_types::Timestamp>,
-    /// Output only. \[Output only\] Update time stamp
+    /// Output only. The UTC time at which the inventory report configuration was
+    /// updated. This is auto-populated.
     #[prost(message, optional, tag = "3")]
     pub update_time: ::core::option::Option<::prost_types::Timestamp>,
-    /// The frequency of report generation.
+    /// Optional. The frequency of the inventory report generation.
     #[prost(message, optional, tag = "5")]
     pub frequency_options: ::core::option::Option<FrequencyOptions>,
-    /// Labels as key value pairs
+    /// Optional. Labels as key value pairs
     #[prost(map = "string, string", tag = "10")]
     pub labels: ::std::collections::HashMap<
         ::prost::alloc::string::String,
         ::prost::alloc::string::String,
     >,
-    /// User provided display name which can be empty and limited to 256 characters
-    /// that is editable.
+    /// Optional. User provided display name that can be empty and limited to 256
+    /// characters that is editable..
     #[prost(string, tag = "11")]
     pub display_name: ::prost::alloc::string::String,
-    /// Format in which report will be published.
+    /// Format in which the inventory report is generated.
     #[prost(oneof = "report_config::ReportFormat", tags = "6, 7")]
     pub report_format: ::core::option::Option<report_config::ReportFormat>,
-    /// Configuration options for report contents.
+    /// Configuration options for inventory report contents.
     #[prost(oneof = "report_config::ReportKind", tags = "8")]
     pub report_kind: ::core::option::Option<report_config::ReportKind>,
 }
 /// Nested message and enum types in `ReportConfig`.
 pub mod report_config {
-    /// Format in which report will be published.
+    /// Format in which the inventory report is generated.
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum ReportFormat {
@@ -445,11 +450,11 @@ pub mod report_config {
         #[prost(message, tag = "7")]
         ParquetOptions(super::ParquetOptions),
     }
-    /// Configuration options for report contents.
+    /// Configuration options for inventory report contents.
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum ReportKind {
-        /// Report for exporting object metadata.
+        /// Options for including object metadata in an inventory report.
         #[prost(message, tag = "8")]
         ObjectMetadataReportOptions(super::ObjectMetadataReportOptions),
     }
@@ -462,7 +467,7 @@ pub struct Identity {
     /// Output only. Name of the identity.
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
-    /// Type of identity to use for the datasetConfig.
+    /// Optional. Type of identity to use for the datasetConfig.
     #[prost(enumeration = "identity::IdentityType", tag = "2")]
     pub r#type: i32,
 }
@@ -530,7 +535,7 @@ pub struct DatasetConfig {
     /// updated. This is auto-populated.
     #[prost(message, optional, tag = "3")]
     pub update_time: ::core::option::Option<::prost_types::Timestamp>,
-    /// Labels as key value pairs
+    /// Optional. Labels as key value pairs
     #[prost(map = "string, string", tag = "4")]
     pub labels: ::std::collections::HashMap<
         ::prost::alloc::string::String,
@@ -544,8 +549,8 @@ pub struct DatasetConfig {
     /// considered when creating the dataset.
     #[prost(int64, tag = "22")]
     pub organization_number: i64,
-    /// If set to `true`, the request includes all the newly created buckets in the
-    /// dataset that meet the inclusion and exclusion rules.
+    /// Optional. If set to `true`, the request includes all the newly created
+    /// buckets in the dataset that meet the inclusion and exclusion rules.
     #[prost(bool, tag = "12")]
     pub include_newly_created_buckets: bool,
     /// Optional. If set to `false`, then all the permission checks must be
@@ -555,13 +560,18 @@ pub struct DatasetConfig {
     #[deprecated]
     #[prost(bool, tag = "19")]
     pub skip_verification_and_ingest: bool,
-    /// Number of days of history that must be retained.
+    /// Optional. Number of days of history that must be retained.
     #[prost(int32, tag = "14")]
     pub retention_period_days: i32,
-    /// Details of the linked dataset.
+    /// Optional. When set, overrides the retention period for activity data.
+    /// Otherwise, the `retention_period_days` value is used for activity data as
+    /// well.
+    #[prost(int32, optional, tag = "27")]
+    pub activity_data_retention_period_days: ::core::option::Option<i32>,
+    /// Output only. Details of the linked dataset.
     #[prost(message, optional, tag = "15")]
     pub link: ::core::option::Option<dataset_config::Link>,
-    /// Identity used by this `datasetConfig`.
+    /// Optional. Identity used by this `datasetConfig`.
     #[prost(message, optional, tag = "16")]
     pub identity: ::core::option::Option<Identity>,
     /// Output only. Status of the `datasetConfig`.
@@ -595,6 +605,7 @@ pub mod dataset_config {
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct SourceProjects {
+        /// Optional. The list of project numbers to include in the dataset.
         #[prost(int64, repeated, tag = "1")]
         pub project_numbers: ::prost::alloc::vec::Vec<i64>,
     }
@@ -610,6 +621,7 @@ pub mod dataset_config {
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct CloudStorageLocations {
+        /// Optional. The list of Cloud Storage locations.
         #[prost(string, repeated, tag = "1")]
         pub locations: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     }
@@ -617,6 +629,7 @@ pub mod dataset_config {
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct CloudStorageBuckets {
+        /// Optional. The list of Cloud Storage buckets.
         #[prost(message, repeated, tag = "1")]
         pub cloud_storage_buckets: ::prost::alloc::vec::Vec<
             cloud_storage_buckets::CloudStorageBucket,
@@ -628,6 +641,7 @@ pub mod dataset_config {
         #[allow(clippy::all)]
         #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
         pub struct CloudStorageBucket {
+            /// Cloud Storage bucket name or regex pattern.
             #[prost(oneof = "cloud_storage_bucket::CloudStorageBucket", tags = "1, 2")]
             pub cloud_storage_bucket: ::core::option::Option<
                 cloud_storage_bucket::CloudStorageBucket,
@@ -635,6 +649,7 @@ pub mod dataset_config {
         }
         /// Nested message and enum types in `CloudStorageBucket`.
         pub mod cloud_storage_bucket {
+            /// Cloud Storage bucket name or regex pattern.
             #[allow(clippy::all)]
             #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
             pub enum CloudStorageBucket {
@@ -859,8 +874,10 @@ pub mod dataset_config {
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum CloudStorageLocationsOneOf {
+        /// Cloud Storage locations to include in the dataset.
         #[prost(message, tag = "8")]
         IncludeCloudStorageLocations(CloudStorageLocations),
+        /// Cloud Storage locations to exclude from the dataset.
         #[prost(message, tag = "9")]
         ExcludeCloudStorageLocations(CloudStorageLocations),
     }
@@ -868,8 +885,10 @@ pub mod dataset_config {
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum CloudStorageBucketsOneOf {
+        /// Cloud Storage buckets to include in the dataset.
         #[prost(message, tag = "10")]
         IncludeCloudStorageBuckets(CloudStorageBuckets),
+        /// Cloud Storage buckets to exclude from the dataset.
         #[prost(message, tag = "11")]
         ExcludeCloudStorageBuckets(CloudStorageBuckets),
     }
@@ -882,17 +901,17 @@ pub struct ListDatasetConfigsRequest {
     /// Required. Parent value for ListDatasetConfigsRequest
     #[prost(string, tag = "1")]
     pub parent: ::prost::alloc::string::String,
-    /// Requested page size. Server might return fewer items than requested.
-    /// If unspecified, server picks an appropriate default.
+    /// Optional. Requested page size. Server might return fewer items than
+    /// requested. If unspecified, server picks an appropriate default.
     #[prost(int32, tag = "2")]
     pub page_size: i32,
-    /// A token identifying a page of results the server should return.
+    /// Optional. A token identifying a page of results the server should return.
     #[prost(string, tag = "3")]
     pub page_token: ::prost::alloc::string::String,
-    /// Filtering results
+    /// Optional. Filtering results
     #[prost(string, tag = "4")]
     pub filter: ::prost::alloc::string::String,
-    /// Hint for how to order the results
+    /// Optional. Hint for how to order the results
     #[prost(string, tag = "5")]
     pub order_by: ::prost::alloc::string::String,
 }
@@ -1046,6 +1065,7 @@ pub mod storage_insights_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -1130,7 +1150,8 @@ pub mod storage_insights_client {
             self.inner = self.inner.max_encoding_message_size(limit);
             self
         }
-        /// Lists ReportConfigs in a given project and location.
+        /// Lists the inventory report configurations in a given project for a given
+        /// location.
         pub async fn list_report_configs(
             &mut self,
             request: impl tonic::IntoRequest<super::ListReportConfigsRequest>,
@@ -1160,7 +1181,8 @@ pub mod storage_insights_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Gets details of a single ReportConfig.
+        /// Gets the inventory report configuration in a given project for a given
+        /// location.
         pub async fn get_report_config(
             &mut self,
             request: impl tonic::IntoRequest<super::GetReportConfigRequest>,
@@ -1187,7 +1209,8 @@ pub mod storage_insights_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Creates a new ReportConfig in a given project and location.
+        /// Creates a new inventory report configuration in a given project for a given
+        /// location.
         pub async fn create_report_config(
             &mut self,
             request: impl tonic::IntoRequest<super::CreateReportConfigRequest>,
@@ -1214,7 +1237,8 @@ pub mod storage_insights_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Updates the parameters of a single ReportConfig.
+        /// Updates an existing inventory report configuration in a given project for a
+        /// given location.
         pub async fn update_report_config(
             &mut self,
             request: impl tonic::IntoRequest<super::UpdateReportConfigRequest>,
@@ -1241,7 +1265,8 @@ pub mod storage_insights_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Deletes a single ReportConfig.
+        /// Deletes an existing inventory report configuration in a given project for a
+        /// given location.
         pub async fn delete_report_config(
             &mut self,
             request: impl tonic::IntoRequest<super::DeleteReportConfigRequest>,
@@ -1268,7 +1293,7 @@ pub mod storage_insights_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Lists ReportDetails in a given project and location.
+        /// Lists the inventory reports in a given project for a given location.
         pub async fn list_report_details(
             &mut self,
             request: impl tonic::IntoRequest<super::ListReportDetailsRequest>,
@@ -1298,7 +1323,7 @@ pub mod storage_insights_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// Gets details of a single ReportDetail.
+        /// Gets an existing inventory report in a given project for a given location.
         pub async fn get_report_detail(
             &mut self,
             request: impl tonic::IntoRequest<super::GetReportDetailRequest>,

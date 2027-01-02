@@ -2010,7 +2010,7 @@ pub struct CompilationResultAction {
     /// The compiled object.
     #[prost(
         oneof = "compilation_result_action::CompiledObject",
-        tags = "4, 5, 6, 7, 8, 9, 11"
+        tags = "4, 5, 6, 7, 8, 9, 11, 12"
     )]
     pub compiled_object: ::core::option::Option<
         compilation_result_action::CompiledObject,
@@ -2429,6 +2429,133 @@ pub mod compilation_result_action {
         #[prost(string, tag = "6")]
         pub expected_output_query: ::prost::alloc::string::String,
     }
+    /// Represents a BigQuery property graph action. Defines a graph schema over
+    /// one or more source tables (node tables) joined by relationship tables
+    /// (edge tables), rendered as a CREATE PROPERTY GRAPH DDL statement.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
+    pub struct PropertyGraph {
+        /// A list of actions that this action depends on.
+        #[prost(message, repeated, tag = "1")]
+        pub dependency_targets: ::prost::alloc::vec::Vec<super::Target>,
+        /// Human-readable description of the property graph.
+        #[prost(string, tag = "2")]
+        pub description: ::prost::alloc::string::String,
+        /// Node tables in the property graph.
+        #[prost(message, repeated, tag = "3")]
+        pub nodes: ::prost::alloc::vec::Vec<property_graph::GraphNodeTable>,
+        /// Edge tables in the property graph.
+        #[prost(message, repeated, tag = "4")]
+        pub edges: ::prost::alloc::vec::Vec<property_graph::GraphEdgeTable>,
+        /// Rendered CREATE PROPERTY GRAPH DDL body.
+        #[prost(string, tag = "5")]
+        pub graph_body: ::prost::alloc::string::String,
+        /// Whether this action is disabled (i.e. should not be run).
+        #[prost(bool, tag = "6")]
+        pub disabled: bool,
+    }
+    /// Nested message and enum types in `PropertyGraph`.
+    pub mod property_graph {
+        /// A node table entry in the property graph schema.
+        #[allow(clippy::all)]
+        #[derive(Clone, PartialEq, ::prost::Message)]
+        pub struct GraphNodeTable {
+            /// Node table name.
+            #[prost(string, tag = "1")]
+            pub node_name: ::prost::alloc::string::String,
+            /// Backing table.
+            #[prost(message, optional, tag = "2")]
+            pub data_source: ::core::option::Option<super::super::Target>,
+            /// Key columns.
+            #[prost(string, repeated, tag = "3")]
+            pub keys: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+            /// Attached labels.
+            #[prost(message, repeated, tag = "4")]
+            pub labels: ::prost::alloc::vec::Vec<GraphLabel>,
+        }
+        /// An edge table entry in the property graph schema.
+        #[allow(clippy::all)]
+        #[derive(Clone, PartialEq, ::prost::Message)]
+        pub struct GraphEdgeTable {
+            /// Edge table name.
+            #[prost(string, tag = "1")]
+            pub edge_name: ::prost::alloc::string::String,
+            /// Backing table.
+            #[prost(message, optional, tag = "2")]
+            pub data_source: ::core::option::Option<super::super::Target>,
+            /// Key columns.
+            #[prost(string, repeated, tag = "3")]
+            pub keys: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+            /// Source endpoint.
+            #[prost(message, optional, tag = "4")]
+            pub source: ::core::option::Option<GraphEndpoint>,
+            /// Destination endpoint.
+            #[prost(message, optional, tag = "5")]
+            pub destination: ::core::option::Option<GraphEndpoint>,
+            /// Attached labels.
+            #[prost(message, repeated, tag = "6")]
+            pub labels: ::prost::alloc::vec::Vec<GraphLabel>,
+        }
+        /// A label attached to a node table or edge table.
+        #[allow(clippy::all)]
+        #[derive(Clone, PartialEq, ::prost::Message)]
+        pub struct GraphLabel {
+            /// Label name.
+            #[prost(string, tag = "1")]
+            pub label_name: ::prost::alloc::string::String,
+            /// Human-readable description of the label.
+            #[prost(string, tag = "2")]
+            pub description: ::prost::alloc::string::String,
+            /// Alternative names for the label.
+            #[prost(string, repeated, tag = "3")]
+            pub synonyms: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+            /// Fields exposed by this label.
+            #[prost(message, repeated, tag = "4")]
+            pub fields: ::prost::alloc::vec::Vec<GraphField>,
+            /// If true, expose all source columns as fields.
+            #[prost(bool, tag = "5")]
+            pub all_columns: bool,
+            /// Columns to exclude when all_columns is true.
+            #[prost(string, repeated, tag = "6")]
+            pub excluded_columns: ::prost::alloc::vec::Vec<
+                ::prost::alloc::string::String,
+            >,
+            /// Whether this is the default label for its container.
+            #[prost(bool, tag = "7")]
+            pub is_default: bool,
+        }
+        /// A field exposed by a label.
+        #[allow(clippy::all)]
+        #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+        pub struct GraphField {
+            /// Field name.
+            #[prost(string, tag = "1")]
+            pub field_name: ::prost::alloc::string::String,
+            /// Optional SQL expression. If empty, maps to a source column.
+            #[prost(string, tag = "2")]
+            pub expression: ::prost::alloc::string::String,
+            /// Human-readable description of the field.
+            #[prost(string, tag = "3")]
+            pub description: ::prost::alloc::string::String,
+            /// Alternative names for the field.
+            #[prost(string, repeated, tag = "4")]
+            pub synonyms: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+        }
+        /// Join specification linking an edge table to a node table.
+        #[allow(clippy::all)]
+        #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+        pub struct GraphEndpoint {
+            /// Referenced node table name.
+            #[prost(string, tag = "1")]
+            pub node: ::prost::alloc::string::String,
+            /// Join columns on the edge table.
+            #[prost(string, repeated, tag = "2")]
+            pub edge_columns: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+            /// Join columns on the node table.
+            #[prost(string, repeated, tag = "3")]
+            pub node_columns: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+        }
+    }
     /// Simplified load configuration for actions
     #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -2496,6 +2623,9 @@ pub mod compilation_result_action {
         /// The unit test executed by this action.
         #[prost(message, tag = "11")]
         BigqueryUnitTest(BigQueryUnitTest),
+        /// The property graph created by this action.
+        #[prost(message, tag = "12")]
+        PropertyGraph(PropertyGraph),
     }
 }
 /// `QueryCompilationResultActions` request message.
@@ -2655,6 +2785,19 @@ pub struct InvocationConfig {
     /// Optional. Maximum number of actions that can be executed concurrently.
     #[prost(int32, optional, tag = "10")]
     pub concurrent_actions_limit: ::core::option::Option<i32>,
+    /// Optional. Override for OpenLineage emission (set on an invocation or a
+    /// WorkflowConfig).
+    #[prost(
+        enumeration = "invocation_config::LineageEmissionMode",
+        optional,
+        tag = "11"
+    )]
+    pub lineage_emission_mode: ::core::option::Option<i32>,
+    /// Output only. Indicates whether OpenLineage events are emitted for actions
+    /// in this workflow invocation. Reflects the resolved emission state (from
+    /// `workflow_settings.yaml` and `lineage_emission_mode`).
+    #[prost(enumeration = "invocation_config::LineageEmissionMode", tag = "12")]
+    pub effective_lineage_emission_mode: i32,
     /// Optional. Specifies the execution mode for the workflow invocation.
     #[prost(enumeration = "invocation_config::ExecutionMode", tag = "16")]
     pub execution_mode: i32,
@@ -2716,6 +2859,51 @@ pub mod invocation_config {
                 "QUERY_PRIORITY_UNSPECIFIED" => Some(Self::Unspecified),
                 "INTERACTIVE" => Some(Self::Interactive),
                 "BATCH" => Some(Self::Batch),
+                _ => None,
+            }
+        }
+    }
+    /// Override for OpenLineage emission. When unset,
+    /// the `lineage.enabled` value from `workflow_settings.yaml` is used.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum LineageEmissionMode {
+        /// Default. Yaml value from `workflow_settings.yaml` is used.
+        Unspecified = 0,
+        /// Emit OpenLineage events for this invocation.
+        Enabled = 1,
+        /// Suppress OpenLineage events for this invocation.
+        Disabled = 2,
+    }
+    impl LineageEmissionMode {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "LINEAGE_EMISSION_MODE_UNSPECIFIED",
+                Self::Enabled => "ENABLED",
+                Self::Disabled => "DISABLED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "LINEAGE_EMISSION_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+                "ENABLED" => Some(Self::Enabled),
+                "DISABLED" => Some(Self::Disabled),
                 _ => None,
             }
         }
@@ -4187,6 +4375,7 @@ pub mod dataform_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

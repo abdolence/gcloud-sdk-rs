@@ -1070,6 +1070,12 @@ pub enum KeyFormat {
     /// A PEM-encoded elliptic curve signing key using the P-256 curve with
     /// SHA256 digest. Signatures must be provided in DER format.
     PemEcP256Sha256 = 2,
+    /// A PEM-encoded ML-DSA-44 signing key intended to meet NIST's level 2
+    /// security category for post-quantum cryptography.
+    PemMlDsa44 = 5,
+    /// A PEM-encoded ML-DSA-65 signing key intended to meet NIST's level 3
+    /// security category for post-quantum cryptography.
+    PemMlDsa65 = 6,
 }
 impl KeyFormat {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -1082,6 +1088,8 @@ impl KeyFormat {
             #[allow(deprecated)]
             Self::TinkWireFormat => "KEY_FORMAT_TINK_WIRE_FORMAT",
             Self::PemEcP256Sha256 => "KEY_FORMAT_PEM_EC_P256_SHA256",
+            Self::PemMlDsa44 => "KEY_FORMAT_PEM_ML_DSA44",
+            Self::PemMlDsa65 => "KEY_FORMAT_PEM_ML_DSA65",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1092,6 +1100,8 @@ impl KeyFormat {
                 Some(#[allow(deprecated)] Self::TinkWireFormat)
             }
             "KEY_FORMAT_PEM_EC_P256_SHA256" => Some(Self::PemEcP256Sha256),
+            "KEY_FORMAT_PEM_ML_DSA44" => Some(Self::PemMlDsa44),
+            "KEY_FORMAT_PEM_ML_DSA65" => Some(Self::PemMlDsa65),
             _ => None,
         }
     }
@@ -2254,6 +2264,7 @@ pub mod universal_ledger_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

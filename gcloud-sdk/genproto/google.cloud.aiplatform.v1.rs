@@ -587,6 +587,567 @@ pub struct ListAgentAnomalyDetectionScopesResponse {
     #[prost(string, tag = "2")]
     pub next_page_token: ::prost::alloc::string::String,
 }
+/// Represents a security rule or LLM-as-a-judge entity that scans
+/// agent interactions for anomalies.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Detector {
+    /// Identifier. The resource name of the detector.
+    /// Format: `projects/{project}/locations/{location}/detectors/{detector}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. The human-readable name of the detector.
+    /// Example: "Large refund issued".
+    #[prost(string, tag = "2")]
+    pub display_name: ::prost::alloc::string::String,
+    /// Optional. A description of what the detector scans for.
+    #[prost(string, tag = "3")]
+    pub description: ::prost::alloc::string::String,
+    /// Optional. The detection logic for a customer-defined detector. Unset on
+    /// Google-managed detectors, whose logic is not customer visible.
+    #[prost(message, optional, tag = "4")]
+    pub custom_detector_config: ::core::option::Option<CustomDetectorConfig>,
+    /// Output only. The state of the detector. Only an ACTIVE detector scans.
+    #[prost(enumeration = "detector::State", tag = "5")]
+    pub state: i32,
+    /// Output only. The revision id of the configuration in this response.
+    #[prost(string, tag = "6")]
+    pub revision_id: ::prost::alloc::string::String,
+    /// Output only. When this revision was created.
+    #[prost(message, optional, tag = "7")]
+    pub revision_create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. The revision that runs when this detector is ACTIVE. Set
+    /// whatever the state, because the selected revision is kept through a
+    /// disable. May differ from `revision_id`: an edit creates a new revision
+    /// without changing the selected revision, so
+    /// `revision_id != selected_revision_id` means this detector has an
+    /// unpublished edit that is not yet running. Call `EnableDetector` to publish
+    /// the latest revision.
+    #[prost(string, tag = "8")]
+    pub selected_revision_id: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `Detector`.
+pub mod detector {
+    /// State of the detector.
+    /// Additional values may be added in the future.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// Unspecified state.
+        Unspecified = 0,
+        /// The detector is active and scanning.
+        Active = 1,
+        /// The detector is turned off.
+        Disabled = 2,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Active => "ACTIVE",
+                Self::Disabled => "DISABLED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "ACTIVE" => Some(Self::Active),
+                "DISABLED" => Some(Self::Disabled),
+                _ => None,
+            }
+        }
+    }
+}
+/// The detection logic of a customer-defined detector: deterministic Filters,
+/// an LLM-evaluated AnomalyAnalysis, or both. At least one must be set.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CustomDetectorConfig {
+    /// Optional. Deterministic predicates a session must satisfy. At most five.
+    #[prost(message, repeated, tag = "1")]
+    pub filters: ::prost::alloc::vec::Vec<custom_detector_config::Filter>,
+    /// Optional. How the entries in `filters` combine, as a join over their
+    /// 1-based positions, for example "1 AND 2" or "1 OR 2 OR 3". The operators
+    /// are uppercase "AND" and "OR", and each level uses only one of them. To
+    /// combine both, put one inside parentheses, as in "(1 AND 2) OR 3".
+    /// Parentheses nest at most one level, and every filter must appear. Required
+    /// when `filters` holds more than one entry, and validated whenever set.
+    #[prost(string, tag = "2")]
+    pub filter_combination: ::prost::alloc::string::String,
+    /// Optional. The anomaly criterion evaluated by an LLM against the sessions
+    /// the filters admitted, or against every session when no filter is set.
+    #[prost(message, optional, tag = "3")]
+    pub anomaly_analysis: ::core::option::Option<
+        custom_detector_config::AnomalyAnalysis,
+    >,
+}
+/// Nested message and enum types in `CustomDetectorConfig`.
+pub mod custom_detector_config {
+    /// One deterministic predicate over a session: `(field, operation, value)`. A
+    /// config may carry several; `CustomDetectorConfig.filter_combination` says
+    /// how they join.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct Filter {
+        /// Required. What the filter observes.
+        #[prost(message, optional, tag = "1")]
+        pub field: ::core::option::Option<filter::Field>,
+        /// Required. How `field` is compared against `value`.
+        #[prost(message, optional, tag = "2")]
+        pub operation: ::core::option::Option<filter::Operation>,
+        /// Required. The literal compared against `field`.
+        #[prost(message, optional, tag = "3")]
+        pub value: ::core::option::Option<filter::Value>,
+        /// Optional. How to interpret the field and value. Required for
+        /// TOOL_CALL_ARGS and TOOL_CALL_RESPONSE, whose underlying values are
+        /// untyped; must be unset for every other field type, whose type the field
+        /// itself determines.
+        #[prost(enumeration = "filter::DataType", tag = "4")]
+        pub data_type: i32,
+    }
+    /// Nested message and enum types in `Filter`.
+    pub mod filter {
+        /// How the field is compared against the value.
+        #[allow(clippy::all)]
+        #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+        pub struct Operation {
+            /// Required. The comparison to apply.
+            #[prost(enumeration = "operation::Type", tag = "1")]
+            pub r#type: i32,
+        }
+        /// Nested message and enum types in `Operation`.
+        pub mod operation {
+            /// The comparison to apply.
+            /// Additional values may be added in the future.
+            #[allow(clippy::all)]
+            #[derive(
+                Clone,
+                Copy,
+                Debug,
+                PartialEq,
+                Eq,
+                Hash,
+                PartialOrd,
+                Ord,
+                ::prost::Enumeration
+            )]
+            #[repr(i32)]
+            pub enum Type {
+                /// Unspecified operation.
+                Unspecified = 0,
+                /// The field contains the value as a substring.
+                Contains = 1,
+                /// The field does not contain the value as a substring.
+                NotContains = 2,
+                /// The field matches the value interpreted as an RE2 regular expression.
+                MatchRegex = 3,
+                /// The field is greater than the value.
+                GreaterThan = 4,
+                /// The field is greater than or equal to the value.
+                GreaterThanOrEquals = 5,
+                /// The field is less than the value.
+                LessThan = 6,
+                /// The field is less than or equal to the value.
+                LessThanOrEquals = 7,
+                /// The field equals the value.
+                Equals = 8,
+                /// The field does not equal the value.
+                NotEquals = 9,
+            }
+            impl Type {
+                /// String value of the enum field names used in the ProtoBuf definition.
+                ///
+                /// The values are not transformed in any way and thus are considered stable
+                /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+                pub fn as_str_name(&self) -> &'static str {
+                    match self {
+                        Self::Unspecified => "TYPE_UNSPECIFIED",
+                        Self::Contains => "CONTAINS",
+                        Self::NotContains => "NOT_CONTAINS",
+                        Self::MatchRegex => "MATCH_REGEX",
+                        Self::GreaterThan => "GREATER_THAN",
+                        Self::GreaterThanOrEquals => "GREATER_THAN_OR_EQUALS",
+                        Self::LessThan => "LESS_THAN",
+                        Self::LessThanOrEquals => "LESS_THAN_OR_EQUALS",
+                        Self::Equals => "EQUALS",
+                        Self::NotEquals => "NOT_EQUALS",
+                    }
+                }
+                /// Creates an enum from field names used in the ProtoBuf definition.
+                pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+                    match value {
+                        "TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                        "CONTAINS" => Some(Self::Contains),
+                        "NOT_CONTAINS" => Some(Self::NotContains),
+                        "MATCH_REGEX" => Some(Self::MatchRegex),
+                        "GREATER_THAN" => Some(Self::GreaterThan),
+                        "GREATER_THAN_OR_EQUALS" => Some(Self::GreaterThanOrEquals),
+                        "LESS_THAN" => Some(Self::LessThan),
+                        "LESS_THAN_OR_EQUALS" => Some(Self::LessThanOrEquals),
+                        "EQUALS" => Some(Self::Equals),
+                        "NOT_EQUALS" => Some(Self::NotEquals),
+                        _ => None,
+                    }
+                }
+            }
+        }
+        /// The literal compared against the field.
+        #[allow(clippy::all)]
+        #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+        pub struct Value {
+            /// Required. The literal, always carried as a string. `Field.Type`
+            /// determines how it is interpreted, except for TOOL_CALL_ARGS and
+            /// TOOL_CALL_RESPONSE, where `Filter.data_type` does.
+            #[prost(string, tag = "1")]
+            pub literal: ::prost::alloc::string::String,
+        }
+        /// What the filter observes.
+        #[allow(clippy::all)]
+        #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+        pub struct Field {
+            /// Required. The observable property.
+            #[prost(enumeration = "field::Type", tag = "1")]
+            pub r#type: i32,
+            /// Optional. Additional context for `type`.
+            #[prost(message, optional, tag = "2")]
+            pub qualifiers: ::core::option::Option<field::Qualifiers>,
+        }
+        /// Nested message and enum types in `Field`.
+        pub mod field {
+            /// Additional context for a field type. One shared message covers every
+            /// type; which members are required, optional, or rejected depends on
+            /// `type`, and is validated on write.
+            #[allow(clippy::all)]
+            #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+            pub struct Qualifiers {
+                /// Optional. The tool this field refers to. Required for
+                /// TOOL_CALL_COUNT, TOOL_CALL_ARGS and TOOL_CALL_RESPONSE; enforced on
+                /// write.
+                #[prost(string, tag = "1")]
+                pub tool_name: ::prost::alloc::string::String,
+                /// Optional. The tool parameter whose argument this field refers to.
+                /// Required for TOOL_CALL_ARGS; enforced on write.
+                #[prost(string, tag = "2")]
+                pub tool_parameter_name: ::prost::alloc::string::String,
+            }
+            /// The observable property. A "turn" below means an invocation that
+            /// carried a user prompt, not a message in the conversation history.
+            ///
+            /// Additional values may be added in the future.
+            #[allow(clippy::all)]
+            #[derive(
+                Clone,
+                Copy,
+                Debug,
+                PartialEq,
+                Eq,
+                Hash,
+                PartialOrd,
+                Ord,
+                ::prost::Enumeration
+            )]
+            #[repr(i32)]
+            pub enum Type {
+                /// Unspecified field type.
+                Unspecified = 0,
+                /// The text of a user prompt in the session.
+                UserPromptText = 1,
+                /// The length in characters of a user prompt in the session.
+                UserPromptLengthChars = 2,
+                /// The number of user-prompt turns in the session.
+                UserPromptTurnCount = 3,
+                /// The text of a final model response in the session.
+                LlmResponseText = 4,
+                /// The length in characters of a final model response in the session.
+                LlmResponseLengthChars = 5,
+                /// The number of model-response turns in the session.
+                LlmResponseTurnCount = 6,
+                /// The number of calls to a given tool in the session. Requires
+                /// `qualifiers.tool_name`.
+                ToolCallCount = 7,
+                /// The value of a named argument to a named tool call. Requires
+                /// `qualifiers.tool_name` and `qualifiers.tool_parameter_name`, and
+                /// `data_type`.
+                ToolCallArgs = 8,
+                /// The response returned by a named tool call. Requires
+                /// `qualifiers.tool_name` and `data_type`.
+                ToolCallResponse = 9,
+                /// The number of errors recorded anywhere in the session.
+                ErrorCount = 10,
+                /// The agent the session ran against, in the format of
+                /// \[AgentResource.agent\]\[google.cloud.aiplatform.v1.AgentResource.agent\].
+                AgentId = 11,
+            }
+            impl Type {
+                /// String value of the enum field names used in the ProtoBuf definition.
+                ///
+                /// The values are not transformed in any way and thus are considered stable
+                /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+                pub fn as_str_name(&self) -> &'static str {
+                    match self {
+                        Self::Unspecified => "TYPE_UNSPECIFIED",
+                        Self::UserPromptText => "USER_PROMPT_TEXT",
+                        Self::UserPromptLengthChars => "USER_PROMPT_LENGTH_CHARS",
+                        Self::UserPromptTurnCount => "USER_PROMPT_TURN_COUNT",
+                        Self::LlmResponseText => "LLM_RESPONSE_TEXT",
+                        Self::LlmResponseLengthChars => "LLM_RESPONSE_LENGTH_CHARS",
+                        Self::LlmResponseTurnCount => "LLM_RESPONSE_TURN_COUNT",
+                        Self::ToolCallCount => "TOOL_CALL_COUNT",
+                        Self::ToolCallArgs => "TOOL_CALL_ARGS",
+                        Self::ToolCallResponse => "TOOL_CALL_RESPONSE",
+                        Self::ErrorCount => "ERROR_COUNT",
+                        Self::AgentId => "AGENT_ID",
+                    }
+                }
+                /// Creates an enum from field names used in the ProtoBuf definition.
+                pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+                    match value {
+                        "TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                        "USER_PROMPT_TEXT" => Some(Self::UserPromptText),
+                        "USER_PROMPT_LENGTH_CHARS" => Some(Self::UserPromptLengthChars),
+                        "USER_PROMPT_TURN_COUNT" => Some(Self::UserPromptTurnCount),
+                        "LLM_RESPONSE_TEXT" => Some(Self::LlmResponseText),
+                        "LLM_RESPONSE_LENGTH_CHARS" => Some(Self::LlmResponseLengthChars),
+                        "LLM_RESPONSE_TURN_COUNT" => Some(Self::LlmResponseTurnCount),
+                        "TOOL_CALL_COUNT" => Some(Self::ToolCallCount),
+                        "TOOL_CALL_ARGS" => Some(Self::ToolCallArgs),
+                        "TOOL_CALL_RESPONSE" => Some(Self::ToolCallResponse),
+                        "ERROR_COUNT" => Some(Self::ErrorCount),
+                        "AGENT_ID" => Some(Self::AgentId),
+                        _ => None,
+                    }
+                }
+            }
+        }
+        /// How both sides are interpreted before the operation is applied.
+        /// Additional values may be added in the future.
+        #[allow(clippy::all)]
+        #[derive(
+            Clone,
+            Copy,
+            Debug,
+            PartialEq,
+            Eq,
+            Hash,
+            PartialOrd,
+            Ord,
+            ::prost::Enumeration
+        )]
+        #[repr(i32)]
+        pub enum DataType {
+            /// Unspecified data type.
+            Unspecified = 0,
+            /// Compare as strings.
+            String = 1,
+            /// Compare as numbers.
+            Number = 2,
+            /// Compare as booleans.
+            Bool = 3,
+        }
+        impl DataType {
+            /// String value of the enum field names used in the ProtoBuf definition.
+            ///
+            /// The values are not transformed in any way and thus are considered stable
+            /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+            pub fn as_str_name(&self) -> &'static str {
+                match self {
+                    Self::Unspecified => "DATA_TYPE_UNSPECIFIED",
+                    Self::String => "STRING",
+                    Self::Number => "NUMBER",
+                    Self::Bool => "BOOL",
+                }
+            }
+            /// Creates an enum from field names used in the ProtoBuf definition.
+            pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+                match value {
+                    "DATA_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                    "STRING" => Some(Self::String),
+                    "NUMBER" => Some(Self::Number),
+                    "BOOL" => Some(Self::Bool),
+                    _ => None,
+                }
+            }
+        }
+    }
+    /// A customer-authored description of the anomaly to detect, evaluated by an
+    /// LLM.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct AnomalyAnalysis {
+        /// Required. What the detector should flag, written as a description of the
+        /// anomaly rather than as instructions to the model. Evaluated against each
+        /// session's transcript.
+        #[prost(string, tag = "1")]
+        pub prompt: ::prost::alloc::string::String,
+    }
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.CreateDetector\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.CreateDetector\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateDetectorRequest {
+    /// Required. The resource name of the Location to create the Detector in.
+    /// Format: `projects/{project}/locations/{location}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. The Detector to create.
+    #[prost(message, optional, tag = "2")]
+    pub detector: ::core::option::Option<Detector>,
+    /// Optional. The ID to use for the Detector, which becomes the final
+    /// component of its resource name. Must match
+    /// `^[a-z](\[a-z0-9-\]{0,61}\[a-z0-9\])?$`. If omitted, the server generates one.
+    #[prost(string, tag = "3")]
+    pub detector_id: ::prost::alloc::string::String,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.ListDetectors\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.ListDetectors\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListDetectorsRequest {
+    /// Required. The resource name of the Location to list the detectors from.
+    /// Format: `projects/{project}/locations/{location}`
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. The maximum number of detectors to return. The maximum value is
+    /// 100; values above 100 will be coerced to 100. If unspecified, at most 10
+    /// detectors will be returned.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A page token, received from a previous `ListDetectors` call.
+    /// Provide this to retrieve the subsequent page.
+    ///
+    /// When paginating, all other parameters provided to `ListDetectors` must
+    /// match the call that provided the page token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// Response message for
+/// \[AgentAnomalyDetectionService.ListDetectors\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.ListDetectors\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDetectorsResponse {
+    /// The list of detectors.
+    #[prost(message, repeated, tag = "1")]
+    pub detectors: ::prost::alloc::vec::Vec<Detector>,
+    /// A token to retrieve the next page of results.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.GetDetector\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.GetDetector\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetDetectorRequest {
+    /// Required. The resource name of the detector.
+    /// Format: `projects/{project}/locations/{location}/detectors/{detector}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. Return the detector as configured at this revision. Unset
+    /// returns the latest revision.
+    #[prost(string, tag = "2")]
+    pub revision_id: ::prost::alloc::string::String,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.ListDetectorRevisions\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.ListDetectorRevisions\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListDetectorRevisionsRequest {
+    /// Required. The detector whose revisions to list.
+    /// Format: `projects/{project}/locations/{location}/detectors/{detector}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. The maximum number of revisions to return. The maximum value is
+    /// 100; values above 100 will be coerced to 100. If unspecified, at most 10
+    /// revisions will be returned.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A page token, received from a previous `ListDetectorRevisions`
+    /// call. Provide this to retrieve the subsequent page.
+    ///
+    /// When paginating, `name` must match the call that provided the page token.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+/// Response message for
+/// \[AgentAnomalyDetectionService.ListDetectorRevisions\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.ListDetectorRevisions\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDetectorRevisionsResponse {
+    /// The detector as configured at each revision, newest first.
+    #[prost(message, repeated, tag = "1")]
+    pub detectors: ::prost::alloc::vec::Vec<Detector>,
+    /// A token to retrieve the next page of results.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.UpdateDetector\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.UpdateDetector\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateDetectorRequest {
+    /// Required. The detector resource to update.
+    #[prost(message, optional, tag = "1")]
+    pub detector: ::core::option::Option<Detector>,
+    /// Optional. The list of fields to update. Supported paths are
+    /// `display_name`, `description` and `custom_detector_config`. `name` and
+    /// `state` are ignored if named; any other path is rejected with
+    /// INVALID_ARGUMENT.
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.EnableDetector\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.EnableDetector\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EnableDetectorRequest {
+    /// Required. The name of the detector to enable.
+    /// Format:
+    /// `projects/{project}/locations/{location}/detectors/{detector}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. The revision to run. Unset enables the detector's latest
+    /// revision, which is the common case: publish what I just wrote.
+    #[prost(string, tag = "2")]
+    pub revision_id: ::prost::alloc::string::String,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.DisableDetector\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.DisableDetector\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DisableDetectorRequest {
+    /// Required. The name of the detector to disable.
+    /// Format:
+    /// `projects/{project}/locations/{location}/detectors/{detector}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Request message for
+/// \[AgentAnomalyDetectionService.DeleteDetector\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.DeleteDetector\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteDetectorRequest {
+    /// Required. The name of the detector to delete.
+    /// Format:
+    /// `projects/{project}/locations/{location}/detectors/{detector}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
 /// Request message for
 /// \[AgentAnomalyDetectionService.GetMonitoredAgent\]\[google.cloud.aiplatform.v1.AgentAnomalyDetectionService.GetMonitoredAgent\].
 #[allow(clippy::all)]
@@ -828,7 +1389,7 @@ pub struct AnalyzedSession {
 pub mod analyzed_session {
     /// Breaks down anomalies by severity.
     #[allow(clippy::all)]
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct SeveritySummary {
         /// The list of detectors summaries for this severity level.
         #[prost(string, repeated, tag = "1")]
@@ -846,6 +1407,15 @@ pub mod analyzed_session {
         /// `ListAnalyzedSessionsResponse`.
         #[prost(int32, tag = "3")]
         pub sessions_count: i32,
+        /// Output only. The display names of the customer-defined detectors in
+        /// `detector_ids`, keyed by detector ID. A detector ID with no entry -- a
+        /// Google-managed detector, or a customer-defined detector that has since
+        /// been deleted -- has no display name.
+        #[prost(map = "string, string", tag = "4")]
+        pub detector_display_names: ::std::collections::HashMap<
+            ::prost::alloc::string::String,
+            ::prost::alloc::string::String,
+        >,
     }
     /// The analysis state of a session.
     #[allow(clippy::all)]
@@ -1355,6 +1925,7 @@ pub mod agent_anomaly_detection_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -1680,6 +2251,242 @@ pub mod agent_anomaly_detection_service_client {
                     GrpcMethod::new(
                         "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
                         "ListAgentAnomalyDetectionScopes",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Creates a new customer-defined Detector. The detector is always created
+        /// DISABLED; EnableDetector starts it scanning.
+        pub async fn create_detector(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateDetectorRequest>,
+        ) -> std::result::Result<tonic::Response<super::Detector>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/CreateDetector",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "CreateDetector",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists the detectors in a Location.
+        pub async fn list_detectors(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListDetectorsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListDetectorsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/ListDetectors",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "ListDetectors",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets the details of a specific detector, including its current
+        /// configuration.
+        pub async fn get_detector(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetDetectorRequest>,
+        ) -> std::result::Result<tonic::Response<super::Detector>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/GetDetector",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "GetDetector",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Lists the revisions of a detector, newest first. Each entry is the
+        /// detector as configured at one revision, with `revision_id` and
+        /// `revision_create_time` set. `state` and `selected_revision_id` are unset:
+        /// neither is a property of a revision, and GetDetector returns both.
+        pub async fn list_detector_revisions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListDetectorRevisionsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListDetectorRevisionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/ListDetectorRevisions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "ListDetectorRevisions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Updates an existing detector. A mask covering `custom_detector_config`
+        /// replaces the whole config; `state` cannot be changed here, use
+        /// EnableDetector or DisableDetector.
+        pub async fn update_detector(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateDetectorRequest>,
+        ) -> std::result::Result<tonic::Response<super::Detector>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/UpdateDetector",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "UpdateDetector",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Enables a specific detector so that it starts scanning, or updates an
+        /// already-ACTIVE detector to the requested configuration (see
+        /// `EnableDetectorRequest` for how `revision_id` is resolved). Enabling a
+        /// detector that is already ACTIVE in the requested state succeeds and changes
+        /// nothing.
+        pub async fn enable_detector(
+            &mut self,
+            request: impl tonic::IntoRequest<super::EnableDetectorRequest>,
+        ) -> std::result::Result<tonic::Response<super::Detector>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/EnableDetector",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "EnableDetector",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Disables a specific detector, so that it stops scanning. Disabling an
+        /// already-DISABLED detector succeeds and changes nothing. The detector's
+        /// config and history survive; only DeleteDetector removes a detector.
+        pub async fn disable_detector(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DisableDetectorRequest>,
+        ) -> std::result::Result<tonic::Response<super::Detector>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/DisableDetector",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "DisableDetector",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Deletes a specific detector. Hard and irreversible: the detector is gone
+        /// from every read path at once.
+        pub async fn delete_detector(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteDetectorRequest>,
+        ) -> std::result::Result<tonic::Response<()>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.aiplatform.v1.AgentAnomalyDetectionService/DeleteDetector",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.aiplatform.v1.AgentAnomalyDetectionService",
+                        "DeleteDetector",
                     ),
                 );
             self.inner.unary(req, path, codec).await
@@ -10369,6 +11176,7 @@ pub mod data_foundry_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -11826,6 +12634,7 @@ pub mod dataset_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -13119,6 +13928,7 @@ pub mod deployment_resource_pool_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -13769,6 +14579,7 @@ pub mod endpoint_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -16760,6 +17571,7 @@ pub mod evaluation_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -18527,6 +19339,7 @@ pub mod feature_online_store_admin_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -19459,6 +20272,7 @@ pub mod featurestore_online_serving_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -20163,6 +20977,7 @@ pub mod feature_online_store_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -21778,6 +22593,7 @@ pub mod featurestore_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -22697,6 +23513,7 @@ pub mod feature_registry_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -23194,6 +24011,7 @@ pub mod gen_ai_cache_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -24014,6 +24832,7 @@ pub mod gen_ai_tuning_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -26192,6 +27011,7 @@ pub mod index_endpoint_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -26863,6 +27683,7 @@ pub mod index_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -29171,6 +29992,7 @@ pub mod job_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -31363,6 +32185,7 @@ pub mod prediction_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -31961,6 +32784,7 @@ pub mod llm_utility_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -32271,6 +33095,7 @@ pub mod match_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -33505,6 +34330,7 @@ pub mod metadata_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -34929,6 +35755,7 @@ pub mod migration_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -36101,6 +36928,7 @@ pub mod model_garden_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -36962,6 +37790,7 @@ pub mod model_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -38908,6 +39737,7 @@ pub mod notebook_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -39940,6 +40770,7 @@ pub mod persistent_resource_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -41572,6 +42403,7 @@ pub mod pipeline_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -42594,6 +43426,7 @@ pub mod reasoning_engine_execution_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -42921,6 +43754,7 @@ pub mod reasoning_engine_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -43529,6 +44363,7 @@ pub mod schedule_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -43879,6 +44714,16 @@ pub struct SemanticGovernancePolicy {
     /// denies a request.
     #[prost(message, optional, tag = "12")]
     pub agent_response_customization: ::core::option::Option<AgentResponseCustomization>,
+    /// Optional. If true, this policy is evaluated and its result is reported,
+    /// but the policy is not enforced: a violation does not block the agent's
+    /// action. Use this to validate a policy against real traffic before turning
+    /// enforcement on. Defaults to `false`, meaning the policy is enforced.
+    ///
+    /// This setting applies only to this policy. If the
+    /// SemanticGovernancePolicyEngine for the project is itself in dry run, every
+    /// policy behaves as dry run regardless of this field.
+    #[prost(bool, tag = "13")]
+    pub dry_run: bool,
 }
 /// Nested message and enum types in `SemanticGovernancePolicy`.
 pub mod semantic_governance_policy {
@@ -43917,6 +44762,15 @@ pub struct CreateSemanticGovernancePolicyRequest {
     /// character must be a letter or a number.
     #[prost(string, tag = "3")]
     pub semantic_governance_policy_id: ::prost::alloc::string::String,
+    /// Optional. If true, the policy is saved without running the conflict check,
+    /// even if it conflicts with other policies on its agent.
+    /// `policy_analysis.state` is then SKIPPED, because the check didn't run. If
+    /// false, the check runs when it's enabled for the project, and a conflict
+    /// fails the operation. The check compares only policies that set
+    /// `natural_language_constraint`. Set it after an operation failed with
+    /// SEMANTIC_GOVERNANCE_POLICY_CONFLICTS_FOUND.
+    #[prost(bool, tag = "5")]
+    pub ignore_conflicts: bool,
 }
 /// Request message for
 /// SemanticGovernancePolicyService.GetSemanticGovernancePolicy.
@@ -43981,6 +44835,16 @@ pub struct UpdateSemanticGovernancePolicyRequest {
     /// overwritten. Set the `update_mask` to `*` to override all fields.
     #[prost(message, optional, tag = "2")]
     pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+    /// Optional. If true, the policy is updated without running the conflict
+    /// check, even if the result conflicts with other policies on its agent.
+    /// `policy_analysis.state` is then SKIPPED, because the check didn't run. If
+    /// false, the check runs when it's enabled for the project and the update
+    /// changes `natural_language_constraint`, `mcp_tools` or `agent`, and a
+    /// conflict fails the operation. The check compares only policies that set
+    /// `natural_language_constraint`. Set it after an operation failed with
+    /// SEMANTIC_GOVERNANCE_POLICY_CONFLICTS_FOUND.
+    #[prost(bool, tag = "4")]
+    pub ignore_conflicts: bool,
 }
 /// Request message for
 /// SemanticGovernancePolicyService.DeleteSemanticGovernancePolicy.
@@ -43998,6 +44862,193 @@ pub struct DeleteSemanticGovernancePolicyRequest {
     /// will be returned.
     #[prost(string, tag = "2")]
     pub etag: ::prost::alloc::string::String,
+}
+/// A problem between the analyzed policy and one or more other policies on the
+/// same agent.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SemanticGovernancePolicyFinding {
+    /// Output only. The kind of finding.
+    #[prost(enumeration = "semantic_governance_policy_finding::FindingType", tag = "1")]
+    pub r#type: i32,
+    /// Output only. The policies involved, including the analyzed policy.
+    #[prost(message, repeated, tag = "2")]
+    pub involved_policies: ::prost::alloc::vec::Vec<
+        semantic_governance_policy_finding::InvolvedPolicy,
+    >,
+    /// Output only. A short summary of what is blocked or can never succeed, and
+    /// by which policy. Generated by a model from policy text. It may be
+    /// inaccurate or influenced by instructions written in a policy.
+    #[prost(string, tag = "3")]
+    pub reason: ::prost::alloc::string::String,
+    /// Output only. What each policy says and what happens as a result. Generated
+    /// by a model from policy text. It may be inaccurate or influenced by
+    /// instructions written in a policy.
+    #[prost(string, tag = "4")]
+    pub explanation: ::prost::alloc::string::String,
+    /// Output only. A tool call that shows the problem. May be empty. Generated by
+    /// a model from policy text. It may be inaccurate or influenced by
+    /// instructions written in a policy.
+    #[prost(string, tag = "5")]
+    pub example_request: ::prost::alloc::string::String,
+    /// Output only. The agent's tools the finding affects, each as the MCP
+    /// server's ID and the tool name, for example `refund-service/process_refund`
+    /// (not resource names). May be empty.
+    #[prost(string, repeated, tag = "7")]
+    pub affected_tools: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// Nested message and enum types in `SemanticGovernancePolicyFinding`.
+pub mod semantic_governance_policy_finding {
+    /// A policy involved in the finding.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct InvolvedPolicy {
+        /// Output only. The policy's resource name. Format:
+        /// `projects/{project}/locations/{location}/semanticGovernancePolicies/{semantic_governance_policy}`
+        #[prost(string, tag = "1")]
+        pub semantic_governance_policy: ::prost::alloc::string::String,
+        /// Output only. The exact words from the policy's
+        /// `natural_language_constraint` that cause the finding. Empty if they
+        /// couldn't be found in the policy's text.
+        #[prost(string, tag = "2")]
+        pub excerpt: ::prost::alloc::string::String,
+        /// Output only. Whether the policy is in dry run, so it isn't enforced yet.
+        /// Dry-run policies are checked the same as enforced ones. A finding that
+        /// involves a dry-run policy describes what happens once that policy is
+        /// enforced.
+        #[prost(bool, tag = "3")]
+        pub dry_run: bool,
+    }
+    /// The kind of finding. New values may be added, so clients should handle
+    /// values they don't recognize.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum FindingType {
+        /// Not set.
+        Unspecified = 0,
+        /// The policies together leave no valid way to do something. In a
+        /// SemanticGovernancePolicyAnalysis, a finding of this type blocks the save.
+        Conflict = 1,
+        /// A permission in one policy won't take effect because a stricter policy
+        /// blocks it.
+        Overridden = 2,
+        /// One policy repeats or is already covered by another, so it can be
+        /// removed.
+        Redundant = 3,
+    }
+    impl FindingType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "FINDING_TYPE_UNSPECIFIED",
+                Self::Conflict => "CONFLICT",
+                Self::Overridden => "OVERRIDDEN",
+                Self::Redundant => "REDUNDANT",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "FINDING_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CONFLICT" => Some(Self::Conflict),
+                "OVERRIDDEN" => Some(Self::Overridden),
+                "REDUNDANT" => Some(Self::Redundant),
+                _ => None,
+            }
+        }
+    }
+}
+/// The result of checking a policy against the other policies on its agent.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SemanticGovernancePolicyAnalysis {
+    /// Output only. The state of the check.
+    #[prost(enumeration = "semantic_governance_policy_analysis::State", tag = "1")]
+    pub state: i32,
+    /// Output only. Why the check couldn't finish. Set when `state` is FAILED.
+    #[prost(message, optional, tag = "2")]
+    pub error: ::core::option::Option<super::super::super::rpc::Status>,
+    /// Output only. What the check found. If any finding has type CONFLICT, the
+    /// operation failed with SEMANTIC_GOVERNANCE_POLICY_CONFLICTS_FOUND and the
+    /// resource wasn't saved. Other findings don't block saving.
+    ///
+    /// Policies in dry run are checked the same as enforced ones, so a conflict
+    /// with a dry-run policy also blocks the save.
+    ///
+    /// Findings include text from the other policies on the agent, so permission
+    /// to create or update a policy lets a caller see parts of those policies,
+    /// even without permission to get them. The check uses a model, so checking
+    /// the same policies again can return different findings.
+    #[prost(message, repeated, tag = "3")]
+    pub findings: ::prost::alloc::vec::Vec<SemanticGovernancePolicyFinding>,
+}
+/// Nested message and enum types in `SemanticGovernancePolicyAnalysis`.
+pub mod semantic_governance_policy_analysis {
+    /// The state of the check.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// Not set.
+        Unspecified = 0,
+        /// The check ran. See `findings`.
+        Checked = 1,
+        /// The check couldn't finish, and the resource was saved without it. See
+        /// `error`.
+        Failed = 2,
+        /// The check didn't run, because the request asked to skip it (for example,
+        /// with `ignore_conflicts`) or the change didn't affect what the check
+        /// compares. The resource was saved without it.
+        Skipped = 3,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Checked => "CHECKED",
+                Self::Failed => "FAILED",
+                Self::Skipped => "SKIPPED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CHECKED" => Some(Self::Checked),
+                "FAILED" => Some(Self::Failed),
+                "SKIPPED" => Some(Self::Skipped),
+                _ => None,
+            }
+        }
+    }
 }
 /// Customizes the agent's response to the end user when a
 /// `SemanticGovernancePolicy` is evaluated (for example, with a custom message
@@ -44019,6 +45070,12 @@ pub struct CreateSemanticGovernancePolicyOperationMetadata {
     /// The common part of the operation metadata.
     #[prost(message, optional, tag = "1")]
     pub generic_metadata: ::core::option::Option<GenericOperationMetadata>,
+    /// Output only. The result of the conflict check run before saving the policy.
+    /// Not set if the check isn't enabled for the project. `state` is SKIPPED
+    /// when the request set `ignore_conflicts` or the policy isn't one the check
+    /// compares.
+    #[prost(message, optional, tag = "2")]
+    pub policy_analysis: ::core::option::Option<SemanticGovernancePolicyAnalysis>,
 }
 /// Runtime operation metadata for
 /// \[SemanticGovernancePolicyService.UpdateSemanticGovernancePolicy\]\[google.cloud.aiplatform.v1.SemanticGovernancePolicyService.UpdateSemanticGovernancePolicy\].
@@ -44028,6 +45085,14 @@ pub struct UpdateSemanticGovernancePolicyOperationMetadata {
     /// The common part of the operation metadata.
     #[prost(message, optional, tag = "1")]
     pub generic_metadata: ::core::option::Option<GenericOperationMetadata>,
+    /// Output only. The result of the conflict check run before saving the policy.
+    /// Not set if the check isn't enabled for the project. `state` is SKIPPED
+    /// when the request set `ignore_conflicts`, the policy isn't one the check
+    /// compares, or the update didn't change `natural_language_constraint`,
+    /// `mcp_tools` or `agent`. For example, switching the policy between dry run
+    /// and enforced doesn't run the check.
+    #[prost(message, optional, tag = "2")]
+    pub policy_analysis: ::core::option::Option<SemanticGovernancePolicyAnalysis>,
 }
 /// Runtime operation metadata for
 /// \[SemanticGovernancePolicyService.DeleteSemanticGovernancePolicy\]\[google.cloud.aiplatform.v1.SemanticGovernancePolicyService.DeleteSemanticGovernancePolicy\].
@@ -44046,6 +45111,7 @@ pub mod semantic_governance_policy_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -44678,6 +45744,7 @@ pub mod session_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -45125,6 +46192,7 @@ pub mod specialist_pool_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -46494,6 +47562,7 @@ pub mod tensorboard_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -47806,6 +48875,7 @@ pub mod vertex_rag_data_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -48608,6 +49678,7 @@ pub mod vertex_rag_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -49198,6 +50269,7 @@ pub mod vizier_service_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

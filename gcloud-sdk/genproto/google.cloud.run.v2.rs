@@ -155,6 +155,7 @@ pub mod builds_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -270,24 +271,27 @@ pub mod builds_client {
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Condition {
-    /// type is used to communicate the status of the reconciliation process.
-    /// See also:
+    /// Output only. type is used to communicate the status of the reconciliation
+    /// process. See also:
     /// <https://github.com/knative/serving/blob/main/docs/spec/errors.md#error-conditions-and-reporting>
     /// Types common to all resources include:
     ///
     /// * "Ready": True when the Resource is ready.
     #[prost(string, tag = "1")]
     pub r#type: ::prost::alloc::string::String,
-    /// State of the condition.
+    /// Output only. State of the condition.
     #[prost(enumeration = "condition::State", tag = "2")]
     pub state: i32,
-    /// Human readable message indicating details about the current status.
+    /// Output only. Human readable message indicating details about the current
+    /// status.
     #[prost(string, tag = "3")]
     pub message: ::prost::alloc::string::String,
-    /// Last time the condition transitioned from one status to another.
+    /// Output only. Last time the condition transitioned from one status to
+    /// another.
     #[prost(message, optional, tag = "4")]
     pub last_transition_time: ::core::option::Option<::prost_types::Timestamp>,
-    /// How to interpret failures of this condition, one of Error, Warning, Info
+    /// Output only. How to interpret failures of this condition, one of Error,
+    /// Warning, Info
     #[prost(enumeration = "condition::Severity", tag = "5")]
     pub severity: i32,
     /// The reason for this condition. Depending on the condition type,
@@ -1630,13 +1634,85 @@ pub mod service_scaling {
         }
     }
 }
+/// Represents CPU-related scaling settings.
+#[allow(clippy::all)]
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct CpuScaling {
+    /// Optional. Determines a threshold for CPU utilization before scaling begins.
+    /// Accepted values are between `0.1` and `0.90` (inclusive).
+    #[prost(float, optional, tag = "1")]
+    pub cpu_utilization: ::core::option::Option<f32>,
+}
 /// Worker pool scaling settings.
 #[allow(clippy::all)]
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct WorkerPoolScaling {
+    /// Optional. The minimum count of instances distributed among revisions based
+    /// on the specified instance split percentages.
+    #[prost(int32, optional, tag = "1")]
+    pub min_instance_count: ::core::option::Option<i32>,
+    /// Optional. The maximum count of instances distributed among revisions based
+    /// on the specified instance split percentages.
+    #[prost(int32, optional, tag = "2")]
+    pub max_instance_count: ::core::option::Option<i32>,
+    /// Optional. The scaling mode for the worker pool.
+    #[prost(enumeration = "worker_pool_scaling::ScalingMode", tag = "5")]
+    pub scaling_mode: i32,
     /// Optional. The total number of instances in manual scaling mode.
     #[prost(int32, optional, tag = "6")]
     pub manual_instance_count: ::core::option::Option<i32>,
+    /// Optional. The CPU scaling settings for the worker pool.
+    #[prost(message, optional, tag = "8")]
+    pub cpu_scaling: ::core::option::Option<CpuScaling>,
+}
+/// Nested message and enum types in `WorkerPoolScaling`.
+pub mod worker_pool_scaling {
+    /// The scaling mode for the worker pool. If not provided, it defaults to
+    /// AUTOMATIC if `cpu_scaling` is specified, and
+    /// MANUAL otherwise.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum ScalingMode {
+        /// Unspecified.
+        Unspecified = 0,
+        /// Automatically scale between min and max instances.
+        Automatic = 1,
+        /// Scale to manual instance count.
+        Manual = 2,
+    }
+    impl ScalingMode {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "SCALING_MODE_UNSPECIFIED",
+                Self::Automatic => "AUTOMATIC",
+                Self::Manual => "MANUAL",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "SCALING_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+                "AUTOMATIC" => Some(Self::Automatic),
+                "MANUAL" => Some(Self::Manual),
+                _ => None,
+            }
+        }
+    }
 }
 /// Hardware constraints configuration.
 #[allow(clippy::all)]
@@ -2220,6 +2296,7 @@ pub mod executions_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -2847,6 +2924,7 @@ pub mod instances_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -3705,6 +3783,7 @@ pub mod jobs_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -4231,6 +4310,10 @@ pub struct Revision {
     /// Output only. The Google Console URI to obtain logs for the Revision.
     #[prost(string, tag = "33")]
     pub log_uri: ::prost::alloc::string::String,
+    /// Output only. Status information for each of the specified containers. The
+    /// status includes the resolved digest for specified images.
+    #[prost(message, repeated, tag = "35")]
+    pub container_statuses: ::prost::alloc::vec::Vec<ContainerStatus>,
     /// Output only. Reserved for future use.
     #[prost(bool, tag = "37")]
     pub satisfies_pzs: bool,
@@ -4275,6 +4358,7 @@ pub mod revisions_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -4997,6 +5081,7 @@ pub mod services_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -5341,6 +5426,7 @@ pub mod source_upload_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -5690,6 +5776,7 @@ pub mod tasks_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -6231,6 +6318,7 @@ pub mod worker_pools_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;

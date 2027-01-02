@@ -7175,6 +7175,7 @@ pub mod design_center_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -8695,6 +8696,38 @@ pub mod design_center_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// Fetches the assessment report of a shared template revision if present.
+        pub async fn fetch_shared_template_revision_assessment_report(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::FetchSharedTemplateRevisionAssessmentReportRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::FetchSharedTemplateRevisionAssessmentReportResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.designcenter.v1.DesignCenter/FetchSharedTemplateRevisionAssessmentReport",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.designcenter.v1.DesignCenter",
+                        "FetchSharedTemplateRevisionAssessmentReport",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         /// Creates a template revision.
         pub async fn create_catalog_template_revision(
             &mut self,
@@ -8781,6 +8814,38 @@ pub mod design_center_client {
                     GrpcMethod::new(
                         "google.cloud.designcenter.v1.DesignCenter",
                         "ListCatalogTemplateRevisions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Fetches the assessment report of a catalog template revision if present.
+        pub async fn fetch_catalog_template_revision_assessment_report(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::FetchCatalogTemplateRevisionAssessmentReportRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::FetchCatalogTemplateRevisionAssessmentReportResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.designcenter.v1.DesignCenter/FetchCatalogTemplateRevisionAssessmentReport",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.designcenter.v1.DesignCenter",
+                        "FetchCatalogTemplateRevisionAssessmentReport",
                     ),
                 );
             self.inner.unary(req, path, codec).await

@@ -2131,7 +2131,7 @@ pub struct FetchAvailableBindingsRequest {
     #[prost(string, tag = "1")]
     pub parent: ::prost::alloc::string::String,
     /// Optional. Requested page size. Server may return fewer items than
-    /// requested. Page size is 500 if unspecified and is capped at `500` even if a
+    /// requested. Page size is 25 if unspecified and is capped at `25` even if a
     /// larger value is given.
     #[prost(int32, tag = "4")]
     pub page_size: i32,
@@ -2408,10 +2408,6 @@ pub struct DeleteBindingRequest {
     #[prost(string, tag = "2")]
     pub request_id: ::prost::alloc::string::String,
 }
-/// =========================================================================
-///
-/// # Skills Messages
-///
 /// Message requesting creation of a logical Skill container.
 #[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -2865,6 +2861,7 @@ pub mod agent_registry_client {
         missing_docs,
         clippy::wildcard_imports,
         clippy::let_unit_value,
+        clippy::double_must_use,
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
@@ -3504,10 +3501,6 @@ pub mod agent_registry_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// =========================================================================
-        ///
-        /// # Skills Collection APIs
-        ///
         /// Creates a Skill resource container, optionally publishing the initial
         /// SkillRevision inline in a single, atomic CRUD roundtrip.
         pub async fn create_skill(
@@ -4148,10 +4141,6 @@ pub mod agent_registry_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// =========================================================================
-        ///
-        /// # Skill Encryption Spec Service Methods
-        ///
         /// Gets the customer-managed encryption key (CMEK) configuration for Skills in
         /// a specific project and location.
         pub async fn get_skill_encryption_spec(
